@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Righteous&family=Barlow:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" integrity="sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw==" crossorigin="anonymous" referrerpolicy="no-referrer">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css" integrity="sha512-ENrTWqddXrLJsQS2A86QmvA17PkJ0GVm1bqj5aTgpeMAfDKN2+SIOLpKG8R/6KkimnhTb+VW5qqUHB/r1zaRgg==" crossorigin="anonymous" referrerpolicy="no-referrer">
 <link rel="stylesheet" href="css/stil.css">
 </head>
 <body>
@@ -46,6 +47,9 @@
       <p class="lead">Det som Stats-sidan räknar mot 100 %. Det som är minst klart står först.</p>
       <div class="rader" id="frRader"></div>
       <details><summary id="frKlartSum"></summary><div class="rader" id="frKlart"></div></details>
+      <h3 class="mellan">Utanför 100 %-listan</h3>
+      <p class="not">Står på Stats-sidan Jason &amp; Lucia, men inte i spelets 100 %-lista.</p>
+      <div class="rader" id="frUtanfor"></div>
     </div>
 
     <div class="sek slag s-katalog">
@@ -69,14 +73,9 @@
 
   <section class="sida" id="p-garage" aria-label="Garage" hidden>
     <h2 id="gaRubrik"></h2>
-    <p class="lead">Mina egna bilder och anteckningar. Garaget går inte att läsa i spelets pausmeny.</p>
+    <p class="lead">Mina egna bilder och anteckningar. Garaget går inte att läsa i spelets pausmeny. "Visa fakta" öppnar grundmodellens kort från gtatown.com.</p>
     <div class="garage" id="gaGrid"></div>
     <p class="not" id="gaNot"></p>
-    <div class="sek">
-      <h2>Fordonskort från GTA Town</h2>
-      <p class="lead">Grundmodellernas bild, klass och stats, inbäddat direkt från gtatown.com.</p>
-      <div class="vkort" id="gaKort"></div>
-    </div>
     <div class="sek">
       <h2>Jaktlistan</h2>
       <p class="lead">Fordon och flygplan jag letar efter. Status ändras när en källa bekräftar något.</p>
@@ -84,7 +83,6 @@
         <div><h3>Fordon</h3><div class="jl" id="jaFordon"></div></div>
         <div><h3>Flygplan</h3><div class="jl" id="jaFlyg"></div></div>
       </div>
-      <div class="vkort" id="jaKort"></div>
     </div>
     <div class="sek">
       <h2>Fordonskatalogen</h2>
@@ -111,6 +109,7 @@
     </div>
     <p class="kinfo" id="kSpelet"></p>
     <div class="kfraga" id="kFraga" hidden></div>
+    <div class="kforklaring" id="kForklaring" aria-label="Förklaring av markörerna"></div>
     <div class="kbox"><div id="kmap" role="application" aria-label="Karta över Leonida"></div><div class="kmsg" id="kMsg">Laddar kartan…</div></div>
     <p class="kinfo" id="kInfo"></p>
     <div class="kkalla">
@@ -123,6 +122,7 @@
 <footer id="fot"></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" integrity="sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js" integrity="sha512-TiMWaqipFi2Vqt4ugRzsF8oRoGFlFFuqIi30FFxEPNw58Ov9mOy6LgC05ysfkxwLE0xVeZtmr92wVg9siAFRWA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="data/spellogg.js"></script>
 <script src="js/karta.js"></script>
 <script src="js/app.js"></script>

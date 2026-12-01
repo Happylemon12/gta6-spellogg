@@ -24,13 +24,12 @@ Vad vi gör annorlunda:
 Vad vi lånar (tillåtet, CC BY 4.0, med källhänvisning under kartan):
 - Kartbitarna (natt och dag) och platsdatan, hämtade direkt från deras sida.
 - Räknare per kategori i formen "0 of 36" och valet "Hide found".
-- Kategoriernas färger ur deras `categories.json`.
 - Leaflet med `L.CRS.Simple` enligt README-avsnittet "Use the data".
 
 Vad vi gör annorlunda:
 - En kategori i taget som flikar överst, i stället för en lång lagerpanel med alla kategorier.
-- Tio av deras kategorier, inte alla. Ingen sökruta och ingen "In view"-lista.
-- Tre lägen per punkt (okänd, hittad, ej hittad) i stället för två, och backup till fil.
+- Elva av deras kategorier, inte alla. Ingen sökruta och ingen "In view"-lista.
+- Tre lägen per punkt (okänd, hittad, ej hittad) i stället för två, växling med ett tryck på markören, och backup till fil.
 - Skatter grupperade per vrak, och område uträknat ur deras distriktsgränser när fältet saknas.
 
 ## 3. GTA Base: 100 % completion guide och checklista
@@ -48,11 +47,11 @@ Vad vi gör annorlunda:
 ## 4. Leonida Guide (karta och trophy tracker)
 
 Vad vi lånar:
-- Kartan: en räknare "hittade av totalt" intill filtren, och filter som små piller i en rad.
+- Kartan: en räknare "hittade av totalt" intill filtren, filter som små piller i en rad, och närliggande punkter samlade i en rund markör med antal (gjort med Leaflet.markercluster, inte deras kod).
 - Trackern: en sammanfattningsruta överst med procent och delsummor, och meddelandet att framstegen sparas på enheten utan konto.
 
 Vad vi gör annorlunda:
-- Inga klustrade siffermarkörer. Varje punkt ritas för sig i kategorins färg.
+- Markörens färg visar mitt eget läge (grön bock, röd ring, grå ring), inte kategorin.
 - Ingen sidolista med alla platser. Punkten väljs direkt på kartan.
 - Troféer visas inte alls (inte avlästa).
 
