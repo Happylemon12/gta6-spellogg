@@ -1,6 +1,7 @@
 /* GTA 6 Spellogg: kartan.
    Leaflet + Open GTA 6 Map (fbritoferreira, CC BY 4.0). Kartbitar och platser hämtas direkt från deras sida.
    En kategoriflik i taget. Varje punkt har ett av tre lägen: okänd (start), hittad eller ej hittad.
+   Ett tryck på en markör växlar okänd -> hittad -> ej hittad -> okänd.
    Lägena sparas i webbläsaren (localStorage). Det här är det enda stället på sidan där något går att ändra. */
 (function () {
   "use strict";
@@ -10,20 +11,24 @@
   var NYCKEL_V1 = "gta6-spellogg-bockar-v1";   // äldre format: lista med hittade id
   var NYCKEL_FLIK = "gta6-spellogg-kartflik";
   var VY = [[-775, 195], [-215, 585]];
+  var HAV = { natt: "#040b1b", dag: "#035a8e" }; // kartbitarnas havsfärg, så att ramen inte får en avvikande remsa
   var LAGE = { h: "Hittad", e: "Ej hittad", o: "Okänd" };
+  var NASTA = { o: "h", h: "e", e: "o" };
+  var BOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) {
     return String(s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   };
+  var tal = function (n) { return Number(n).toLocaleString("en-US"); };
   var norm = function (s) { return String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim(); };
   var allt = S.kategorier.concat(S.ovrigt);
   var hitta = function (id) { return allt.filter(function (k) { return k.id === id; })[0]; };
   var flikMed = function (lank) { return S.kartflikar.filter(function (x) { return x.lank === lank; })[0]; };
 
-  var K = { map: null, startad: false, data: null, laddar: null, distrikt: [], farger: {}, punkter: {}, markorer: {}, flik: null,
-            dolj: false, dag: false, tiles: null, lager: null, lagen: {}, lagring: true };
+  var K = { map: null, startad: false, data: null, laddar: null, distrikt: [], punkter: {}, markorer: {}, flik: null,
+            dolj: false, dag: false, tiles: null, lager: null, popup: null, lagen: {}, lagring: true };
 
   /* ---------- Lägen: localStorage ---------- */
   function lasLagen() {
@@ -113,12 +118,11 @@
   function ladda() {
     if (K.laddar) return K.laddar;
     var json = function (fil) { return fetch(BAS + "/data/" + fil).then(function (r) { if (!r.ok) throw new Error(fil + " " + r.status); return r.json(); }); };
-    // Platserna krävs. Kategorifärger och distrikt är bonus: utan dem används standardfärg och källans område.
-    K.laddar = Promise.all([json("locations.json"), json("categories.json").catch(function () { return null; }), json("districts.json").catch(function () { return null; })])
+    // Platserna krävs. Distrikten är bonus: utan dem visas bara källans eget områdesfält.
+    K.laddar = Promise.all([json("locations.json"), json("districts.json").catch(function () { return null; })])
       .then(function (r) {
         K.data = r[0];
-        ((r[1] && r[1].kinds) || []).forEach(function (k) { K.farger[k.key] = k.colour; });
-        K.distrikt = Array.isArray(r[2]) ? r[2].filter(function (d) { return d && d.name && Array.isArray(d.rings); }) : [];
+        K.distrikt = Array.isArray(r[1]) ? r[1].filter(function (d) { return d && d.name && Array.isArray(d.rings); }) : [];
         S.kartflikar.forEach(function (f) { K.punkter[f.lank] = byggPunkter(f); });
         return true;
       });
@@ -126,81 +130,90 @@
     return K.laddar;
   }
 
-  /* ---------- Rita ---------- */
-  function stil(f, l) {
-    var farg = K.farger[f.kind] || "#19d3c5";
-    if (l === "h") return { radius: 5, color: "#8f8aa8", weight: 1, fillColor: "#6c6787", fillOpacity: 0.5, opacity: 0.7 };
-    if (l === "e") return { radius: 7, color: "#ffffff", weight: 2, fillColor: farg, fillOpacity: 1, opacity: 1 };
-    return { radius: 6, color: farg, weight: 2, fillColor: "#0d0a24", fillOpacity: 0.75, opacity: 1 };
+  /* ---------- Markörer: hittad = fylld grön bock, ej hittad = röd ring, okänd = grå ring ---------- */
+  function ikon(l) {
+    return L.divIcon({ className: "", iconSize: [26, 26], iconAnchor: [13, 13],
+      html: '<span class="km km-' + l + '">' + (l === "h" ? BOCK : "") + "</span>" });
   }
-  function popup(f, p, mk) {
-    var el = document.createElement("div");
-    el.className = "kp";
-    var nu = lage(p.id);
-    el.innerHTML = "<h4>" + esc(p.name) + "</h4>" +
+  function infoRuta(f, p) {
+    var l = lage(p.id);
+    return '<div class="kp"><h4>' + esc(p.name) + "</h4>" +
       '<div class="kt">' + esc(p.type || f.namn) + "</div>" +
       "<p>Område: " + omrade(p) + "</p>" +
+      '<p class="kl"><span class="km km-' + l + '">' + (l === "h" ? BOCK : "") + "</span><b>" + LAGE[l] + "</b></p>" +
       (p.status ? "<p>" + esc(p.status) + "</p>" : "") +
       (p.delar.length ? "<ul>" + p.delar.map(function (d) { return "<li>" + esc(d) + "</li>"; }).join("") + "</ul>" : "") +
       (p.desc ? '<p class="kd">Källans beskrivning: ' + esc(p.desc) + "</p>" : "") +
-      '<div class="kval" role="group" aria-label="Läge för ' + esc(p.name) + '">' +
-      ["h", "e", "o"].map(function (l) {
-        return '<button type="button" class="knapp' + (l === nu ? "" : " tyst") + '" data-lage="' + l + '" aria-pressed="' + (l === nu) + '">' + LAGE[l] + "</button>";
-      }).join("") + "</div>";
-    el.querySelector(".kval").addEventListener("click", function (e) {
-      var b = e.target.closest ? e.target.closest("button[data-lage]") : null;
-      if (!b) return;
-      var l = b.getAttribute("data-lage");
-      if (l === "o") delete K.lagen[p.id]; else K.lagen[p.id] = l;
-      sparaLagen();
-      raknare();
-      if (K.dolj && l === "h") { K.map.closePopup(); K.lager.removeLayer(mk); return; }
-      mk.setStyle(stil(f, l));
-      if (l === "h") mk.bringToBack(); else mk.bringToFront();
-      // Knapparna uppdateras på plats. Byts innehållet ut tolkar Leaflet klicket som ett klick på kartan och stänger popupen.
-      Array.prototype.forEach.call(el.querySelectorAll("button[data-lage]"), function (k) {
-        var vald = k.getAttribute("data-lage") === l;
-        k.classList.toggle("tyst", !vald);
-        k.setAttribute("aria-pressed", vald ? "true" : "false");
-      });
-    });
-    return el;
+      '<p class="kd">Tryck på markören igen för att växla läge. Håll kvar eller högerklicka för att bara läsa.</p></div>';
+  }
+  function visaInfo(f, p, mk) {
+    K.popup.setLatLng(mk.getLatLng()).setContent(infoRuta(f, p)).openOn(K.map);
+  }
+  function vaxla(f, p, mk) {
+    var l = NASTA[lage(p.id)];
+    if (l === "o") delete K.lagen[p.id]; else K.lagen[p.id] = l;
+    sparaLagen();
+    raknare();
+    if (K.dolj && l === "h") { K.map.closePopup(); K.lager.removeLayer(mk); delete K.markorer[p.id]; return; }
+    mk.setIcon(ikon(l));
+    mk.setZIndexOffset(l === "h" ? -1000 : l === "e" ? 1000 : 0);
+    mk.options.title = p.name + ": " + LAGE[l];
+    if (K.lager.refreshClusters) K.lager.refreshClusters(mk);
+    visaInfo(f, p, mk);
+  }
+  function nyttLager() {
+    if (K.lager) K.map.removeLayer(K.lager);
+    K.lager = L.markerClusterGroup
+      ? L.markerClusterGroup({ maxClusterRadius: 46, disableClusteringAtZoom: 4, showCoverageOnHover: false, spiderfyOnMaxZoom: true, chunkedLoading: true,
+          iconCreateFunction: function (c) {
+            var barn = c.getAllChildMarkers(), n = barn.length, h = 0;
+            barn.forEach(function (m) { if (lage(m.options.pid) === "h") h++; });
+            var s = n < 10 ? 34 : n < 100 ? 40 : 46;
+            return L.divIcon({ className: "", iconSize: [s, s], iconAnchor: [s / 2, s / 2],
+              html: '<span class="kc' + (h === n ? " kc-klar" : "") + '" style="width:' + s + "px;height:" + s + 'px">' + n + "</span>" });
+          } })
+      : L.layerGroup();
+    K.lager.addTo(K.map);
   }
   function rita() {
     var f = K.flik;
     if (!K.map) return;
-    K.lager.clearLayers();
-    K.markorer = {};
     K.map.closePopup();
-    var pts = K.punkter[f.lank] || [];
-    var bredd = Math.max(220, Math.min(320, $("kmap").clientWidth - 60));
-    var ordning = { h: 0, o: 1, e: 2 }; // hittade ritas underst, ej hittade överst
-    pts.slice().sort(function (a, b) { return ordning[lage(a.id)] - ordning[lage(b.id)]; }).forEach(function (p) {
+    nyttLager();
+    K.markorer = {};
+    var pts = K.punkter[f.lank] || [], nya = [];
+    pts.forEach(function (p) {
       var l = lage(p.id);
       if (K.dolj && l === "h") return;
-      var mk = L.circleMarker([-p.y, p.x], stil(f, l));
-      mk.bindPopup(function () { return popup(f, p, mk); }, { maxWidth: bredd, minWidth: 200, autoPanPadding: [12, 12] });
-      mk.bindTooltip(p.name, { direction: "top", offset: [0, -6] });
-      K.lager.addLayer(mk);
+      var mk = L.marker([-p.y, p.x], { icon: ikon(l), pid: p.id, title: p.name + ": " + LAGE[l], keyboard: true,
+        zIndexOffset: l === "h" ? -1000 : l === "e" ? 1000 : 0 });
+      mk.on("click", function () { vaxla(f, p, mk); });
+      mk.on("contextmenu", function () { visaInfo(f, p, mk); });
       K.markorer[p.id] = mk;
+      nya.push(mk);
     });
+    if (K.lager.addLayers) K.lager.addLayers(nya); else nya.forEach(function (m) { K.lager.addLayer(m); });
     msg(pts.length ? "" : "<b>" + esc(f.namn) + " saknas i källan än.</b><br>Open GTA 6 Map har inga punkter i den här kategorin, så inga platser visas.");
-    $("kInfo").textContent = f.info || "";
     raknare();
   }
   function raknare() {
     var f = K.flik;
     if (!f) return;
     var a = antal(f.lank), ref = hitta(f.ref);
-    var h = "";
+    var spelet = ref ? tal(ref.har) + " / " + tal(ref.av) : "";
+    var h;
     if (a.total === null) h = "<b>…</b>";
-    else if (!a.total) h = "<b>–</b><span>saknas i källan</span>";
+    else if (!a.total) h = "<b>" + spelet + "</b><span>i spelet (" + esc(ref.namn) + ") · inga punkter på kartan</span>";
     else h = "<b>" + a.h + " / " + a.total + "</b><span>hittade · " + a.e + " ej hittade · " + a.o + " okända</span>";
     $("kRaknare").innerHTML = h;
-    $("kSpelet").innerHTML = '<span class="chip k-bock">mina bockar</span> räknas ovan mot punkterna i källan.' +
-      (ref ? ' <span class="chip k-krav">i spelet</span> ' + esc(ref.namn) + " " + ref.har.toLocaleString("en-US") + " / " + ref.av.toLocaleString("en-US") +
-        " (" + esc(ref.kalla) + ")." : "") +
-      (K.lagring ? "" : " Webbläsaren tillåter inte lagring, så bockarna sparas inte.");
+    // Spelets siffra visas bredvid kartans antal, med förklaring när de skiljer sig.
+    var rad = "";
+    if (a.total !== null && ref) {
+      rad = "<b>" + esc(f.namn) + ":</b> " + (a.total ? a.total + " punkter på kartan" : "saknas i källan") +
+        ", spelet " + spelet + " (" + esc(ref.namn) + ", " + esc(ref.kalla) + ")." +
+        (a.total !== ref.av && f.skillnad ? " " + esc(f.skillnad) : "");
+    }
+    $("kSpelet").innerHTML = rad + (K.lagring ? "" : " Webbläsaren tillåter inte lagring, så bockarna sparas inte.");
     Array.prototype.forEach.call($("kFlikar").children, function (b) {
       var x = antal(b.getAttribute("data-lank"));
       b.querySelector("small").textContent = x.total === null ? "" : (x.total ? x.h + "/" + x.total : "saknas");
@@ -212,6 +225,12 @@
       return '<button type="button" class="kflik" role="tab" data-lank="' + esc(f.lank) + '" aria-selected="false">' +
         esc(f.namn) + "<small></small></button>";
     }).join("");
+    $("kForklaring").innerHTML =
+      '<span><i class="km km-h">' + BOCK + "</i>Hittad</span>" +
+      '<span><i class="km km-e"></i>Ej hittad</span>' +
+      '<span><i class="km km-o"></i>Okänd</span>' +
+      '<span><i class="kc" style="width:26px;height:26px">n</i>Flera punkter, zooma in</span>' +
+      "<span>Ett tryck på en punkt växlar läge.</span>";
   }
   function valjFlik(lank) {
     var f = flikMed(lank) || S.kartflikar[0];
@@ -220,19 +239,22 @@
     Array.prototype.forEach.call($("kFlikar").children, function (b) {
       var vald = b.getAttribute("data-lank") === f.lank;
       b.setAttribute("aria-selected", vald ? "true" : "false");
-      if (vald && b.scrollIntoView) b.scrollIntoView({ block: "nearest", inline: "center" });
+      if (vald) $("kFlikar").scrollLeft = Math.max(0, b.offsetLeft - ($("kFlikar").clientWidth - b.offsetWidth) / 2);
     });
     if (K.data) rita(); else raknare();
   }
   function msg(html) { var m = $("kMsg"); m.hidden = !html; m.innerHTML = html || ""; }
   function tiles() {
     if (K.tiles) K.tiles.remove();
+    $("kmap").style.background = K.dag ? HAV.dag : HAV.natt;
+    // minZoom måste sättas här: annars ritar Leaflet inga kartbitar när kartan zoomar ut under noll, som på en smal mobilskärm.
     K.tiles = L.tileLayer(BAS + "/tiles/" + (K.dag ? "day" : "night") + "/{z}/{z},{y},{x}.webp", {
-      tileSize: 256, minNativeZoom: 0, maxNativeZoom: 5, noWrap: true, bounds: [[-1024, 0], [0, 1024]],
+      tileSize: 256, minZoom: -3, maxZoom: 7, minNativeZoom: 0, maxNativeZoom: 5, noWrap: true, bounds: [[-1024, 0], [0, 1024]],
       attribution: '<a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener">Open GTA 6 Map</a> (fbritoferreira), ' +
         '<a href="https://creativecommons.org/licenses/by/4.0/deed.sv" target="_blank" rel="noopener">CC BY 4.0</a>'
     }).addTo(K.map);
   }
+  function helaLeonida() { K.map.invalidateSize(); K.map.fitBounds(VY, { animate: false }); }
 
   /* ---------- Backup: spara och läsa in en fil ---------- */
   function sparaBackup() {
@@ -295,16 +317,16 @@
       msg('Kartbiblioteket Leaflet gick inte att ladda. Kontrollera uppkopplingen eller öppna <a href="' + BAS + '/" target="_blank" rel="noopener">Open GTA 6 Map</a> direkt.');
       return;
     }
-    K.map = L.map("kmap", { crs: L.CRS.Simple, minZoom: -2, maxZoom: 7, zoomSnap: 0.5, zoomDelta: 0.5, preferCanvas: true,
-      renderer: L.canvas({ tolerance: 8, padding: 0.5 }),
+    K.map = L.map("kmap", { crs: L.CRS.Simple, minZoom: -2, maxZoom: 7, zoomSnap: 0.25, zoomDelta: 0.5,
       maxBounds: [[-1324, -300], [300, 1324]], maxBoundsViscosity: 0.8, attributionControl: false });
     L.control.attribution({ prefix: '<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>' }).addTo(K.map);
+    K.popup = L.popup({ maxWidth: 280, minWidth: 180, autoPanPadding: [12, 12], offset: [0, -8] });
     tiles();
-    K.map.fitBounds(VY);
-    K.lager = L.layerGroup().addTo(K.map);
+    helaLeonida();
     $("kDolj").addEventListener("click", function (e) { K.dolj = !K.dolj; e.currentTarget.setAttribute("aria-pressed", K.dolj); if (K.data) rita(); });
     $("kDag").addEventListener("click", function (e) { K.dag = !K.dag; e.currentTarget.setAttribute("aria-pressed", K.dag); tiles(); });
-    $("kHela").addEventListener("click", function () { K.map.fitBounds(VY); });
+    $("kHela").addEventListener("click", helaLeonida);
+    window.addEventListener("resize", function () { if (K.map && !$("p-karta").hidden) K.map.invalidateSize(); });
     ladda().then(function () { rita(); }).catch(function () {
       msg('Platsdatan gick inte att hämta från Open GTA 6 Map just nu. Försök igen senare eller öppna <a href="' + BAS + '/" target="_blank" rel="noopener">deras karta</a> direkt.');
     });
@@ -312,11 +334,15 @@
 
   lasLagen();
   window.KARTA = {
-    // Anropas när Karta-fliken visas. lager = länknamn från #karta?lager=..., eller null.
+    // Anropas varje gång Karta-fliken visas. lager = länknamn från #karta?lager=..., eller null.
     visa: function (lager) {
-      if (!K.startad) starta();
-      else if (K.map) setTimeout(function () { K.map.invalidateSize(); }, 0);
+      var forsta = !K.startad;
+      if (forsta) starta();
       valjFlik(lager || (K.flik && K.flik.lank) || minne(NYCKEL_FLIK) || S.kartflikar[0].lank);
+      if (!K.map) return;
+      // Fliken har just blivit synlig: låt Leaflet mäta om rutan, annars ritas inte kartbitarna rätt.
+      K.map.invalidateSize();
+      setTimeout(function () { if (forsta) helaLeonida(); else K.map.invalidateSize(); }, 60);
     },
     // Hämtar källans data utan att rita kartan (Framsteg använder det för "mina bockar").
     ladda: ladda,
@@ -324,15 +350,22 @@
     bockar: function () {
       return S.kartflikar.map(function (f) { var a = antal(f.lank); a.lank = f.lank; a.namn = f.namn; return a; });
     },
-    // Panorerar till en punkt i den valda fliken och öppnar dess popup.
-    oppna: function (id) {
-      var mk = K.markorer[id];
-      if (!mk) return false;
-      K.map.setView(mk.getLatLng(), Math.max(K.map.getZoom(), 3), { animate: false });
-      mk.openPopup();
-      return true;
-    },
     // Id för punkterna i den valda fliken, i källans ordning.
-    punkter: function () { return ((K.flik && K.punkter[K.flik.lank]) || []).map(function (p) { return p.id; }); }
+    punkter: function () { return ((K.flik && K.punkter[K.flik.lank]) || []).map(function (p) { return p.id; }); },
+    // Samma som ett tryck på markören: växlar läge och visar inforutan. Returnerar det nya läget.
+    vaxla: function (id) {
+      var mk = K.markorer[id], p = ((K.flik && K.punkter[K.flik.lank]) || []).filter(function (x) { return x.id === id; })[0];
+      if (!mk || !p) return null;
+      mk.fire("click");
+      return lage(id);
+    },
+    // Zoomar till en punkt och visar inforutan utan att ändra läge.
+    oppna: function (id) {
+      var mk = K.markorer[id], p = ((K.flik && K.punkter[K.flik.lank]) || []).filter(function (x) { return x.id === id; })[0];
+      if (!mk || !p) return false;
+      K.map.setView(mk.getLatLng(), Math.max(K.map.getZoom(), 4), { animate: false });
+      visaInfo(K.flik, p, mk);
+      return true;
+    }
   };
 })();
