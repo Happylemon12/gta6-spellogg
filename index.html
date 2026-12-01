@@ -199,17 +199,25 @@ nav .sub2 a{font-size:14px;color:var(--mute);padding:6px 9px}
 .gbtn{font-size:14px;font-weight:700;text-decoration:none;border:1px solid var(--teal);color:var(--teal);border-radius:999px;padding:6px 12px}
 .flag{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:var(--warn)}
 @media(max-width:600px){.gn{grid-template-columns:minmax(0,1fr) auto}.gtag{grid-column:1/-1;justify-self:start}}
+.gjump{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+.gjump a{font:700 15px "Barlow Condensed";text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px}
+.gh{font-size:28px;margin:26px 0 10px;color:var(--teal);scroll-margin-top:70px}
+.src{font-size:12px;font-weight:700;border-radius:999px;padding:4px 9px;align-self:center}
+.s-a{background:#7dffb01c;color:var(--ok)}.s-s{background:#ffd1661c;color:var(--warn)}.s-d{background:#ff6b8b22;color:var(--bad)}
+.ptab{width:100%;border-collapse:collapse;font-size:15px}
+.ptab td,.ptab th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}
+.ptab th{color:var(--teal)}
+.ptab td.n{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
 
 <nav aria-label="Sidor">
-  <a class="tab" href="#logg" data-p="logg">Spellogg</a><a class="tab" href="#fakta" data-p="fakta">Fakta</a><a class="tab" href="#karta" data-p="karta">Karta</a><a class="tab" href="#wiki" data-p="wiki">Wiki</a>
-  <span class="sub2" id="sub2"><a href="#gor">Gör näst</a><a href="#garage">Garage</a><a href="#mal">Mål</a><a href="#jakt">Jaktlista</a></span>
+  <a class="tab" href="#gor" data-p="gor">Gör näst</a><a class="tab" href="#framsteg" data-p="framsteg">Framsteg</a><a class="tab" href="#fakta" data-p="fakta">Statistik</a><a class="tab" href="#garage" data-p="garage">Garage</a><a class="tab" href="#karta" data-p="karta">Karta</a><a class="tab" href="#wiki" data-p="wiki">Wiki</a>
   <span class="save">Uppdaterad 1 dec 2026</span>
 </nav>
 
-<div class="page" id="p-logg">
+<div class="page" id="p-gor">
 <header class="hero" id="oversikt">
   <svg class="scene" viewBox="0 0 1200 640" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
     <defs>
@@ -245,12 +253,79 @@ nav .sub2 a{font-size:14px;color:var(--mute);padding:6px 9px}
 
 <section class="band" id="gor"><div class="wrap">
   <h2><span class="neon">Gör näst</span></h2>
-  <p class="sub">Avläst direkt i spelets Progress-meny 1 dec kväll (build 930.087.001), sorterat efter det du gillar mest: fordon, meditation, djur och flyg. Spelet visar bara "Undiscovered" för det som saknas, utan namn eller plats, så knapparna öppnar listor och kartor där du själv letar upp vad som saknas.</p>
-  <ol class="gnl"><li class="gn"><span class="gtag">Fordon</span><div><b>Wyman's Cars: bygg om de fem klassikerna</b><p>Ultimate Edition-belöning. Ingen av fem är klar: '67 Transgressor, '70 Riata, '64 Mamba GT, Reynolds Kit Car, '72 Deviant.</p><div class="gbtns"></div></div><span class="gnum">0 / 5</span></li><li class="gn"><span class="gtag">Fordon</span><div><b>Pickups: bara 1 kvar</b><p>16 / 17 upptäckta i katalogen. Vilken som saknas visar spelet inte, jämför med listan på GTA Town.</p><div class="gbtns"><a class="gbtn" href="https://gtatown.com/garage/pickups" target="_blank" rel="noopener">Pickups på GTA Town ↗</a></div></div><span class="gnum">16 / 17</span></li><li class="gn"><span class="gtag">Fordon</span><div><b>Sports Cars och Supercars: 2 kvar var</b><p>Sports Cars 11 / 13, Supercars 7 / 9. Off-Road är redan klart (8 / 8).</p><div class="gbtns"><a class="gbtn" href="https://gtatown.com/garage/sports-cars" target="_blank" rel="noopener">Sports Cars ↗</a><a class="gbtn" href="https://gtatown.com/garage/supercars" target="_blank" rel="noopener">Supercars ↗</a></div></div><span class="gnum">2 + 2</span></li><li class="gn"><span class="gtag">Fordon</span><div><b>Standout Vehicles: 27 / 279</b><p>Klasser där du har 0: Stock Car, Demolition Derby, Hot Rods, DriveShaft Famous, Patriot, Blinged Up, Fine Art, Pedal Power, Clout Chaser, Law & Order, Throwback. Free cars-listan på GTA Town visar spawnplatser.</p><div class="gbtns"><a class="gbtn" href="https://gtatown.com/explore" target="_blank" rel="noopener">GTA Town Explore ↗</a></div></div><span class="gnum">27 / 279</span></li><li class="gn"><span class="gtag">Yoga</span><div><b>Meditation Spots</b><p>Spelets Progress-meny visar 9 / 18 hittade, men Stats-sidan visar 9 / 15 klara. Vilka som saknas visar spelet inte. gtatracker har kategorin Meditation Spots.</p><span class='flag'>⚠ Avvikelse i spelet: 9 / 18 mot 9 / 15</span><div class="gbtns"><a class="gbtn" href="https://gtatracker.gg/vi/maps/leonida" target="_blank" rel="noopener">Meditation Spots på gtatracker ↗</a></div></div><span class="gnum">9 / 18</span></li><li class="gn"><span class="gtag">Pengar</span><div><b>Sälj dina skatter</b><p>Alla vrak hittade men inget sålt: Belpoint Strait 5 / 5 (0 sålda) och Bobcat Dive Site 6 / 6 (0 sålda). Var de säljs lästes inte av.</p><div class="gbtns"></div></div><span class="gnum">11 osålda</span></li><li class="gn"><span class="gtag">Djur</span><div><b>Djur och fiske</b><p>Animals 73 / 100 och fiske 7 / 35 arter. Spelet säger bara "Study for more details. Use binoculars or a scope" på saknade djur. Bret's Target Decks 7 / 15.</p><div class="gbtns"><a class="gbtn" href="https://gtatown.com/explore" target="_blank" rel="noopener">Animals på GTA Town ↗</a><a class="gbtn" href="https://gtatracker.gg/vi/maps/leonida" target="_blank" rel="noopener">Hunting Areas på gtatracker ↗</a></div></div><span class="gnum">73 / 100</span></li><li class="gn"><span class="gtag">Flyg</span><div><b>Aircraft: 6 kvar i katalogen</b><p>10 / 16 upptäckta (räknat i rutnätet). Vilka som saknas visar spelet inte. Jag hittade inga flygplanssidor på GTA Town som kunde läsas, så sök där.</p><div class="gbtns"><a class="gbtn" href="https://gtatown.com/search" target="_blank" rel="noopener">Sök på GTA Town ↗</a></div></div><span class="gnum">10 / 16</span></li><li class="gn"><span class="gtag">Pengar</span><div><b>Fenca smycken och sedlar</b><p>Jewelry Fenced $48 630 / $100 000 och Marked Bills Fenced $135 240 / $250 000.</p><div class="gbtns"></div></div><span class="gnum">2 mål</span></li><li class="gn"><span class="gtag">Aktivitet</span><div><b>Golf som inte är klar</b><p>Golfutmaningarna på Leaf Links (Vice Beach) och Mount Hailes (Leonard County) samt Dino Golf står som ej klara. Minigolf är spelad.</p><div class="gbtns"></div></div><span class="gnum">3 kvar</span></li><li class="gn"><span class="gtag">Aktivitet</span><div><b>Fordonsutmaningar</b><p>Kvar: Top Speed (282 km/h), Wheelie (0,4 km), Drawbridge Jump, Oceanarium Jump, Train Landing, Train Jump, Winning Streak, Rally Winner.</p><div class="gbtns"></div></div><span class="gnum">2 / 10</span></li></ol>
-  <details><summary>Fordonskatalogen per klass (avläst i spelet)</summary><div class="rows" id="vclass" style="margin-top:8px"></div>
-  <p class="hc">Summan 182 stämmer med Base Model Vehicles 182, men katalogen har 276 platser medan Stats-sidan räknar mot 200.</p></details>
-  <details><summary>Fler avvikelser mellan spelets egna skärmar</summary><ul class="places"><li>Meditation Spots: 9 / 18 i Progress, 9 / 15 i Stats</li><li>Magazines, Books &amp; Comics: 11 / 27 i Progress, 11 / 30 i Stats</li><li>Basket: 1 / 100 i Progress, 1 / 90 i Stats</li><li>Biljard: 0 / 7 motståndare i Progress, 0 / 5 i Stats</li></ul></details>
+  <p class="sub">Avläst i spelets menyer 1 dec kväll (build 930.087.001). Spelet visar bara "Undiscovered" för det som saknas, så knapparna öppnar listor och kartor där du letar upp vad som fattas.</p>
+  <div class="gjump"><a href="#g-pengar">Pengar</a><a href="#g-intressen">Dina intressen</a><a href="#g-latt">Lätta utmaningar</a><a href="#g-avv">Avvikelser</a></div>
+  <h3 class="gh" id="g-pengar">Pengar</h3>
+  <ol class="gnl"><li class="gn"><span class="gtag">Rån</span><div><b>Bankvalven: 0 av 8 tagna</b><p>Fleeca Banks 1 / 8 (valv 0 / 4), Shorefront Banks 0 / 6 (valv 0 / 1), Lombanks 0 / 6 (valv 0 / 3), Independent Banks 0 / 2.</p><div class="gbtns"><span class="src s-a">Avläst i spelet</span></div></div><span class="gnum">0 / 8</span></li><li class="gn"><span class="gtag">Kontakt</span><div><b>Randy Kozlov: Export List inte klar</b><p>Leonida Auto World i Balsero. 12 fordon levererade och $199 640 hittills.</p><div class="gbtns"><span class="src s-a">Avläst i spelet</span></div></div><span class="gnum">Ej klar</span></li><li class="gn"><span class="gtag">Kontakt</span><div><b>Sälj skatter och doubloons</b><p>Kenton Rees (Island Dreams Boat Charters, Key Lento) har köpt 0 / 99 doubloons. 11 vrakfynd är osålda: Belpoint Strait 5 och Bobcat Dive Site 6.</p><p class="hc">Att vrakfynden säljs hos Kenton är en slutsats.</p><div class="gbtns"><span class="src s-a">Avläst i spelet</span><span class="src s-s">Slutsats</span></div></div><span class="gnum">11 osålda</span></li><li class="gn"><span class="gtag">Kontakt</span><div><b>Tyrone Russo: Kitty Litter Operation</b><p>Står som ej nedstängd. Tyrone (La Perle) har gett $1 256 340 totalt.</p><div class="gbtns"><span class="src s-a">Avläst i spelet</span></div></div><span class="gnum">Ej klar</span></li><li class="gn"><span class="gtag">Fence</span><div><b>Fenca smycken och sedlar</b><p>Jewelry Fenced $48 630 / $100 000 och Marked Bills Fenced $135 240 / $250 000.</p><div class="gbtns"><span class="src s-a">Avläst i spelet</span></div></div><span class="gnum">2 mål</span></li><li class="gn"><span class="gtag">Utmaning</span><div><b>Nest Egg: $1 500 000 på BuckMe checking</b><p>Shopping-utmaning som inte är klar. Kartvyn visar $131 481 vid den lila b-ikonen, troligen BuckMe checking.</p><div class="gbtns"><span class="src s-a">Avläst i spelet</span><span class="src s-s">Slutsats</span></div></div><span class="gnum">$131 481</span></li></ol>
+  <h3 class="gh" id="g-intressen">Dina intressen</h3>
+  <ol class="gnl"><li class="gn"><span class="gtag">Fordon</span><div><b>Wyman's Cars: bygg om fem klassiker</b><p>Ultimate Edition-belöning. Ingen klar: '67 Transgressor, '70 Riata, '64 Mamba GT, Reynolds Kit Car, '72 Deviant.</p><div class="gbtns"><span class="src s-a">Avläst i spelet</span></div></div><span class="gnum">0 / 5</span></li><li class="gn"><span class="gtag">Fordon</span><div><b>Nästan klara fordonsklasser</b><p>Pickups 16 / 17, Sports Cars 11 / 13, Supercars 7 / 9. Off-Road är klart. Spelet visar inte vilka som saknas.</p><div class="gbtns"><span class="src s-a">Avläst i spelet</span><a class="gbtn" href="https://gtatown.com/explore" target="_blank" rel="noopener">Fordon på GTA Town ↗</a></div></div><span class="gnum">5 kvar</span></li><li class="gn"><span class="gtag">Fordon</span><div><b>Standout Vehicles</b><p>0 i bland annat Stock Car, Demolition Derby, Hot Rods, DriveShaft Famous, Patriot, Blinged Up, Fine Art, Clout Chaser, Law &amp; Order och Throwback.</p><div class="gbtns"><span class="src s-a">Avläst i spelet</span><a class="gbtn" href="https://gtatown.com/explore" target="_blank" rel="noopener">GTA Town Explore ↗</a></div></div><span class="gnum">27 / 279</span></li><li class="gn"><span class="gtag">Djur</span><div><b>Legendary Hunter: döda alla 8 unika djur</b><p>Survival-utmaning. Hänger ihop med Bret's Target Decks 7 / 15, Animals 73 / 100 och fiske 7 / 35 arter.</p><div class="gbtns"><span class="src s-a">Avläst i spelet</span><a class="gbtn" href="https://gtatown.com/explore" target="_blank" rel="noopener">Animals på GTA Town ↗</a><a class="gbtn" href="https://gtatracker.gg/vi/maps/leonida" target="_blank" rel="noopener">Hunting Areas på gtatracker ↗</a></div></div><span class="gnum">7 / 15</span></li><li class="gn"><span class="gtag">Yoga</span><div><b>Meditation Spots</b><p>Spelet visar inte vilka som saknas, och kartan visar bara platser du redan hittat.</p><span class="flag">⚠ Progress säger 9 / 18, Stats säger 9 / 15</span><div class="gbtns"><span class="src s-a">Avläst i spelet</span><span class="src s-d">Avvikelse i spelet</span><a class="gbtn" href="https://gtatracker.gg/vi/maps/leonida" target="_blank" rel="noopener">Meditation Spots på gtatracker ↗</a></div></div><span class="gnum">9 / 18</span></li><li class="gn"><span class="gtag">Vapen</span><div><b>Ultimate Edition-vapnet #130</b><p>"Ultimate Edition reward not discovered". #128 Duval Signature ES9 och #129 Caminos Signature K17 har du redan.</p><div class="gbtns"><span class="src s-a">Avläst i spelet</span></div></div><span class="gnum">Saknas</span></li><li class="gn"><span class="gtag">Gäng</span><div><b>Gängoperationer som inte är rensade</b><p>Kingfishers 2 upptäckta / 0 rensade av 3, M7 2 / 0 av 2, San4San 2 / 0 av 5, Criminals 6 / 4 av 13.</p><div class="gbtns"><span class="src s-a">Avläst i spelet</span></div></div><span class="gnum">12 / 39</span></li><li class="gn"><span class="gtag">Flyg</span><div><b>Aircraft i katalogen</b><p>10 / 16 upptäckta (räknat i rutnätet). Vilka som saknas visar spelet inte.</p><div class="gbtns"><span class="src s-a">Avläst i spelet</span><a class="gbtn" href="https://gtatown.com/search" target="_blank" rel="noopener">Sök på GTA Town ↗</a></div></div><span class="gnum">10 / 16</span></li></ol>
+  <h3 class="gh" id="g-latt">Lätta utmaningar</h3>
+  <ol class="gnl"><li class="gn"><span class="gtag">Shopping</span><div><b>Grocery Shopper och Well Groomed</b><p>Handla för $250 i närbutik på en dag. Lägg $1 000 hos frisör.</p><div class="gbtns"><span class="src s-a">Avläst i spelet</span></div></div><span class="gnum">2 st</span></li><li class="gn"><span class="gtag">Sports</span><div><b>Sports 0 / 10</b><p>Alla basket-, biljard- och minigolfutmaningar är kvar.</p><div class="gbtns"><span class="src s-a">Avläst i spelet</span></div></div><span class="gnum">0 / 10</span></li><li class="gn"><span class="gtag">Golf</span><div><b>Golf som inte är klar</b><p>Leaf Links (Vice Beach), Mount Hailes (Leonard County) och Dino Golf.</p><div class="gbtns"><span class="src s-a">Avläst i spelet</span></div></div><span class="gnum">3 kvar</span></li><li class="gn"><span class="gtag">Fordon</span><div><b>Fordonsutmaningar</b><p>Top Speed (282 km/h), Wheelie (0,4 km), Drawbridge Jump, Oceanarium Jump, Train Landing, Train Jump, Winning Streak, Rally Winner.</p><div class="gbtns"><span class="src s-a">Avläst i spelet</span></div></div><span class="gnum">2 / 10</span></li></ol>
+  <h3 class="gh" id="g-avv">Där spelet säger emot sig själv</h3>
+  <div class="scroll"><table class="wtable"><tr><th>Sak</th><th>Progress-menyn</th><th>Stats-sidan</th></tr>
+  <tr><td>Meditation Spots</td><td class="num">9 / 18</td><td class="num">9 / 15</td></tr>
+  <tr><td>Unique Weapon Variants</td><td class="num">31 med bild</td><td class="num">18 / 130</td></tr>
+  <tr><td>Utmaningar</td><td class="num">8 flikar × 10 = 80</td><td class="num">20 / 70</td></tr>
+  <tr><td>Magazines, Books &amp; Comics</td><td class="num">11 / 27</td><td class="num">11 / 30</td></tr>
+  <tr><td>Basket</td><td class="num">1 / 100</td><td class="num">1 / 90</td></tr>
+  <tr><td>Biljardmotståndare</td><td class="num">0 / 7</td><td class="num">0 / 5</td></tr>
+  <tr><td>Fordonskatalogen</td><td class="num">182 / 276 platser</td><td class="num">182 / 200</td></tr></table></div>
+  <p class="hc">Det här är spelets egna siffror, inte avläsningsfel.</p>
 </div></section>
+</div>
+
+<div class="page" id="p-framsteg" hidden>
+<section class="band" id="mal"><div class="wrap">
+  <h2><span class="neon">Mål</span> och framsteg</h2>
+  <p class="sub">Från din statistik 1 dec 2026. Skicka ny statistik så uppdaterar jag siffrorna här.</p>
+  <div class="grid2">
+    <div class="panel"><h3 style="font-size:24px;color:var(--teal)">Dina prioriterade mål</h3><div id="goalsMain"></div></div>
+    <div class="panel"><h3 style="font-size:24px;color:var(--teal)">Brott och pengar</h3><div id="goalsMoney"></div>
+      <details><summary>Fler samlarobjekt och aktiviteter</summary><div id="goalsMore"></div></details>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="menyer" style="background:var(--bg2)"><div class="wrap">
+  <h2><span class="neon">Från spelets menyer</span></h2>
+  <p class="sub">Avläst i Progress-menyn 1 dec kväll. Rader märkta slutsats är tolkningar, inte bekräftade.</p>
+  <div class="fgrid">
+    <div class="panel"><h3 style="font-size:24px">Utmaningar per flik</h3><p class="fnote">20 klara. Spelet har 8 flikar med 10 vardera (80), men Stats räknar mot 70.</p><div class="rows" id="chal"></div></div>
+    <div class="panel"><h3 style="font-size:24px">Rån: platser helt rånade</h3><div class="scroll"><table class="ptab">
+      <tr><th>Typ</th><th style="text-align:right">Klart</th></tr>
+      <tr><td>Convenience Stores ($23 683)</td><td class="n">7 / 72</td></tr><tr><td>Liquor Stores</td><td class="n">1 / 14</td></tr><tr><td>Fast Food</td><td class="n">2 / 23</td></tr>
+      <tr><td>Pawn Shops ($28 208 smycken)</td><td class="n">2 / 15</td></tr><tr><td>Jewelry Stores ($110 727 smycken)</td><td class="n">6 / 20</td></tr><tr><td>Payday Loans ($16 374)</td><td class="n">1 / 7</td></tr>
+      <tr><td>Fleeca Banks (valv 0 / 4)</td><td class="n">1 / 8</td></tr><tr><td>Shorefront Banks (valv 0 / 1)</td><td class="n">0 / 6</td></tr><tr><td>Lombanks (valv 0 / 3)</td><td class="n">0 / 6</td></tr><tr><td>Independent Banks</td><td class="n">0 / 2</td></tr>
+      <tr><td>ATMs ($44 100 marked bills)</td><td class="n">5 rån</td></tr></table></div></div>
+    <div class="panel"><h3 style="font-size:24px">Gäng: upptäckta och rensade</h3><div class="scroll"><table class="ptab">
+      <tr><th>Gäng</th><th style="text-align:right">Upptäckt</th><th style="text-align:right">Rensat</th></tr>
+      <tr><td>Kingfishers</td><td class="n">2 / 3</td><td class="n">0 / 3</td></tr><tr><td>Kolt &amp; Associates</td><td class="n">5 / 5</td><td class="n">3 / 5</td></tr><tr><td>M7</td><td class="n">2 / 2</td><td class="n">0 / 2</td></tr>
+      <tr><td>San4San</td><td class="n">2 / 5</td><td class="n">0 / 5</td></tr><tr><td>Final Chapter</td><td class="n">3 / 4</td><td class="n">3 / 4</td></tr><tr><td>La Polilla Negra</td><td class="n">0 / 2</td><td class="n">0 / 2</td></tr>
+      <tr><td>PTT Youngin$</td><td class="n">0 / 2</td><td class="n">0 / 2</td></tr><tr><td>The Guardia Brothers</td><td class="n">3 / 3</td><td class="n">2 / 3</td></tr><tr><td>Criminals</td><td class="n">6 / 13</td><td class="n">4 / 13</td></tr></table></div></div>
+    <div class="panel"><h3 style="font-size:24px">Kontakter</h3><div class="scroll"><table class="ptab">
+      <tr><td>Tyrone Russo (La Perle), Kitty Litter Operation ej klar</td><td class="n">$1 256 340</td></tr>
+      <tr><td>Yasmani Cabrera (smoke shop, Little Cuba), 7 tips</td><td class="n">$548 470</td></tr>
+      <tr><td>Randy Kozlov (Leonida Auto World, Balsero), Export List ej klar</td><td class="n">$199 640</td></tr>
+      <tr><td>Bret Vogel (Killtelligence, Mount Kalaga), 62 djur</td><td class="n">$47 370</td></tr>
+      <tr><td>Dunk Porter (husvagn, Port Gellhorn), 4 tips</td><td class="n">$27 770</td></tr>
+      <tr><td>Moses Watkins (bilverkstad, Port Gellhorn), 15 fordon</td><td class="n">$27 385</td></tr>
+      <tr><td>Brian Heder (marina, Key Lento), 9 jobb</td><td class="n">$10 920</td></tr>
+      <tr><td>Kenton Rees (Key Lento), doubloons 0 / 99</td><td class="n">$7 150</td></tr>
+      <tr><td>Donnie Carter (pilot, Key Lento), 4 signaler</td><td class="n">$4 800</td></tr>
+      <tr><td>Pete Wozniak, 5 drug drops</td><td class="n">–</td></tr></table></div></div>
+    <div class="panel"><h3 style="font-size:24px">Vapen och utrustning</h3><div class="rows">
+      <div class="row"><span>Unique Weapon Variants, enligt Stats</span><b>18 / 130</b><div class="tr"><div style="width:13.8%;background:var(--pink)"></div></div></div>
+      <div class="row"><span>Rutor med bild i katalogen</span><b>31 / 130</b><div class="tr"><div style="width:23.8%;background:var(--warn)"></div></div></div>
+      <div class="row"><span>Equipment upplåst</span><b>12 / 12</b><div class="tr"><div style="width:100%;background:var(--ok)"></div></div></div></div>
+      <p class="hc">#130 är Ultimate Edition-vapnet som inte är hittat. Exempel du har: #6 Gil's Kalinga .50, #125 Donnie's Knife.</p></div>
+    <div class="panel"><h3 style="font-size:24px">Pengar i kartvyn</h3><div class="scroll"><table class="ptab">
+      <tr><td>Lila b-ikon, troligen BuckMe checking <span class="src s-s">Slutsats</span></td><td class="n">$131 481</td></tr>
+      <tr><td>Grön ikon, troligen kontanter <span class="src s-s">Slutsats</span></td><td class="n">$0</td></tr>
+      <tr><td>Turkos hänglås, okänt vad det är</td><td class="n">$3 950</td></tr></table></div>
+      <p class="hc">Hänglåset är inte Family Savings, där är $1 956 000 insatt.</p></div>
+  </div>
+</div></section>
+
 
 <section class="band"><div class="wrap grid2">
   <div class="panel">
@@ -277,7 +352,9 @@ nav .sub2 a{font-size:14px;color:var(--mute);padding:6px 9px}
     <p class="hc" style="margin:12px 0 0">BuckMe-siffran ovan är insättningar plus ränta. Statistiken visar också $3 471 i förlorade BuckMe-medel, så kolla det faktiska saldot i spelet.</p>
   </div>
 </div></section>
+</div>
 
+<div class="page" id="p-garage" hidden>
 <section class="band" id="garage" style="background:var(--bg2)"><div class="wrap">
   <h2><span class="neon">Garaget</span> · 16 fordon</h2>
   <p class="sub">Bilder och utseende från din statistikrapport. Namnen är dina egna anteckningar. Tryck på en bild för att förstora.</p>
@@ -285,17 +362,8 @@ nav .sub2 a{font-size:14px;color:var(--mute);padding:6px 9px}
   <h3 style="font-size:28px;margin:32px 0 6px">Fordonskort från GTA Town</h3>
   <p class="sub">Grundmodellernas bild, klass och stats i spelet, direkt från GTA Town. '82 Ruiner saknas där.</p>
   <div class="vcards" id="vcGarage"></div>
-</div></section>
-
-<section class="band" id="mal"><div class="wrap">
-  <h2><span class="neon">Mål</span> och framsteg</h2>
-  <p class="sub">Från din statistik 1 dec 2026. Skicka ny statistik så uppdaterar jag siffrorna här.</p>
-  <div class="grid2">
-    <div class="panel"><h3 style="font-size:24px;color:var(--teal)">Dina prioriterade mål</h3><div id="goalsMain"></div></div>
-    <div class="panel"><h3 style="font-size:24px;color:var(--teal)">Brott och pengar</h3><div id="goalsMoney"></div>
-      <details><summary>Fler samlarobjekt och aktiviteter</summary><div id="goalsMore"></div></details>
-    </div>
-  </div>
+  <details style="margin-top:20px"><summary>Fordonskatalogen per klass (avläst i spelet)</summary><div class="rows" id="vclass" style="margin-top:8px"></div>
+  <p class="hc">Summan 182 stämmer med Base Model Vehicles 182, men katalogen har 276 platser medan Stats-sidan räknar mot 200.</p></details>
 </div></section>
 
 <section class="band" id="jakt" style="background:var(--bg2)"><div class="wrap">
@@ -309,7 +377,6 @@ nav .sub2 a{font-size:14px;color:var(--mute);padding:6px 9px}
     </div>
   </div>
 </div></section>
-
 </div>
 
 <main class="page" id="p-fakta" hidden>
@@ -461,11 +528,11 @@ $("vclass").innerHTML=[["Coupes",13,18],["Muscle Cars",18,26],["Off-Road",8,8],[
 function render(){dial();goals();hunt()}
 
 // ---------- router ----------
-const PAGES=["logg","fakta","karta","wiki"];
-function route(){const h=location.hash.slice(1);let p=PAGES.includes(h)?h:"logg";
+const PAGES=["gor","framsteg","fakta","garage","karta","wiki"];
+const ALIAS={logg:"gor",oversikt:"gor",mal:"framsteg",jakt:"garage"};
+function route(){const h=location.hash.slice(1);let p=PAGES.includes(h)?h:"gor";if(!PAGES.includes(h)&&h){const t=document.getElementById(h);const pg=ALIAS[h]||(t&&t.closest(".page")?t.closest(".page").id.slice(2):"gor");p=pg}
  document.querySelectorAll(".page").forEach(el=>el.hidden=el.id!=="p-"+p);
  document.querySelectorAll("nav .tab").forEach(a=>{if(a.dataset.p===p)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
- $("sub2").hidden=p!=="logg";
  if(PAGES.includes(h))scrollTo(0,0);else if(h){const t=document.getElementById(h);if(t)t.scrollIntoView()}
 }
 addEventListener("hashchange",route);
@@ -507,6 +574,8 @@ $("trivia").innerHTML=[[(13431/978).toFixed(1).replace(".",","),"skott per vapen
 $("wcmp").innerHTML=[["Underwater Discoveries","33","6 / 33"],["Meditation Spots","10","9 / 15"],["WAiNK Scans","108","6 / 100"],["Cocaine Flamingos","125","0 / 100"],["Magazines, Books & Comics","27","11 / 30"],["Unique Playlists","2","0 / 2"],["Animals","255 djur","73 / 100"],["Collectible Card Sets","480 kort","0 / 15 set"]].map(([n,w,m])=>{const tot=m.split("/")[1].trim().split(" ")[0],same=w.split(" ")[0]===tot;return `<tr><td>${n}</td><td class="num">${w}</td><td class="num">${m}</td><td class="${same?"same":"diff"}">${same?"Stämmer":"Skiljer"}</td></tr>`}).join("");
 }
 
+const CHAL=[["Shopping",7],["Combat",4],["Exploration",2],["Vehicle",2],["Criminal",2],["Survival",2],["Fitness",1],["Sports",0]];
+$("chal").innerHTML=CHAL.map(([n,v])=>`<div class="row"><span>${n}</span><b>${v} / 10</b><div class="tr"><div style="width:${v*10}%;background:var(--teal)"></div></div></div>`).join("");
 render();route();
 }
 </script>
