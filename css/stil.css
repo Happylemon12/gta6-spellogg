@@ -1,0 +1,214 @@
+/* GTA 6 Spellogg: Vice City-natt. Turkos huvudfärg, solnedgångsrosa och orange som accent. */
+:root{
+  color-scheme:dark;
+  --bg:#0d0a24;--card:#17123aee;--card2:#1f1850;--line:#3a2f78;
+  --ink:#f4f1ff;--mute:#c3bbe0;
+  --teal:#19d3c5;--pink:#ff4f9a;--orange:#ffa94d;--violet:#b9a6ff;--ok:#7dffb0;
+  --rubrik:"Righteous","Trebuchet MS",system-ui,sans-serif;
+  --text:"Barlow",system-ui,"Segoe UI",sans-serif;
+  --nav-h:64px;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:auto}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--text);overflow-x:clip;min-height:100svh}
+/* Natthimmel i lager: turkos glöd, violett dis, solnedgångsband vid horisonten */
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:
+  radial-gradient(900px 520px at 12% -8%,#19d3c52e,transparent 62%),
+  radial-gradient(800px 480px at 105% 4%,#7a3cff30,transparent 60%),
+  radial-gradient(1200px 380px at 50% 112%,#ffa94d2b,transparent 65%),
+  linear-gradient(180deg,#090720 0%,#110c33 48%,#26113f 80%,#3f1640 100%)}
+a{color:var(--teal)}
+h1,h2,h3{font-family:var(--rubrik);font-weight:400;line-height:1.1;margin:0;letter-spacing:.01em}
+h2{font-size:clamp(26px,4vw,36px)}
+h3{font-size:20px}
+p{margin:0}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:14px max(16px,4vw) 6px;max-width:1280px;margin:0 auto}
+.brand{font-family:var(--rubrik);font-size:26px;color:var(--teal);text-shadow:0 0 18px #19d3c566}
+.brand small{font:500 14px var(--text);color:var(--mute);margin-left:10px;text-shadow:none}
+.top .datum{font-size:13px;color:var(--mute)}
+
+.flikar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;
+  max-width:1280px;margin:0 auto;padding:8px max(16px,4vw)}
+.flikar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:48px;
+  font:400 17px var(--rubrik);text-decoration:none;color:var(--mute);
+  border:1px solid var(--line);border-radius:14px;background:#120e30cc}
+.flikar a:hover{color:var(--ink);border-color:var(--teal)}
+.flikar a[aria-current=page]{background:var(--teal);border-color:var(--teal);color:#04211e;box-shadow:0 0 22px #19d3c555}
+.flikar svg{width:20px;height:20px;display:none}
+
+main{max-width:1280px;margin:0 auto;padding:14px max(16px,4vw) 40px}
+.sida{animation:in .5s ease-out both}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.lead{color:var(--mute);margin:6px 0 16px;max-width:60ch}
+.sek{margin-top:34px}
+.sek>h2{margin-bottom:6px}
+
+/* Märkning av källa */
+.chip{display:inline-block;font:700 12px var(--text);border-radius:999px;padding:2px 9px;border:1px solid;white-space:nowrap}
+.k-avlast{color:var(--ok);border-color:#7dffb055}
+.k-slutsats{color:var(--orange);border-color:#ffa94d66}
+.k-avvikelse{color:var(--pink);border-color:#ff4f9a77}
+.k-egen{color:var(--violet);border-color:#b9a6ff66}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+
+/* Små rutor */
+.rutor{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ruta{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.ruta>span{display:block;font-size:13px;color:var(--mute)}
+.ruta b{display:block;font:400 clamp(20px,3.2vw,30px) var(--rubrik);color:var(--ink);overflow-wrap:anywhere}
+.ruta i{display:block;font-style:normal;font-size:13px;color:var(--mute)}
+.ruta .chips{margin-top:6px}
+
+/* Gör näst */
+.kort{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px;margin-top:16px}
+.gk{display:flex;flex-direction:column;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;border-top:3px solid var(--vf)}
+.gk-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.vf{font:700 12px var(--text);letter-spacing:.08em;text-transform:uppercase;color:var(--vf)}
+.gk-num{font:400 30px var(--rubrik);white-space:nowrap;color:var(--ink)}
+.gk h3{font-size:21px}
+.gk p{color:var(--mute);font-size:15px}
+.gk .fot{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding-top:6px}
+.vf-pengar{--vf:var(--orange)}.vf-fordon{--vf:var(--pink)}.vf-utmaning{--vf:var(--teal)}.vf-samlar{--vf:var(--violet)}
+.knapp{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border-radius:999px;
+  font:700 15px var(--text);text-decoration:none;cursor:pointer;border:1px solid var(--teal);background:var(--teal);color:#04211e}
+.knapp:hover{box-shadow:0 0 16px #19d3c566}
+.knapp.tyst{background:transparent;color:var(--teal)}
+.knapp[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#2a0418}
+
+/* Staplar */
+.stapel{height:10px;border-radius:9px;background:#ffffff1a;overflow:hidden}
+.stapel div{height:100%;border-radius:9px;background:linear-gradient(90deg,var(--teal),#5ee6dc)}
+.stapel.klar div{background:var(--ok)}
+
+/* Framsteg */
+.total{text-align:center;padding:10px 0 18px}
+.total b{display:block;font:400 clamp(72px,19vw,150px)/1 var(--rubrik);
+  background:linear-gradient(180deg,#eafffd 10%,var(--teal) 55%,var(--pink) 110%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 26px #19d3c544)}
+.total span{display:block;font:400 20px var(--rubrik);color:var(--ink);margin-top:4px}
+.total .stapel{max-width:520px;margin:14px auto 8px;height:14px}
+.rader{display:grid;gap:8px;margin-top:12px}
+.rad{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 12px;align-items:baseline;
+  background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.rad .n{font-weight:500}
+.rad .n .chip{margin-left:6px}
+.rad .x{font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap}
+.rad .p{font:400 19px var(--rubrik);min-width:3.4em;text-align:right;white-space:nowrap}
+.rad .stapel{grid-column:1/-1}
+details{margin-top:14px}
+summary{cursor:pointer;font:400 18px var(--rubrik);color:var(--teal);padding:10px 0;min-height:44px}
+.avv{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px;margin-top:12px}
+.avv div{background:var(--card);border:1px solid #ff4f9a55;border-radius:14px;padding:12px 14px}
+.avv b{display:block;font-weight:700}
+.avv span{display:block;font-size:14px;color:var(--mute)}
+.avv em{font-style:normal;color:var(--ink)}
+.not{font-size:14px;color:var(--mute);margin-top:8px}
+
+/* Tre sorters framsteg: 100 %-krav (turkos), hela katalogen (violett), mina bockar (orange) */
+.k-krav{color:var(--teal);border-color:#19d3c577}
+.k-katalog{color:var(--violet);border-color:#b9a6ff77}
+.k-bock{color:var(--orange);border-color:#ffa94d77}
+.k-morgon{color:var(--orange);border-color:#ffa94d66;border-style:dashed}
+.slag{border-left:4px solid var(--slag);padding-left:14px}
+.slag>.chip{margin-bottom:8px}
+.s-krav{--slag:var(--teal)}.s-katalog{--slag:var(--violet)}.s-bock{--slag:var(--orange)}
+.stapel.katalog div{background:linear-gradient(90deg,#8f78ff,var(--violet))}
+.stapel.bock div{background:linear-gradient(90deg,#ff8a3d,var(--orange))}
+.stapel.pengar div{background:linear-gradient(90deg,var(--pink),#ff8fbf)}
+.rad .under{grid-column:1/-1;font-size:13px;color:var(--mute)}
+a.rad.lank{text-decoration:none;color:inherit}
+a.rad.lank:hover{border-color:var(--orange)}
+.eko{margin-top:10px;max-width:520px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;gap:6px}
+.eko-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.eko-sum,.eko-rad{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:baseline;font-size:14px}
+.eko-sum b{font:400 22px var(--rubrik)}
+.eko-rad b{font-variant-numeric:tabular-nums;font-weight:500}
+.eko-rad .stapel{grid-column:1/-1;height:6px}
+.eko span{color:var(--mute)}
+.kval{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+.kp .kval .knapp{min-height:44px;padding:6px 4px;font-size:14px;margin:0;width:auto}
+
+/* Garage */
+.garage{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px;margin-top:14px}
+.bil{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.bil img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#0b0920}
+.bil .t{padding:12px 14px 14px;display:grid;gap:3px}
+.bil .nr{font:400 13px var(--rubrik);color:var(--pink)}
+.bil h3{font-size:21px}
+.bil .ty{color:var(--teal);font-size:14px;font-weight:700}
+.bil p{font-size:14px;color:var(--mute)}
+.bil a{font-size:14px;font-weight:700;display:inline-block;padding:6px 0}
+.marke{justify-self:start;font:700 12px var(--text);border-radius:999px;padding:2px 9px;background:#ff4f9a2e;color:#ffc4dd}
+.vkort{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;margin-top:14px}
+.vk iframe{display:block;width:100%;height:540px;border:0;border-radius:14px;background:#0b0920}
+.vk p{margin-top:6px;font-size:13px;color:var(--mute)}
+.vk-fil{border:1px dashed var(--line);border-radius:14px;padding:16px;background:var(--card);color:var(--mute);font-size:14px}
+.jakt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px;margin-top:12px}
+.jl{display:grid;gap:8px;margin-top:10px}
+.j{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.j b{font-weight:700}
+.j small{display:block;font-size:13px;color:var(--mute)}
+.j.hittad b{text-decoration:line-through;opacity:.7}
+.s-ver{color:var(--ok);border-color:#7dffb055}.s-rep{color:var(--teal);border-color:#19d3c566}.s-rum{color:var(--orange);border-color:#ffa94d66}.s-unv{color:var(--mute);border-color:#c3bbe055}
+.tva{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px}
+
+/* Karta */
+.kflikar{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:thin}
+.kflik{flex:none;min-height:44px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:#120e30cc;color:var(--mute);
+  font:700 15px var(--text);cursor:pointer;white-space:nowrap}
+.kflik small{font-weight:500;margin-left:6px;font-variant-numeric:tabular-nums}
+.kflik:hover{border-color:var(--teal);color:var(--ink)}
+.kflik[aria-selected=true]{background:var(--teal);border-color:var(--teal);color:#04211e}
+.kflik.tom{border-style:dashed}
+.krad{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin:2px 0 10px}
+.kraknare b{font:400 30px var(--rubrik);color:var(--ink);margin-right:6px;font-variant-numeric:tabular-nums}
+.kraknare span{color:var(--mute);font-size:14px}
+.kverktyg{display:flex;flex-wrap:wrap;gap:6px}
+.kverktyg .knapp{min-height:40px;padding:6px 12px;font-size:14px}
+.kbox{position:relative;height:min(72svh,720px);min-height:380px;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#0b1f33}
+#kmap{position:absolute;inset:0;background:#0b1f33;font:inherit}
+.kmsg{position:absolute;left:12px;right:12px;top:12px;z-index:900;padding:12px 16px;border-radius:14px;background:#0d0a24f2;border:1px solid var(--orange);color:var(--ink);text-align:center}
+.kfraga{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px;padding:10px 14px;border-radius:14px;background:var(--card);border:1px solid var(--orange)}
+.kfraga span{flex:1 1 200px}
+.kinfo{font-size:14px;color:var(--mute);margin-top:8px}
+.kkalla{margin-top:10px;font-size:14px;color:var(--mute)}
+.kkalla p+p{margin-top:4px;font-size:13px}
+.filval{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.leaflet-container{font:15px/1.45 var(--text)}
+.leaflet-container a{color:var(--teal)}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#17123a;color:var(--ink);border:1px solid var(--line);box-shadow:0 6px 24px #000a}
+.leaflet-popup-content-wrapper{border-radius:14px}
+.leaflet-popup-content{margin:12px 14px}
+.leaflet-container a.leaflet-popup-close-button{color:var(--mute);width:36px;height:36px;font-size:24px;line-height:34px}
+.kp h4{font:400 19px var(--rubrik);margin:0 24px 2px 0}
+.kp .kt{font-size:13px;color:var(--teal);font-weight:700}
+.kp p{margin:6px 0 0;font-size:14px}
+.kp .kd{color:var(--mute);font-size:13px}
+.kp ul{margin:4px 0 0;padding-left:1.1em;font-size:13px;color:var(--mute)}
+.kp .knapp{margin-top:10px;width:100%}
+.kp .knapp.angra{background:transparent;color:var(--teal)}
+.leaflet-bar a,.leaflet-bar a:hover{background:#0d0a24;color:var(--ink);border-bottom-color:var(--line);width:40px;height:40px;line-height:40px}
+.leaflet-bar{border:1px solid var(--line)!important}
+.leaflet-container .leaflet-control-attribution{background:#0d0a24d9;color:var(--mute);font-size:12px;padding:2px 8px}
+
+footer{max-width:1280px;margin:0 auto;padding:0 max(16px,4vw) 28px;font-size:13px;color:var(--mute)}
+
+@media(max-width:767px){
+  body{padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px))}
+  .flikar{position:fixed;left:0;right:0;bottom:0;z-index:1000;max-width:none;margin:0;gap:4px;
+    padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:#0d0a24f5;border-top:1px solid var(--line)}
+  .flikar a{font-size:14px;min-height:52px;border-radius:12px}
+  .flikar svg{display:block}
+  .rutor{grid-template-columns:minmax(0,1fr)}
+  .ruta{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:0 10px}
+  .ruta i,.ruta .chips{grid-column:1/-1}
+  .rad{grid-template-columns:minmax(0,1fr) auto}
+  .rad .n{grid-column:1/-1}
+  .kbox{height:62svh}
+  .brand small{display:block;margin:0}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

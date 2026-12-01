@@ -5,712 +5,126 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>GTA 6 Spellogg</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d0a24'/%3E%3Ccircle cx='16' cy='18' r='8' fill='%23ff4f9a'/%3E%3Crect y='20' width='32' height='12' fill='%2319d3c5'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Yellowtail&family=Barlow+Condensed:wght@500;700;800&family=Barlow:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-<style>
-/* VOICE everyday, a tool used beside the TV while playing
-   IDEA a Vice City neon motel sign at sunset: turquoise sky, pink neon, striped sun
-   PICTURE sunset scene with striped sun, palms and sea, the 71.5 % completion dial set into the sun
-   COLOUR night-violet ground, hot pink neon, turquoise, sunset orange
-   TYPE Yellowtail script for neon words + Barlow Condensed / Barlow
-   LAYOUT hero scene full width with stats on its right; sections as bands below; phone stacks */
-:root{color-scheme:dark;--bg:#120a24;--bg2:#1b1036;--card:#211542;--line:#3a2a6a;--ink:#f6f0ff;--mute:#b9a9dc;--pink:#ff2e88;--teal:#1fe5d0;--sun:#ffb347;--ok:#7dffb0;--warn:#ffd166;--bad:#ff6b8b}
-*{box-sizing:border-box;min-width:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;margin:0;overflow-x:clip}
-a{color:var(--teal)}
-.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1240px;margin:0 auto}
-h1,h2,h3{font-family:"Barlow Condensed",sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0}
-h2{font-size:clamp(30px,4vw,44px);font-weight:800}
-h2 .neon,.neon{font-family:Yellowtail,cursive;font-weight:400;color:var(--pink);text-shadow:0 0 6px #ff2e8899,0 0 18px #ff2e8855}
-.sub{color:var(--mute);margin:.35em 0 1.2em;max-width:68ch}
-nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:#120a24ee;backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:8px max(5vw,16px);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-nav a{font:700 15px "Barlow Condensed",sans-serif;text-decoration:none;color:var(--ink);padding:8px 12px;border-radius:999px}
-nav a:hover,nav a:focus-visible{background:var(--card);color:var(--teal)}
-nav .save{margin-left:auto;font-size:13px;color:var(--mute)}
-.hero{position:relative;background:linear-gradient(#0e2a4a,#1a6b86 38%,#ff7a59 70%,#ff2e88);overflow:hidden}
-.hero svg.scene{position:absolute;inset:0;width:100%;height:100%}
-.hero .in{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:end;min-height:min(78svh,640px)}
-.logo{font-family:Yellowtail,cursive;font-size:clamp(56px,9vw,112px);line-height:.9;color:#fff;text-shadow:0 0 8px var(--pink),0 0 28px var(--pink)}
-.logo small{display:block;font:800 clamp(18px,2.4vw,26px) "Barlow Condensed",sans-serif;color:var(--teal);text-shadow:0 0 10px #1fe5d088;margin-top:10px}
-.meta{color:#fff;opacity:.9;margin-top:10px;font-size:15px}
-.dial{display:flex;flex-direction:column;align-items:center;gap:6px}
-.dial svg{width:min(300px,70vw);height:auto;filter:drop-shadow(0 0 14px #ff2e8866)}
-.dial button{font:700 14px Barlow,sans-serif}
-.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.tile{background:#120a24cc;border:1px solid #ffffff22;border-radius:14px;padding:12px 14px}
-.tile b{display:block;font:800 clamp(22px,2.6vw,30px) "Barlow Condensed",sans-serif;white-space:nowrap}
-.tile span{font-size:13px;color:var(--mute)}
-.tile i{font-style:normal;font-size:13px;color:var(--teal);display:block}
-.split{height:8px;border-radius:9px;background:var(--pink);overflow:hidden;margin-top:6px}
-.split div{height:100%;background:var(--teal)}
-.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
-.favs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:10px;margin-top:16px}
-.favs div{background:var(--bg2);border-radius:12px;padding:10px 12px;border:1px solid var(--line)}
-.favs span{display:block;font-size:13px;color:var(--mute)}
-.garage{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
-.car{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
-.car img{display:block;width:100%;aspect-ratio:1;object-fit:cover;cursor:zoom-in}
-.car .t{padding:12px 14px 14px}
-.car h3{font-size:22px;font-weight:800}
-.car .ty{color:var(--teal);font-size:14px;font-weight:700}
-.car p{margin:.3em 0 0;font-size:14px;color:var(--mute)}
-.car .no{font:800 13px "Barlow Condensed";color:var(--pink)}
-.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;margin-top:6px;background:#ff2e8833;color:#ffc2dc}
-.goal{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
-.goal:last-child{border-bottom:0}
-.goal .n{font-weight:700}
-section,header{scroll-margin-top:60px}
-.goal .v{justify-self:end;font:700 15px "Barlow Condensed";white-space:nowrap;font-variant-numeric:tabular-nums}
-.bar{grid-column:1/-1;height:10px;border-radius:9px;background:#ffffff14;overflow:hidden}
-.bar div{height:100%;border-radius:9px;background:linear-gradient(90deg,var(--teal),var(--pink));transition:width .4s}
-.goal.done .bar div{background:var(--ok)}
-.step{display:flex;gap:6px;align-items:center}
-.step button,.btn{font:700 16px Barlow,sans-serif;min-width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);cursor:pointer}
-.step button:hover,.btn:hover{border-color:var(--teal);color:var(--teal)}
-.step input{width:6.5em;height:40px;font:16px Barlow;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 8px;text-align:right}
-details{margin-top:14px}
-summary{cursor:pointer;font:700 18px "Barlow Condensed";color:var(--teal);padding:8px 0}
-.hunt{display:grid;gap:8px}
-.h{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.h.found{opacity:.6}
-.h.found .hn{text-decoration:line-through}
-.h input[type=checkbox]{width:24px;height:24px;accent-color:var(--teal)}
-.hn{font-weight:700}
-.hc{font-size:13px;color:var(--mute)}
-.h select{font:14px Barlow;height:36px;border-radius:9px;background:var(--bg2);color:var(--ink);border:1px solid var(--line);padding:0 6px}
-.h .x{background:none;border:0;color:var(--mute);font-size:20px;cursor:pointer;padding:0 6px}
-.legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-.chip{font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px}
-.s-ver{background:#7dffb022;color:var(--ok)}.s-rep{background:#1fe5d022;color:var(--teal)}.s-rum{background:#ffd16622;color:var(--warn)}.s-unv{background:#ffffff14;color:var(--mute)}
-form.add{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-form.add input{flex:1 1 220px;height:44px;font:16px Barlow;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 12px}
-form.add button{padding:0 16px;background:var(--pink);border-color:var(--pink);color:#fff}
-.maplink{display:block;text-decoration:none;color:var(--ink);border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--card)}
-.maplink svg{display:block;width:100%;height:220px}
-.maplink div{padding:14px 16px}
-.maplink b{font:800 24px "Barlow Condensed";color:var(--teal)}
-ul.places{margin:0;padding-left:1.1em}
-ul.places li{margin:.3em 0}
-footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
-.zoom{position:fixed;inset:0;background:#000d;display:grid;place-items:center;z-index:20;padding:16px;cursor:zoom-out}
-.zoom img{max-height:90vh;border-radius:14px}
-@media(max-width:600px){.step input{width:4.6em}}
-@media(max-width:860px){.hero .in{grid-template-columns:minmax(0,1fr)}.grid2{grid-template-columns:minmax(0,1fr)}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-@keyframes shimmer{50%{opacity:.55}}
-.glow{animation:shimmer 4s ease-in-out infinite}
-nav .tab{font-size:16px}
-nav .tab[aria-current=page]{background:var(--pink);color:#fff}
-nav .sub2{display:flex;gap:2px;flex-wrap:wrap}
-nav .sub2 a{font-size:14px;color:var(--mute);padding:6px 9px}
-[hidden]{display:none!important}
-.phead{background:linear-gradient(120deg,#1a6b86,#3a1d6e 55%,#ff2e88);margin-top:0}
-.phead h1{font-size:clamp(36px,5vw,52px);font-weight:800}
-.phead p{margin:.4em 0 0;max-width:70ch;color:#fff;opacity:.92}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));gap:12px;margin-top:20px}
-.kpis div{background:#120a24cc;border:1px solid #ffffff22;border-radius:14px;padding:12px 14px}
-.kpis b{display:block;font:800 clamp(24px,3vw,34px) "Barlow Condensed";white-space:nowrap}
-.kpis span{font-size:13px;color:var(--mute)}
-.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-.fgrid .panel h3{font-size:26px;margin-bottom:4px}
-.fnote{font-size:14px;color:var(--mute);margin:0 0 12px}
-.donut{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:18px;align-items:center}
-.donut svg{width:100%;height:auto}
-.lg{display:grid;gap:6px}
-.lg div{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:15px}
-.lg i{width:14px;height:14px;border-radius:4px}
-.lg b{font-variant-numeric:tabular-nums;white-space:nowrap}
-.rows{display:grid;gap:10px}
-.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:15px}
-.row b{white-space:nowrap;font-variant-numeric:tabular-nums}
-.row .tr{grid-column:1/-1;height:9px;border-radius:9px;background:#ffffff12;overflow:hidden}
-.row .tr div{height:100%;border-radius:9px}
-.grp{font:800 18px "Barlow Condensed";color:var(--teal);margin:14px 0 2px}
-.grp:first-child{margin-top:0}
-.cols{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-items:end;height:220px;border-bottom:1px solid var(--line);padding-top:24px}
-.cols div{position:relative;background:linear-gradient(var(--pink),#a0246a);border-radius:10px 10px 3px 3px;min-height:3px}
-.cols div b{position:absolute;top:-24px;left:0;right:0;text-align:center;font:800 18px "Barlow Condensed"}
-.clab{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;text-align:center;font-weight:700;color:var(--sun);margin-top:6px}
-.trivia{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px}
-.trivia div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
-.trivia b{display:block;font:800 30px "Barlow Condensed";color:var(--sun)}
-.trivia span{font-size:14px;color:var(--mute)}
-.mapwrap{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px}
-.mapbox{position:relative;height:min(72svh,680px);min-height:380px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#0b1f33;touch-action:none;cursor:grab}
-.mapbox.adding{cursor:crosshair}
-.mapin{position:absolute;left:0;top:0;transform-origin:0 0}
-.mapin img{display:block;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
-.pin{position:absolute;width:0;height:0}
-.pin span{position:absolute;left:-14px;top:-34px;width:28px;height:34px;transform-origin:14px 34px}
-.pin svg{width:28px;height:34px;filter:drop-shadow(0 2px 3px #0009)}
-.mapempty{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;background:repeating-linear-gradient(0deg,#1fe5d014 0 1px,transparent 1px 40px),repeating-linear-gradient(90deg,#ff2e8814 0 1px,transparent 1px 40px),#0b1f33}
-.mapempty div{max-width:440px}
-.mapempty ol{text-align:left;color:var(--mute);font-size:15px}
-.maptools{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:2}
-.maptools button{width:44px;height:44px;font:800 22px Barlow;border-radius:12px;border:1px solid var(--line);background:#120a24e6;color:var(--ink);cursor:pointer}
-.mapbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center}
-.mapbar .btn{padding:0 14px}
-.btn.on{background:var(--pink);border-color:var(--pink);color:#fff}
-.pinform{position:absolute;left:10px;bottom:10px;right:10px;z-index:3;background:#120a24f2;border:1px solid var(--pink);border-radius:14px;padding:12px;display:flex;flex-wrap:wrap;gap:8px}
-.pinform input,.pinform select{height:44px;font:16px Barlow;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 10px}
-.pinform input{flex:1 1 200px}
-.plist{display:grid;gap:6px;max-height:min(72svh,680px);overflow:auto;align-content:start}
-.pl{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer}
-.pl i{width:14px;height:14px;border-radius:50%}
-.pl.done .pn{text-decoration:line-through;opacity:.6}
-.pl button{background:none;border:0;color:var(--mute);font-size:18px;cursor:pointer;padding:4px 6px}
-.cats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
-.cats label{display:flex;gap:5px;align-items:center;font-size:14px;background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:4px 10px;cursor:pointer}
-.extl{display:grid;gap:8px;margin-top:12px}
-.extl a{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-decoration:none}
-.extl a span{display:block;color:var(--mute);font-size:13px}
-.wtable{width:100%;border-collapse:collapse;font-size:15px}
-.wtable th,.wtable td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
-.wtable th{color:var(--teal);font-weight:700}
-.wtable td.num{white-space:nowrap;font-variant-numeric:tabular-nums}
-.diff{color:var(--warn);font-weight:700}
-.same{color:var(--ok);font-weight:700}
-.scroll{overflow-x:auto}
-.wiki-n{font-size:12px;color:var(--teal);display:block;margin-top:2px}
-.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.tags span{background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:14px}
-@media(max-width:860px){.fgrid,.mapwrap{grid-template-columns:minmax(0,1fr)}.plist{max-height:none}}
-@media(max-width:480px){.donut{grid-template-columns:minmax(0,1fr)}.donut svg{max-width:220px;margin:0 auto}.cols b{font-size:15px!important}}
-.gtat{border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#0b1f33;min-height:120px}
-.gtat iframe{display:block;width:100%;border:0;min-height:min(80svh,760px)}
-.gtat blockquote{margin:0;padding:16px}
-.h{grid-template-columns:28px minmax(0,1fr) auto}
-.hk{width:24px;height:24px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;color:var(--ok);font-weight:800}
-.found .hk{border-color:var(--ok)}
-.goal .v{grid-row:1;grid-column:2}
-.gtl{display:inline-block;margin-top:8px;font-size:14px;font-weight:700}
-.vcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
-.vc iframe{display:block;width:100%;height:540px;border:0;border-radius:14px;background:#0b0a18}
-.vc p{margin:6px 0 0;font-size:13px;color:var(--mute)}
-.gnl{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.gn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
-.gn b{font:800 20px "Barlow Condensed"}
-.gn p{margin:.2em 0 0;color:var(--mute);font-size:15px}
-.gtag{font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;background:#ff2e8833;color:#ffc2dc;white-space:nowrap}
-.gnum{font:800 20px "Barlow Condensed";color:var(--sun);white-space:nowrap}
-.gbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.gbtn{font-size:14px;font-weight:700;text-decoration:none;border:1px solid var(--teal);color:var(--teal);border-radius:999px;padding:6px 12px}
-.flag{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:var(--warn)}
-@media(max-width:600px){.gn{grid-template-columns:minmax(0,1fr) auto}.gtag{grid-column:1/-1;justify-self:start}}
-.gjump{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
-.gjump a{font:700 15px "Barlow Condensed";text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px}
-.gh{font-size:28px;margin:26px 0 10px;color:var(--teal);scroll-margin-top:70px}
-.src{font-size:12px;font-weight:700;border-radius:999px;padding:4px 9px;align-self:center}
-.s-a{background:#7dffb01c;color:var(--ok)}.s-s{background:#ffd1661c;color:var(--warn)}.s-d{background:#ff6b8b22;color:var(--bad)}
-.ptab{width:100%;border-collapse:collapse;font-size:15px}
-.ptab td,.ptab th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}
-.ptab th{color:var(--teal)}
-.ptab td.n{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
-/* ---- Min karta (Leaflet) ---- */
-.kbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
-.kbtn{font:700 15px Barlow,sans-serif;min-height:44px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);color:var(--mute);cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-align:left}
-.kbtn:hover,.kbtn:focus-visible{border-color:var(--teal);color:var(--ink)}
-.kbtn[aria-pressed=true]{background:var(--card);border-color:var(--pink);color:var(--ink);box-shadow:0 0 10px #ff2e8844}
-.kbtn small{display:block;font-weight:500;font-size:12px;color:var(--mute)}
-.kbtn .kem{font-size:20px}
-.klegend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:4px 0 12px;font-size:14px;color:var(--mute)}
-.klegend span{display:inline-flex;align-items:center;gap:6px}
-.kdot{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;font:800 12px Barlow,sans-serif;font-style:normal;color:#120a24;flex:none}
-.st-kvar{background:var(--pink);color:#fff}.st-osaker{background:var(--warn)}.st-klar{background:var(--ok)}
-.kwrap{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px}
-.kmapbox{position:relative;height:min(74svh,700px);min-height:400px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#0b1f33}
-#kmap{position:absolute;inset:0;background:#0b1f33;font:inherit}
-.kmsg{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:#0b1f33ee;z-index:900;color:var(--mute)}
-.klist{display:grid;gap:6px;max-height:min(74svh,700px);overflow:auto;align-content:start}
-.klist h3{font-size:19px;color:var(--teal);margin:8px 0 2px}
-.klist h3:first-child{margin-top:0}
-.klist .kn{font-size:13px;color:var(--mute);margin:0 0 4px}
-.kitem{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:center;min-height:44px;width:100%;text-align:left;font:500 15px Barlow,sans-serif;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px;color:var(--ink);cursor:pointer}
-.kitem:hover,.kitem:focus-visible{border-color:var(--teal)}
-.kitem.s-klar{opacity:.6}
-.kcredit{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:14px;color:var(--mute)}
-.kcredit p{margin:.35em 0}
-.kcredit b{color:var(--ink)}
-.kpin{position:relative;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:18px;line-height:1;background:#120a24;border:3px solid var(--warn);box-shadow:0 2px 6px #000a}
-.kpin b{position:absolute;right:-7px;top:-7px;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;font:800 11px Barlow,sans-serif;background:var(--warn);color:#120a24;border:1px solid #120a24}
-.kpin.p-kvar{border-color:var(--pink);box-shadow:0 0 10px var(--pink),0 2px 6px #000a}.kpin.p-kvar b{background:var(--pink);color:#fff}
-.kpin.p-osaker{border-style:dashed}
-.kpin.p-klar{border-color:var(--ok);opacity:.7}.kpin.p-klar b{background:var(--ok)}
-.leaflet-container{font:15px/1.45 Barlow,system-ui,sans-serif}
-.leaflet-container a{color:var(--teal)}
-.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 6px 24px #000a}
-.leaflet-popup-content-wrapper{border-radius:14px}
-.leaflet-popup-content{margin:12px 14px}
-.leaflet-container a.leaflet-popup-close-button{color:var(--mute);width:36px;height:36px;font-size:24px;line-height:34px}
-.kp h4{font:800 20px "Barlow Condensed",sans-serif;margin:0 22px 2px 0}
-.kp .kt{font-size:13px;color:var(--teal);font-weight:700}
-.kp .ks{display:inline-block;margin:6px 0 2px;font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px}
-.kp .ks.s-kvar{background:#ff2e8833;color:#ffc2dc}.kp .ks.s-osaker{background:#ffd16622;color:var(--warn)}.kp .ks.s-klar{background:#7dffb022;color:var(--ok)}
-.kp p{margin:.4em 0;font-size:14px}
-.kp .kd{color:var(--mute);font-size:13px}
-.kp ul{margin:.3em 0;padding-left:1.1em;font-size:13px;color:var(--mute)}
-.leaflet-bar a,.leaflet-bar a:hover{background:#120a24;color:var(--ink);border-bottom-color:var(--line);width:40px;height:40px;line-height:40px}
-.leaflet-bar{border:1px solid var(--line)!important}
-.leaflet-container .leaflet-control-attribution{background:#120a24d9;color:var(--mute);font-size:12px;padding:2px 8px}
-@media(max-width:860px){.kwrap{grid-template-columns:minmax(0,1fr)}.klist{max-height:none}.kmapbox{height:68svh}}
-@media(max-width:480px){.kbtn{font-size:14px;padding:6px 12px}}
-</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Righteous&family=Barlow:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" integrity="sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw==" crossorigin="anonymous" referrerpolicy="no-referrer">
+<link rel="stylesheet" href="css/stil.css">
 </head>
 <body>
 
-<nav aria-label="Sidor">
-  <a class="tab" href="#gor" data-p="gor">Gör näst</a><a class="tab" href="#framsteg" data-p="framsteg">Framsteg</a><a class="tab" href="#fakta" data-p="fakta">Statistik</a><a class="tab" href="#garage" data-p="garage">Garage</a><a class="tab" href="#karta" data-p="karta">Karta</a><a class="tab" href="#wiki" data-p="wiki">Wiki</a>
-  <span class="save">Uppdaterad 1 dec 2026</span>
-</nav>
-
-<div class="page" id="p-gor">
-<header class="hero" id="oversikt">
-  <svg class="scene" viewBox="0 0 1200 640" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <defs>
-      <linearGradient id="sunG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset=".55" stop-color="#ff8a4c"/><stop offset="1" stop-color="#ff2e88"/></linearGradient>
-      <clipPath id="sunC"><circle cx="820" cy="430" r="230"/></clipPath>
-      <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1458"/><stop offset="1" stop-color="#120a24"/></linearGradient>
-    </defs>
-    <g clip-path="url(#sunC)"><rect x="560" y="190" width="520" height="300" fill="url(#sunG)"/>
-      <g fill="#ff5c7a" opacity=".85" id="stripes"></g></g>
-    <path d="M0 470 L120 455 L190 462 L260 440 L330 452 L420 430 L470 446 L560 420 L640 448 L1200 448 L1200 640 L0 640Z" fill="#2b1a55" opacity=".8"/>
-    <g fill="#1c0f3c" id="city"></g>
-    <rect x="0" y="480" width="1200" height="160" fill="url(#sea)"/>
-    <g id="refl" fill="#ff8a4c" opacity=".55" class="glow"></g>
-    <g fill="#0d0620" id="palms"></g>
-  </svg>
-  <div class="band"><div class="wrap in">
-    <div>
-      <div class="logo">Leonida<small>Linus spellogg · GTA 6</small></div>
-      <p class="meta">PS5 · Ultimate Edition · version 1.003.000 · baslinje 1 dec 2026</p>
-      <div class="stats" style="margin-top:18px">
-        <div class="tile"><span>Speltid</span><b>104:06:40</b><div class="split" title="Jason / Lucia"><div style="width:76.3%"></div></div><i>Jason 79:27 · Lucia 24:38</i></div>
-        <div class="tile"><span>Story Completion</span><b>100 %</b><i>Optional Tasks 100 / 100</i></div>
-        <div class="tile"><span>Total Earned</span><b>$3 565 645</b><i>Total Spent $938 966</i></div>
-        <div class="tile"><span>BuckMe Family Savings</span><b>$2 000 000</b><i>Insättningar $1 956 000 + ränta $44 000</i></div>
-      </div>
-    </div>
-    <div class="dial">
-      <svg viewBox="0 0 240 240" id="dialSvg" role="img" aria-label="Total Completion"></svg>
-      <span class="hc">Enligt statistiken 1 dec 2026</span>
-    </div>
-  </div></div>
+<header class="top">
+  <div class="brand">Leonida<small>Linus spellogg · GTA 6</small></div>
+  <div class="datum" id="datum"></div>
 </header>
 
-<section class="band" id="gor"><div class="wrap">
-  <h2><span class="neon">Gör näst</span></h2>
-  <p class="sub">Avläst i spelets menyer 1 dec kväll (build 930.087.001). Spelet visar bara "Undiscovered" för det som saknas, så knapparna öppnar listor och kartor där du letar upp vad som fattas.</p>
-  <div class="gjump"><a href="#g-pengar">Pengar</a><a href="#g-intressen">Dina intressen</a><a href="#g-latt">Lätta utmaningar</a><a href="#g-avv">Avvikelser</a></div>
-  <h3 class="gh" id="g-pengar">Pengar</h3>
-  <ol class="gnl"><li class="gn"><span class="gtag">Rån</span><div><b>Bankvalven: 0 av 8 tagna</b><p>Fleeca Banks 1 / 8 (valv 0 / 4), Shorefront Banks 0 / 6 (valv 0 / 1), Lombanks 0 / 6 (valv 0 / 3), Independent Banks 0 / 2.</p><div class="gbtns"><span class="src s-a">Avläst i spelet</span></div></div><span class="gnum">0 / 8</span></li><li class="gn"><span class="gtag">Kontakt</span><div><b>Randy Kozlov: Export List inte klar</b><p>Leonida Auto World i Balsero. 12 fordon levererade och $199 640 hittills.</p><div class="gbtns"><span class="src s-a">Avläst i spelet</span></div></div><span class="gnum">Ej klar</span></li><li class="gn"><span class="gtag">Kontakt</span><div><b>Sälj skatter och doubloons</b><p>Kenton Rees (Island Dreams Boat Charters, Key Lento) har köpt 0 / 99 doubloons. 11 vrakfynd är osålda: Belpoint Strait 5 och Bobcat Dive Site 6.</p><p class="hc">Att vrakfynden säljs hos Kenton är en slutsats.</p><div class="gbtns"><span class="src s-a">Avläst i spelet</span><span class="src s-s">Slutsats</span></div></div><span class="gnum">11 osålda</span></li><li class="gn"><span class="gtag">Kontakt</span><div><b>Tyrone Russo: Kitty Litter Operation</b><p>Står som ej nedstängd. Tyrone (La Perle) har gett $1 256 340 totalt.</p><div class="gbtns"><span class="src s-a">Avläst i spelet</span></div></div><span class="gnum">Ej klar</span></li><li class="gn"><span class="gtag">Fence</span><div><b>Fenca smycken och sedlar</b><p>Jewelry Fenced $48 630 / $100 000 och Marked Bills Fenced $135 240 / $250 000.</p><div class="gbtns"><span class="src s-a">Avläst i spelet</span></div></div><span class="gnum">2 mål</span></li><li class="gn"><span class="gtag">Utmaning</span><div><b>Nest Egg: $1 500 000 på BuckMe checking</b><p>Shopping-utmaning som inte är klar. Kartvyn visar $131 481 vid den lila b-ikonen, troligen BuckMe checking.</p><div class="gbtns"><span class="src s-a">Avläst i spelet</span><span class="src s-s">Slutsats</span></div></div><span class="gnum">$131 481</span></li></ol>
-  <h3 class="gh" id="g-intressen">Dina intressen</h3>
-  <ol class="gnl"><li class="gn"><span class="gtag">Fordon</span><div><b>Wyman's Cars: bygg om fem klassiker</b><p>Ultimate Edition-belöning. Ingen klar: '67 Transgressor, '70 Riata, '64 Mamba GT, Reynolds Kit Car, '72 Deviant.</p><div class="gbtns"><span class="src s-a">Avläst i spelet</span></div></div><span class="gnum">0 / 5</span></li><li class="gn"><span class="gtag">Fordon</span><div><b>Nästan klara fordonsklasser</b><p>Pickups 16 / 17, Sports Cars 11 / 13, Supercars 7 / 9. Off-Road är klart. Spelet visar inte vilka som saknas.</p><div class="gbtns"><span class="src s-a">Avläst i spelet</span><a class="gbtn" href="https://gtatown.com/explore" target="_blank" rel="noopener">Fordon på GTA Town ↗</a></div></div><span class="gnum">5 kvar</span></li><li class="gn"><span class="gtag">Fordon</span><div><b>Standout Vehicles</b><p>0 i bland annat Stock Car, Demolition Derby, Hot Rods, DriveShaft Famous, Patriot, Blinged Up, Fine Art, Clout Chaser, Law &amp; Order och Throwback.</p><div class="gbtns"><span class="src s-a">Avläst i spelet</span><a class="gbtn" href="https://gtatown.com/explore" target="_blank" rel="noopener">GTA Town Explore ↗</a></div></div><span class="gnum">27 / 279</span></li><li class="gn"><span class="gtag">Djur</span><div><b>Legendary Hunter: döda alla 8 unika djur</b><p>Survival-utmaning. Hänger ihop med Bret's Target Decks 7 / 15, Animals 73 / 100 och fiske 7 / 35 arter.</p><div class="gbtns"><span class="src s-a">Avläst i spelet</span><a class="gbtn" href="https://gtatown.com/explore" target="_blank" rel="noopener">Animals på GTA Town ↗</a><a class="gbtn" href="https://gtatracker.gg/vi/maps/leonida" target="_blank" rel="noopener">Hunting Areas på gtatracker ↗</a></div></div><span class="gnum">7 / 15</span></li><li class="gn"><span class="gtag">Yoga</span><div><b>Meditation Spots</b><p>Spelet visar inte vilka som saknas, och kartan visar bara platser du redan hittat.</p><span class="flag">⚠ Progress säger 9 / 18, Stats säger 9 / 15</span><div class="gbtns"><span class="src s-a">Avläst i spelet</span><span class="src s-d">Avvikelse i spelet</span><a class="gbtn" href="https://gtatracker.gg/vi/maps/leonida" target="_blank" rel="noopener">Meditation Spots på gtatracker ↗</a></div></div><span class="gnum">9 / 18</span></li><li class="gn"><span class="gtag">Vapen</span><div><b>Ultimate Edition-vapnet #130</b><p>"Ultimate Edition reward not discovered". #128 Duval Signature ES9 och #129 Caminos Signature K17 har du redan.</p><div class="gbtns"><span class="src s-a">Avläst i spelet</span></div></div><span class="gnum">Saknas</span></li><li class="gn"><span class="gtag">Gäng</span><div><b>Gängoperationer som inte är rensade</b><p>Kingfishers 2 upptäckta / 0 rensade av 3, M7 2 / 0 av 2, San4San 2 / 0 av 5, Criminals 6 / 4 av 13.</p><div class="gbtns"><span class="src s-a">Avläst i spelet</span></div></div><span class="gnum">12 / 39</span></li><li class="gn"><span class="gtag">Flyg</span><div><b>Aircraft i katalogen</b><p>10 / 16 upptäckta (räknat i rutnätet). Vilka som saknas visar spelet inte.</p><div class="gbtns"><span class="src s-a">Avläst i spelet</span><a class="gbtn" href="https://gtatown.com/search" target="_blank" rel="noopener">Sök på GTA Town ↗</a></div></div><span class="gnum">10 / 16</span></li></ol>
-  <h3 class="gh" id="g-latt">Lätta utmaningar</h3>
-  <ol class="gnl"><li class="gn"><span class="gtag">Shopping</span><div><b>Grocery Shopper och Well Groomed</b><p>Handla för $250 i närbutik på en dag. Lägg $1 000 hos frisör.</p><div class="gbtns"><span class="src s-a">Avläst i spelet</span></div></div><span class="gnum">2 st</span></li><li class="gn"><span class="gtag">Sports</span><div><b>Sports 0 / 10</b><p>Alla basket-, biljard- och minigolfutmaningar är kvar.</p><div class="gbtns"><span class="src s-a">Avläst i spelet</span></div></div><span class="gnum">0 / 10</span></li><li class="gn"><span class="gtag">Golf</span><div><b>Golf som inte är klar</b><p>Leaf Links (Vice Beach), Mount Hailes (Leonard County) och Dino Golf.</p><div class="gbtns"><span class="src s-a">Avläst i spelet</span></div></div><span class="gnum">3 kvar</span></li><li class="gn"><span class="gtag">Fordon</span><div><b>Fordonsutmaningar</b><p>Top Speed (282 km/h), Wheelie (0,4 km), Drawbridge Jump, Oceanarium Jump, Train Landing, Train Jump, Winning Streak, Rally Winner.</p><div class="gbtns"><span class="src s-a">Avläst i spelet</span></div></div><span class="gnum">2 / 10</span></li></ol>
-  <h3 class="gh" id="g-avv">Där spelet säger emot sig själv</h3>
-  <div class="scroll"><table class="wtable"><tr><th>Sak</th><th>Progress-menyn</th><th>Stats-sidan</th></tr>
-  <tr><td>Meditation Spots</td><td class="num">9 / 18</td><td class="num">9 / 15</td></tr>
-  <tr><td>Unique Weapon Variants</td><td class="num">31 med bild</td><td class="num">18 / 130</td></tr>
-  <tr><td>Utmaningar</td><td class="num">8 flikar × 10 = 80</td><td class="num">20 / 70</td></tr>
-  <tr><td>Magazines, Books &amp; Comics</td><td class="num">11 / 27</td><td class="num">11 / 30</td></tr>
-  <tr><td>Basket</td><td class="num">1 / 100</td><td class="num">1 / 90</td></tr>
-  <tr><td>Biljardmotståndare</td><td class="num">0 / 7</td><td class="num">0 / 5</td></tr>
-  <tr><td>Fordonskatalogen</td><td class="num">182 / 276 platser</td><td class="num">182 / 200</td></tr></table></div>
-  <p class="hc">Det här är spelets egna siffror, inte avläsningsfel.</p>
-</div></section>
-</div>
+<nav class="flikar" aria-label="Flikar">
+  <a href="#gor" data-sida="gor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Gör näst</a>
+  <a href="#framsteg" data-sida="framsteg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Framsteg</a>
+  <a href="#garage" data-sida="garage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16v-4l2.5-5h13L21 12v4M3 16h18M7 16v2M17 16v2"/></svg>Garage</a>
+  <a href="#karta" data-sida="karta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.6-6-10.5a6 6 0 0112 0C18 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2"/></svg>Karta</a>
+</nav>
 
-<div class="page" id="p-framsteg" hidden>
-<section class="band" id="mal"><div class="wrap">
-  <h2><span class="neon">Mål</span> och framsteg</h2>
-  <p class="sub">Från din statistik 1 dec 2026. Skicka ny statistik så uppdaterar jag siffrorna här.</p>
-  <div class="grid2">
-    <div class="panel"><h3 style="font-size:24px;color:var(--teal)">Dina prioriterade mål</h3><div id="goalsMain"></div></div>
-    <div class="panel"><h3 style="font-size:24px;color:var(--teal)">Brott och pengar</h3><div id="goalsMoney"></div>
-      <details><summary>Fler samlarobjekt och aktiviteter</summary><div id="goalsMore"></div></details>
+<main>
+  <section class="sida" id="p-gor" aria-label="Gör näst">
+    <div class="rutor" id="gorRutor"></div>
+    <div class="kort" id="gorKort"></div>
+  </section>
+
+  <section class="sida" id="p-framsteg" aria-label="Framsteg" hidden>
+    <div class="total" id="frTotal"></div>
+    <div class="rutor" id="frTid"></div>
+    <div class="rutor" id="frPengar" style="margin-top:10px"></div>
+    <p class="not" id="frPengarNot"></p>
+    <div class="eko" id="frEko"></div>
+    <p class="not" id="frVersion"></p>
+
+    <div class="sek slag s-krav">
+      <span class="chip k-krav">spelets 100 %-krav</span>
+      <h2>Spelets 100 %-krav</h2>
+      <p class="lead">Det som Stats-sidan räknar mot 100 %. Det som är minst klart står först.</p>
+      <div class="rader" id="frRader"></div>
+      <details><summary id="frKlartSum"></summary><div class="rader" id="frKlart"></div></details>
     </div>
-  </div>
-</div></section>
 
-<section class="band" id="menyer" style="background:var(--bg2)"><div class="wrap">
-  <h2><span class="neon">Från spelets menyer</span></h2>
-  <p class="sub">Avläst i Progress-menyn 1 dec kväll. Rader märkta slutsats är tolkningar, inte bekräftade.</p>
-  <div class="fgrid">
-    <div class="panel"><h3 style="font-size:24px">Utmaningar per flik</h3><p class="fnote">20 klara. Spelet har 8 flikar med 10 vardera (80), men Stats räknar mot 70.</p><div class="rows" id="chal"></div></div>
-    <div class="panel"><h3 style="font-size:24px">Rån: platser helt rånade</h3><div class="scroll"><table class="ptab">
-      <tr><th>Typ</th><th style="text-align:right">Klart</th></tr>
-      <tr><td>Convenience Stores ($23 683)</td><td class="n">7 / 72</td></tr><tr><td>Liquor Stores</td><td class="n">1 / 14</td></tr><tr><td>Fast Food</td><td class="n">2 / 23</td></tr>
-      <tr><td>Pawn Shops ($28 208 smycken)</td><td class="n">2 / 15</td></tr><tr><td>Jewelry Stores ($110 727 smycken)</td><td class="n">6 / 20</td></tr><tr><td>Payday Loans ($16 374)</td><td class="n">1 / 7</td></tr>
-      <tr><td>Fleeca Banks (valv 0 / 4)</td><td class="n">1 / 8</td></tr><tr><td>Shorefront Banks (valv 0 / 1)</td><td class="n">0 / 6</td></tr><tr><td>Lombanks (valv 0 / 3)</td><td class="n">0 / 6</td></tr><tr><td>Independent Banks</td><td class="n">0 / 2</td></tr>
-      <tr><td>ATMs ($44 100 marked bills)</td><td class="n">5 rån</td></tr></table></div></div>
-    <div class="panel"><h3 style="font-size:24px">Gäng: upptäckta och rensade</h3><div class="scroll"><table class="ptab">
-      <tr><th>Gäng</th><th style="text-align:right">Upptäckt</th><th style="text-align:right">Rensat</th></tr>
-      <tr><td>Kingfishers</td><td class="n">2 / 3</td><td class="n">0 / 3</td></tr><tr><td>Kolt &amp; Associates</td><td class="n">5 / 5</td><td class="n">3 / 5</td></tr><tr><td>M7</td><td class="n">2 / 2</td><td class="n">0 / 2</td></tr>
-      <tr><td>San4San</td><td class="n">2 / 5</td><td class="n">0 / 5</td></tr><tr><td>Final Chapter</td><td class="n">3 / 4</td><td class="n">3 / 4</td></tr><tr><td>La Polilla Negra</td><td class="n">0 / 2</td><td class="n">0 / 2</td></tr>
-      <tr><td>PTT Youngin$</td><td class="n">0 / 2</td><td class="n">0 / 2</td></tr><tr><td>The Guardia Brothers</td><td class="n">3 / 3</td><td class="n">2 / 3</td></tr><tr><td>Criminals</td><td class="n">6 / 13</td><td class="n">4 / 13</td></tr></table></div></div>
-    <div class="panel"><h3 style="font-size:24px">Kontakter</h3><div class="scroll"><table class="ptab">
-      <tr><td>Tyrone Russo (La Perle), Kitty Litter Operation ej klar</td><td class="n">$1 256 340</td></tr>
-      <tr><td>Yasmani Cabrera (smoke shop, Little Cuba), 7 tips</td><td class="n">$548 470</td></tr>
-      <tr><td>Randy Kozlov (Leonida Auto World, Balsero), Export List ej klar</td><td class="n">$199 640</td></tr>
-      <tr><td>Bret Vogel (Killtelligence, Mount Kalaga), 62 djur</td><td class="n">$47 370</td></tr>
-      <tr><td>Dunk Porter (husvagn, Port Gellhorn), 4 tips</td><td class="n">$27 770</td></tr>
-      <tr><td>Moses Watkins (bilverkstad, Port Gellhorn), 15 fordon</td><td class="n">$27 385</td></tr>
-      <tr><td>Brian Heder (marina, Key Lento), 9 jobb</td><td class="n">$10 920</td></tr>
-      <tr><td>Kenton Rees (Key Lento), doubloons 0 / 99</td><td class="n">$7 150</td></tr>
-      <tr><td>Donnie Carter (pilot, Key Lento), 4 signaler</td><td class="n">$4 800</td></tr>
-      <tr><td>Pete Wozniak, 5 drug drops</td><td class="n">–</td></tr></table></div></div>
-    <div class="panel"><h3 style="font-size:24px">Vapen och utrustning</h3><div class="rows">
-      <div class="row"><span>Unique Weapon Variants, enligt Stats</span><b>18 / 130</b><div class="tr"><div style="width:13.8%;background:var(--pink)"></div></div></div>
-      <div class="row"><span>Rutor med bild i katalogen</span><b>31 / 130</b><div class="tr"><div style="width:23.8%;background:var(--warn)"></div></div></div>
-      <div class="row"><span>Equipment upplåst</span><b>12 / 12</b><div class="tr"><div style="width:100%;background:var(--ok)"></div></div></div></div>
-      <p class="hc">#130 är Ultimate Edition-vapnet som inte är hittat. Exempel du har: #6 Gil's Kalinga .50, #125 Donnie's Knife.</p></div>
-    <div class="panel"><h3 style="font-size:24px">Pengar i kartvyn</h3><div class="scroll"><table class="ptab">
-      <tr><td>Lila b-ikon, troligen BuckMe checking <span class="src s-s">Slutsats</span></td><td class="n">$131 481</td></tr>
-      <tr><td>Grön ikon, troligen kontanter <span class="src s-s">Slutsats</span></td><td class="n">$0</td></tr>
-      <tr><td>Turkos hänglås, okänt vad det är</td><td class="n">$3 950</td></tr></table></div>
-      <p class="hc">Hänglåset är inte Family Savings, där är $1 956 000 insatt.</p></div>
-  </div>
-</div></section>
-
-
-<section class="band"><div class="wrap grid2">
-  <div class="panel">
-    <h3 style="font-size:26px">Favoriter enligt statistiken</h3>
-    <div class="favs">
-      <div><span>Fordon (totalt och land)</span>Karin Contender</div>
-      <div><span>Flygplan</span>Mammoth Dodo</div>
-      <div><span>Båt</span>Rugger Fortune</div>
-      <div><span>Vapen</span>Duke 556</div>
-      <div><span>Radio</span>Stockyard FM</div>
-      <div><span>Mest besökta Mod Shop</span>Euroform Automotive</div>
+    <div class="sek slag s-katalog">
+      <span class="chip k-katalog">hela katalogen</span>
+      <h2>Hela katalogen</h2>
+      <p class="lead">Vad samlings- och aktivitetsvyerna visar. Där finns fler platser än 100 %-kravet räknar.</p>
+      <div class="rader" id="frKatalog"></div>
+      <details><summary id="frAvvSum"></summary>
+        <p class="not">Stats-sidan och andra vyer i spelet visar olika siffror.</p>
+        <div class="avv" id="frAvv"></div>
+      </details>
     </div>
-  </div>
-  <div class="panel">
-    <h3 style="font-size:26px">Snabbfakta</h3>
-    <div class="favs">
-      <div><span>Registrerade fordon</span>30</div>
-      <div><span>Garage ägda</span>13</div>
-      <div><span>Mod Shops hittade</span>14</div>
-      <div><span>Spenderat på mods</span>$418 750</div>
-      <div><span>Bilar stulna</span>169</div>
-      <div><span>Flyg i luften</span>523,81 km</div>
+
+    <div class="sek slag s-bock">
+      <span class="chip k-bock">mina bockar</span>
+      <h2>Mina bockar på kartan</h2>
+      <p class="lead">Det jag själv har markerat på Karta-fliken, räknat mot punkterna i Open GTA 6 Map. Sparas bara i den här webbläsaren och säger inget om spelets räknare.</p>
+      <div class="rader" id="frBockar"></div>
     </div>
-    <p class="hc" style="margin:12px 0 0">BuckMe-siffran ovan är insättningar plus ränta. Statistiken visar också $3 471 i förlorade BuckMe-medel, så kolla det faktiska saldot i spelet.</p>
-  </div>
-</div></section>
-</div>
+  </section>
 
-<div class="page" id="p-garage" hidden>
-<section class="band" id="garage" style="background:var(--bg2)"><div class="wrap">
-  <h2><span class="neon">Garaget</span> · 16 fordon</h2>
-  <p class="sub">Bilder och utseende från din statistikrapport. Namnen är dina egna anteckningar. Tryck på en bild för att förstora.</p>
-  <div class="garage" id="garageGrid"></div>
-  <h3 style="font-size:28px;margin:32px 0 6px">Fordonskort från GTA Town</h3>
-  <p class="sub">Grundmodellernas bild, klass och stats i spelet, direkt från GTA Town. '82 Ruiner saknas där.</p>
-  <div class="vcards" id="vcGarage"></div>
-  <details style="margin-top:20px"><summary>Fordonskatalogen per klass (avläst i spelet)</summary><div class="rows" id="vclass" style="margin-top:8px"></div>
-  <p class="hc">Summan 182 stämmer med Base Model Vehicles 182, men katalogen har 276 platser medan Stats-sidan räknar mot 200.</p></details>
-</div></section>
-
-<section class="band" id="jakt" style="background:var(--bg2)"><div class="wrap">
-  <h2><span class="neon">Jaktlistan</span></h2>
-  <p class="sub">Fordon och flygplan du har undersökt (profilens avsnitt 8 och 9). Status sätts när en källa bekräftar något. Säg till när du hittat något så bockar jag av det.</p>
-  <div class="legend"><span class="chip s-ver">Verifierat</span><span class="chip s-rep">Spelarrapport</span><span class="chip s-rum">Rykte</span><span class="chip s-unv">Overifierat</span></div>
-  <div class="grid2">
-    <div><h3 style="font-size:24px;margin-bottom:10px">Fordon</h3><div class="hunt" id="huntCars"></div></div>
-    <div><h3 style="font-size:24px;margin-bottom:10px">Flygplan</h3><div class="hunt" id="huntAir"></div>
-      <h3 style="font-size:24px;margin:18px 0 10px">Fordonskort</h3><div class="vcards" id="vcHunt"></div>
+  <section class="sida" id="p-garage" aria-label="Garage" hidden>
+    <h2 id="gaRubrik"></h2>
+    <p class="lead">Mina egna bilder och anteckningar. Garaget går inte att läsa i spelets pausmeny.</p>
+    <div class="garage" id="gaGrid"></div>
+    <p class="not" id="gaNot"></p>
+    <div class="sek">
+      <h2>Fordonskort från GTA Town</h2>
+      <p class="lead">Grundmodellernas bild, klass och stats, inbäddat direkt från gtatown.com.</p>
+      <div class="vkort" id="gaKort"></div>
     </div>
-  </div>
-</div></section>
-</div>
+    <div class="sek">
+      <h2>Jaktlistan</h2>
+      <p class="lead">Fordon och flygplan jag letar efter. Status ändras när en källa bekräftar något.</p>
+      <div class="jakt">
+        <div><h3>Fordon</h3><div class="jl" id="jaFordon"></div></div>
+        <div><h3>Flygplan</h3><div class="jl" id="jaFlyg"></div></div>
+      </div>
+      <div class="vkort" id="jaKort"></div>
+    </div>
+    <div class="sek">
+      <h2>Fordonskatalogen</h2>
+      <p class="lead" id="gaKatalogNot"></p>
+      <div class="tva">
+        <details><summary>Per klass</summary><div class="rader" id="gaKlasser"></div></details>
+        <details><summary>Standout Vehicles per klass</summary><div class="rader" id="gaStandout"></div><p class="not" id="gaStandoutNot"></p></details>
+      </div>
+    </div>
+  </section>
 
-<main class="page" id="p-fakta" hidden>
-<header class="band phead"><div class="wrap">
-  <h1>Fakta om din Leonida-resa</h1>
-  <p>Allt räknat från din statistikrapport 1 dec 2026, efter 104 timmar och 7 minuter (speltid avläst i spelet 1 dec kväll). Strid står för 69 % av dina dödsfall, och narkotika har dragit in nästan hälften av dina pengar.</p>
-  <div class="kpis" id="fk"></div>
-</div></header>
-<section class="band"><div class="wrap fgrid">
-  <div class="panel"><h3>Dödsorsaker</h3><p class="fnote" id="deathNote"></p><div class="donut"><svg viewBox="0 0 200 200" id="deathSvg" role="img" aria-label="Dödsorsaker"></svg><div class="lg" id="deathLg"></div></div></div>
-  <div class="panel"><h3>Efterlysningsnivåer du undkommit</h3><p class="fnote">Flest flykter på 2 stjärnor. Längsta efterlysning 51:22, aldrig 6 stjärnor.</p><div class="cols" id="wantCols"></div><div class="clab"><span>1★</span><span>2★</span><span>3★</span><span>4★</span><span>5★</span><span>6★</span></div>
-    <div class="rows" id="escRows" style="margin-top:16px"></div></div>
-  <div class="panel"><h3>Stridsstatistik</h3><p class="fnote">Killed i rosa, Incapacitated i turkos. Samma skala för alla grupper.</p><div id="combat"></div></div>
-  <div class="panel"><h3>Hur du färdas</h3><p class="fnote" id="distNote"></p><div class="rows" id="dist"></div></div>
-  <div class="panel"><h3>Dina inkomstkällor</h3><p class="fnote" id="incNote"></p><div class="rows" id="inc"></div></div>
-  <div class="panel"><h3>Vart pengarna tar vägen</h3><p class="fnote">Total Spent $938 966. Garagen ($171 300) räknas inte in i spelets total.</p><div class="rows" id="spend"></div>
-    <div class="grp">Fordonsutgifter i detalj</div><div class="rows" id="vspend"></div></div>
-  <div class="panel"><h3>Stulna fordon</h3><p class="fnote">257 fordon stulna totalt, varav 12 polisfordon.</p><div class="rows" id="theft"></div><div class="grp">Metod</div><div class="rows" id="method"></div></div>
-  <div class="panel"><h3>Jason och Lucia</h3><p class="fnote">Speltid per karaktär och tid tillsammans.</p><div class="rows" id="duo"></div>
-    <div class="grp">Wellbeing</div><div class="rows" id="well"></div></div>
-</div></section>
-<section class="band" style="background:var(--bg2)"><div class="wrap"><h2><span class="neon">Visste du</span> att…</h2><p class="sub">Uträknat från dina egna siffror.</p><div class="trivia" id="trivia"></div></div></section>
+  <section class="sida" id="p-karta" aria-label="Karta" hidden>
+    <div class="kflikar" id="kFlikar" role="tablist" aria-label="Kategori på kartan"></div>
+    <div class="krad">
+      <div class="kraknare" id="kRaknare"></div>
+      <div class="kverktyg">
+        <button type="button" class="knapp tyst" id="kDolj" aria-pressed="false">Dölj hittade</button>
+        <button type="button" class="knapp tyst" id="kDag" aria-pressed="false">Dagkarta</button>
+        <button type="button" class="knapp tyst" id="kHela">Hela Leonida</button>
+        <button type="button" class="knapp tyst" id="kSpara">Spara backup</button>
+        <button type="button" class="knapp tyst" id="kLas">Läs in backup</button>
+        <input type="file" class="filval" id="kFil" accept="application/json,.json" tabindex="-1" aria-hidden="true">
+      </div>
+    </div>
+    <p class="kinfo" id="kSpelet"></p>
+    <div class="kfraga" id="kFraga" hidden></div>
+    <div class="kbox"><div id="kmap" role="application" aria-label="Karta över Leonida"></div><div class="kmsg" id="kMsg">Laddar kartan…</div></div>
+    <p class="kinfo" id="kInfo"></p>
+    <div class="kkalla">
+      <p>Kartdata från <a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.sv" target="_blank" rel="noopener">CC BY 4.0</a>, ändrad.</p>
+      <p>Kartbitar och platser hämtas direkt från deras sida varje gång. Ändrat här: ett urval av kategorier, skatter grupperade per vrak, beräknade områden, egna bockar och svenska texter. Platserna är spelarrapporter och kan vara fel. Kartan ritas med <a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>. Fansida utan koppling till Rockstar Games.</p>
+    </div>
+  </section>
 </main>
 
-<main class="page" id="p-karta" hidden>
-<section class="band" id="minkarta"><div class="wrap">
-  <h2><span class="neon">Min karta</span> · det som är kvar</h2>
-  <p class="sub">Fyra lager med status från avläsningen i spelet 1 dec 2026. Spelet visar aldrig vilka platser som saknas, bara hur många, så det mesta är märkt osäkert.</p>
-  <div class="kbar" role="group" aria-label="Lager" id="kLayers"></div>
-  <div class="kbar" role="group" aria-label="Visning">
-    <button type="button" class="kbtn" id="kOnly" aria-pressed="false">Dölj det som är klart</button>
-    <button type="button" class="kbtn" id="kStyle" aria-pressed="false">Dagkarta</button>
-    <button type="button" class="kbtn" id="kFit">Visa hela Leonida</button>
-  </div>
-  <div class="klegend" aria-label="Teckenförklaring">
-    <span><i class="kdot st-kvar">!</i>Kvar att göra</span>
-    <span><i class="kdot st-osaker">?</i>Osäkert, spelet visar inte</span>
-    <span><i class="kdot st-klar">✓</i>Klart enligt avläsningen</span>
-  </div>
-  <div class="kwrap">
-    <div class="kmapbox"><div id="kmap" role="application" aria-label="Karta över Leonida med dina lager"></div><div class="kmsg" id="kMsg">Laddar kartan…</div></div>
-    <div class="klist" id="kList" aria-label="Platser i de lager som visas"></div>
-  </div>
-  <div class="kcredit">
-    <p><b>Källa och licens.</b> Kartbitar och platsdata kommer från <a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener">Open GTA 6 Map</a> av fbritoferreira och bidragsgivare, under licensen <a href="https://creativecommons.org/licenses/by/4.0/deed.sv" target="_blank" rel="noopener">CC BY 4.0</a>. Allt hämtas direkt från <a href="https://fbritoferreira.github.io/gta6/" target="_blank" rel="noopener">fbritoferreira.github.io/gta6</a> varje gång sidan öppnas. Inget av det är kopierat hit.</p>
-    <p><b>Ändringar.</b> Jag visar bara ett urval av deras platser, grupperar skattfynden per vrak och lägger på egna statusmarkeringar och svenska texter från min avläsning. Platsbeskrivningarna på engelska är deras. Materialet ges i befintligt skick utan garantier, och platserna är spelarrapporter som kan vara fel.</p>
-    <p><b>Övrigt.</b> Kartan ritas med <a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a> (BSD 2-Clause). Det här är en fansida utan koppling till Rockstar Games eller Take-Two Interactive. Grand Theft Auto, spelets kartgrafik och skärmbilder tillhör dem och omfattas inte av CC-licensen, därför visas inga skärmbilder här.</p>
-  </div>
-</div></section>
-<section class="band" style="background:var(--bg2)"><div class="wrap">
-  <h2><span class="neon">GTA Town</span> Leonida</h2>
-  <p class="sub">GTA Town tillåter inte att kartan visas inuti andra sidor, så den öppnas i en ny flik. Där kan du söka och slå på lager som Collectibles, Free cars, Weapons och Wildlife.</p>
-  <p class="hc" style="margin:0 0 14px">Karta: <a href="https://gtatown.com" target="_blank" rel="noopener">gtatown.com</a> (inofficiell fansajt). Kartdata gtadb.org, CC BY 4.0.</p>
-  <div class="extl" style="grid-template-columns:repeat(auto-fit,minmax(13em,1fr))">
-    <a href="https://gtatown.com/map" target="_blank" rel="noopener">Öppna hela kartan ↗<span>GTA Town i ny flik</span></a>
-    <a href="https://gtatown.com/map?v=-35.6940%2C15.7188%2C0.74" target="_blank" rel="noopener">Din vy 1 ↗<span>Sparad position från dig</span></a>
-    <a href="https://gtatown.com/map?v=-33.6651%2C24.3330%2C0.74" target="_blank" rel="noopener">Din vy 2 ↗<span>Sparad position från dig</span></a>
-    <a href="https://gtatown.com/map?v=-55.0650%2C62.7660%2C3.61" target="_blank" rel="noopener">Din vy 3 ↗<span>Inzoomad position från dig</span></a>
-  </div>
-</div></section>
-<section class="band"><div class="wrap">
-  <h2><span class="neon">GTATracker</span> Leonida</h2>
-  <p class="sub">Inbäddad med gtatracker.gg:s egen kod. Den har kategorier för tre av dina mål: Meditation Spots, Hunting Areas (Bret's Target Decks) och Shipwreck Treasure (undervattensfynd). Om den inte syns, öppna den via länken nedan.</p>
-  <a class="maplink" href="https://gtatown.com/explore" target="_blank" rel="noopener" style="margin-bottom:16px"><div><b>GTA Town: bäst för att söka och slå upp ↗</b><p class="hc" style="margin:.3em 0 0">Flest kategorier av kartorna jag jämförde: djur (255), vapen (203), fordon (560), Free cars med 442 spawnplatser, samlarobjekt, gömda stashar och kort. Sökfunktion och checklista utan konto. Data kontrollerad 25 nov 2026. Öppnas i ny flik.</p></div></a>
-  <div class="gtat"><blockquote class="gtatracker-embed" data-gtat-map="vi/leonida">
-    <a href="https://gtatracker.gg/vi/maps/leonida">Leonida</a> on GTATracker.GG
-  </blockquote></div>
-</div></section>
-<section class="band" style="background:var(--bg2)"><div class="wrap fgrid">
-  <div class="panel"><h3 style="font-size:24px">Platser från dina anteckningar</h3>
-    <p class="hc" style="font-size:15px">Sök på dem i kartan ovan: Gullet Marsh (Black Panther), Farm Fix Meth Lab (Zombie Bobber), området för Busted a Kitty (orange bil), sista Cell Tower vid hotell bredvid bank, Stock 305 Clothing Store.</p></div>
-  <div class="panel"><h3 style="font-size:24px">Andra GTA 6-kartor</h3>
-    <div class="extl" id="otherMaps"><a href="https://gtatown.com/search" target="_blank" rel="noopener">GTA Town: sök ↗<span>Sök på ett namn eller en plats</span></a>
-      <a href="https://gtatown.com/track" target="_blank" rel="noopener">GTA Town: checklista ↗<span>Bocka av det du hittat, sparas i webbläsaren</span></a>
-      <a href="https://gtatracker.gg/vi/maps/leonida" target="_blank" rel="noopener">GTATracker.GG ↗<span>Samma karta som ovan, i helskärm</span></a>
-      <a href="https://fbritoferreira.github.io/gta6/" target="_blank" rel="noopener">Open GTA 6 Map ↗<span>Källan till Min karta ovan. 5 838 platser i datan 28 nov 2026</span></a>
-      <a href="https://map.gtadb.org/#VI,-1153.760,1010.143,1.000,L2757" target="_blank" rel="noopener">GTADB Landmarks Map ↗<span>Byggnader och deras verkliga förebilder, ej samlarobjekt</span></a>
-      <a href="https://map.stateofleonida.net/" target="_blank" rel="noopener">The GTA VI Mapping Project ↗<span>Byggd från trailers före släppet</span></a></div></div>
-</div></section>
-</main>
+<footer id="fot"></footer>
 
-<main class="page" id="p-wiki" hidden>
-<header class="band phead"><div class="wrap">
-  <h1>Från gta.wiki</h1>
-  <p>Hämtat 1 dec 2026 från GTA Wiki (gta.wiki, drivs av Weird Gloop, text under CC BY-NC-SA 3.0). Wikin skrivs av spelare, så räkna det som spelarrapporter, inte Rockstars officiella besked. Vissa sidor lästes bara delvis.</p>
-</div></header>
-<section class="band"><div class="wrap fgrid">
-  <div class="panel"><h3>Spelet</h3>
-    <table class="wtable"><tr><th>Släppt</th><td>19 november 2026, PS5 och Xbox Series X|S</td></tr><tr><th>Utvecklare</th><td>Rockstar Studios (utgivare Rockstar Games)</td></tr><tr><th>Motor</th><td>RAGE</td></tr><tr><th>Filstorlek</th><td>212 GB</td></tr><tr><th>Uppdateringar</th><td>Wikin anger ingen patch eller versionsnummer. Din version 1.003.000 går inte att bekräfta där.</td></tr></table>
-    <p class="hc">Källa: <a href="https://gta.wiki/w/Grand_Theft_Auto_VI" target="_blank" rel="noopener">Grand Theft Auto VI</a></p></div>
-  <div class="panel"><h3>Leonida</h3>
-    <p class="fnote">"The Goodtime State". Wikin beskriver delstaten som direkt baserad på Florida.</p>
-    <div class="scroll"><table class="wtable"><tr><th>County</th><th>Exempel på orter</th></tr>
-      <tr><td>Vice-Dale</td><td>Vice City, Vice Beach, Hamlet</td></tr><tr><td>Kelly</td><td>Ambrosia, Port Gellhorn, Buckskin</td></tr><tr><td>Leonard</td><td>Belville, Waning Sands</td></tr><tr><td>Lummox</td><td>Bonanza, Grayson, Millport</td></tr><tr><td>Mariana</td><td>Capri, Key Lento, Watson Bay, Southwind</td></tr></table></div>
-    <p class="hc">Natur: Grassrivers, Mount Kalaga National Park, Lake Leonida, Gambit Bay och ett 25-tal öar och keys. Källa: <a href="https://gta.wiki/w/State_of_Leonida" target="_blank" rel="noopener">State of Leonida</a></p></div>
-  <div class="panel"><h3>Fordon</h3>
-    <p class="fnote">Över 500 fordon identifierade. Två av dina egna, <b>Sandking XT</b> och <b>Vitello</b>, listas som nya i GTA VI.</p>
-    <div class="grp">Flygplan på wikins lista</div><div class="tags"><span>020 (Jet)</span><span>300-H</span><span>Dodo</span><span>Duster</span><span>Mallard</span><span>Mammatus</span><span>Nimbus</span><span>P-996 LAZER</span><span>Shamal</span><span>Streamer216</span></div>
-    <div class="grp">Helikoptrar</div><div class="tags"><span>Buzzard</span><span>DH-7 Iron Mule</span><span>Maverick</span><span>Police Maverick</span><span>SuperVolito</span><span>Valkyrie</span><span>Volatus</span><span>Crake (ny)</span></div>
-    <p class="hc">Luxor och Cellerica Shamal från din jaktlista syntes inte i den del av sidan som lästes. Det betyder inte att de saknas. Källa: <a href="https://gta.wiki/w/Vehicles_in_GTA_VI" target="_blank" rel="noopener">Vehicles in GTA VI</a></p></div>
-  <div class="panel"><h3>Samlarobjekt: wikin mot din statistik</h3>
-    <p class="fnote">Där siffrorna skiljer sig gäller spelets egen räknare. Wikin kan räkna på annat sätt eller vara ofullständig.</p>
-    <div class="scroll"><table class="wtable"><tr><th>Objekt</th><th>gta.wiki</th><th>Ditt spel</th><th></th></tr><tbody id="wcmp"></tbody></table></div>
-    <p class="hc">Källor: <a href="https://gta.wiki/w/Collectibles" target="_blank" rel="noopener">Collectibles</a>, <a href="https://gta.wiki/w/Animals_in_GTA_VI" target="_blank" rel="noopener">Animals in GTA VI</a> (255 djur, över 170 arter, klasser Rare, Discoverable och Legendary)</p></div>
-  <div class="panel" style="grid-column:1/-1"><h3>Fler wikisidor att utforska</h3>
-    <div class="extl" style="grid-template-columns:repeat(auto-fit,minmax(14em,1fr))">
-      <a href="https://gta.wiki/w/100%25_Completion" target="_blank" rel="noopener">100% Completion ↗<span>Vad som krävs för 100 %</span></a>
-      <a href="https://gta.wiki/w/Collectibles" target="_blank" rel="noopener">Collectibles ↗<span>Alla samlarobjekt</span></a>
-      <a href="https://gta.wiki/w/Animals_in_GTA_VI" target="_blank" rel="noopener">Animals in GTA VI ↗<span>Djur och jakt</span></a>
-      <a href="https://gta.wiki/w/Weapons_in_GTA_VI" target="_blank" rel="noopener">Weapons in GTA VI ↗<span>Vapenkategorier</span></a>
-      <a href="https://gta.wiki/w/Achievements_and_Trophies_in_GTA_VI" target="_blank" rel="noopener">Achievements and Trophies ↗<span>Troféer på PS5</span></a>
-      <a href="https://gta.wiki/w/Cheats_in_GTA_VI" target="_blank" rel="noopener">Cheats in GTA VI ↗<span>Fusk</span></a>
-    </div></div>
-</div></section>
-</main>
-
-
-<footer class="band"><div class="wrap">Källa: din statistikrapport 1 dec 2026 och din spelarprofil. Fordonsbilder är dina egna skärmbilder. Jaktlistan är researchområden, inte bekräftade fakta. Wikidata från gta.wiki (CC BY-NC-SA 3.0). Siffrorna uppdateras när du skickar ny statistik.</div></footer>
-
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-<script>
-{
-const CARS=[["Shafter S","Sportsedan","Matt orange, svart mönstrad huv, vinge"],["Furia","Supersportbil","Svart med guld- och röd drakdekor, guldfälgar"],["'56 Slamvan","Klassisk pickup","Svart och lila med rosa flammor, kompressor"],["Zombie Bobber","Motorcykel","Svart bobber med orange sadel"],["'65 Buccaneer","Lowrider-cabriolet","Grön och guld med linjemönster, kompressor"],["Raiden","Elsedan","Matt orange"],["Vitello","Supersportbil","Matt orange med stor vinge"],["'77 Phoenix","Muskelbil","Gul med flammor på huven, kompressor"],["Sandking XT","Terrängpickup","Grönt och beige kamouflage, höjd, takräcke"],["Contender","Terrängpickup","Grönt och beige kamouflage, höjd, traktordäck"],["'67 Dominator Buggy","Terrängbyggd muskelbil","Grå med gul rand och nummer 6, gula fälgar"],["'90 Elegy","Driftbil","Lila och rosa animedekor, vinge"],["Tempesta","Supersportbil","Neongrön och svart racingdekor, vinge"],["'82 Ruiner","Sportkupé","Turkos med rosa fälgar och rosa rutor"],["SFB 1000","Sportmotorcykel","Lila metallic"],["Speedo","Skåpbil","Olivgrön"]];
-const G_MAIN=[["base","Base Model Vehicles",182,200],["standout","Standout Vehicles Found",27,279],["weap","Unique Weapon Variants Found",18,130],["bret","Bret's Target Decks",7,15],["animals","Animals",73,100],["medit","Meditation Spots Completed",9,15],["under","Underwater Discoveries Found",6,33]];
-const G_MONEY=[["jewel","Jewelry Fenced",48630,100000,1],["bills","Marked Bills Fenced",135240,250000,1],["gang","Gang Operations Cleared",12,39],["bank","Bank Jobs Fully Completed",1,22],["payday","Payday Loan Jobs Fully Completed",1,7],["smash","Smash 'N' Grabs Fully Completed",8,34],["stick","Stick Ups Fully Completed",10,50],["vault","Vaults Hit",0,8]];
-const G_MORE=[["waink","WAiNK Locations Scanned",6,100],["mags","Magazines, Books & Comics Found",11,30],["cards","Collectible Card Sets Found",0,15],["flam","Cocaine Flamingos Destroyed",0,100],["styles","Discovered Styles",6,70],["races","Unique Races Won",2,30],["rgold","Race Challenge Gold Medals",0,10],["sgold","Shooting Range Gold Medals",0,42],["games","Video Games Played",2,4],["pool","Pool Opponents Defeated",0,5],["hoops","Basketball Hoops",1,90],["drone","Drone Time Trials Completed",0,42],["stunts","Stunts Completed",3,300],["chall","Challenges Completed",20,70],["play","Unique Playlists Completed",0,2],["gym","Gym Memberships Purchased",1,8]];
-const H_CARS=["Karin Contender med gröna LED-whip lights","Vapid Caracara 4x4","Smuggler-varianter","Truth & Justice-varianter","Cultivator Sandking","Vapid Marshall","Marshall Driveshaft","Marshall Beer Monster","Marshall Venomous","Western Searing Zombie Bobber","Vanessa's Pfister Growler","Canis Kamacho","Grotti Carbonizzare S"];
-const H_AIR=["Mammoth Dodo","Lapwing Mallard","Lapwing Streamer 216-C","Buckingham Luxor","Buckingham Shamal","Buckingham Cellerica Shamal","Lapwing Nimbus","P-996 Lazer"];
-const GT={"Shafter S": ["Benefactor Schafter S", "benefactor-schafter-s", ""], "Furia": ["Piccia Furia", "piccia-furia", "grundmodell, GTA Town har även varianter"], "'56 Slamvan": ["'56 Vapid Slamvan", "vapid-slamvan-56", ""], "Zombie Bobber": ["Western Zombie Bobber", "western-zombie-bobber", "grundmodell"], "'65 Buccaneer": ["'65 Albany Buccaneer", "albany-buccaneer-65", ""], "Raiden": ["Coil Raiden", "coil-raiden", ""], "Vitello": ["Pegassi Vitello", "pegassi-vitello", ""], "'77 Phoenix": ["'77 Imponte Phoenix", "imponte-phoenix-77", ""], "Sandking XT": ["Vapid Sandking XT", "vapid-sandking-xt", ""], "Contender": ["Karin Contender", "karin-contender", ""], "'67 Dominator Buggy": ["'67 Vapid Dominator Buggy", "vapid-dominator-buggy-67", ""], "'90 Elegy": ["'90 Annis Elegy", "annis-elegy-90", ""], "Tempesta": ["Pegassi Tempesta", "pegassi-tempesta", ""], "SFB 1000": ["Nagasaki SFB 1000", "nagasaki-sfb-1000", ""], "Speedo": ["Vapid Speedo", "vapid-speedo", ""]};
-const GTH={"c-vapid-caracara-4x4":"vapid-caracara-4x4","c-vapid-marshall":"vapid-marshall","c-grotti-carbonizzare-s":"grotti-carbonizzare","c-vanessa-s-pfister-growler":"pfister-growler"};
-const WIKI={"a-mammoth-dodo":"Dodo","a-lapwing-mallard":"Mallard","a-lapwing-streamer-216-c":"Streamer216","a-buckingham-shamal":"Shamal","a-lapwing-nimbus":"Nimbus","a-p-996-lazer":"P-996 LAZER"};
-const STAT={ver:"Verifierat",rep:"Spelarrapport",rum:"Rykte",unv:"Overifierat"};
-const ALL=[...G_MAIN,...G_MONEY,...G_MORE];
-const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const fmt=(n,m)=>m?"$"+Math.round(n).toLocaleString("sv-SE"):Math.round(n).toLocaleString("sv-SE");
-const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,"-");
-// ===== DATA: uppdateras av Claude när Linus skickar ny statistik =====
-const S={updated:"1 dec 2026",total:71.5,
- goals:{}, // t.ex. standout:30 skriver över startvärdet i listorna nedan
- hunt:{}   // t.ex. "a-buckingham-shamal":{s:"ver",f:true,note:"..."}
-};
-
-// scene
-{const st=$("stripes");let h="";for(let i=0;i<7;i++){const y=380+i*16;h+=`<rect x="560" y="${y}" width="520" height="${3+i*1.4}"/>`}st.innerHTML=h;
-const c=$("city");let x=0,s=7,b="";const r=()=>(s=s*16807%2147483647)/2147483647;while(x<1200){const w=20+r()*40,hh=20+r()*90;b+=`<rect x="${x}" y="${480-hh}" width="${w}" height="${hh}"/>`;x+=w+2+r()*8}c.innerHTML=b;
-let rf="";for(let i=0;i<9;i++){const w=260-i*26;rf+=`<rect x="${820-w/2}" y="${490+i*15}" width="${w}" height="4" rx="2"/>`}$("refl").innerHTML=rf;
-const palm=(px,base,hgt,lean)=>{const tx=px+lean,ty=base-hgt;let p=`<path d="M${px-5} ${base} Q${px+lean*.4} ${base-hgt*.5} ${tx-2} ${ty} L${tx+3} ${ty} Q${px+lean*.4+6} ${base-hgt*.5} ${px+6} ${base}Z"/>`;[[-90,10],[-60,-14],[-20,-22],[25,-20],[70,-8],[95,14],[-40,22],[50,24]].forEach(([dx,dy])=>{p+=`<path d="M${tx} ${ty} Q${tx+dx*.5} ${ty+dy-24} ${tx+dx} ${ty+dy+18} Q${tx+dx*.55} ${ty+dy-8} ${tx} ${ty+4}Z"/>`});return p};
-$("palms").innerHTML=palm(70,640,330,40)+palm(150,640,250,-30)+palm(1130,640,300,-36)+palm(1060,640,200,20);}
-
-function dial(){const v=Math.max(0,Math.min(100,+S.total||0)),R=96,C=2*Math.PI*R,o=C*(1-v/100);
-$("dialSvg").innerHTML=`<defs><linearGradient id="dg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1fe5d0"/><stop offset="1" stop-color="#ff2e88"/></linearGradient></defs>
-<circle cx="120" cy="120" r="112" fill="#120a24dd"/><circle cx="120" cy="120" r="${R}" fill="none" stroke="#ffffff1c" stroke-width="16"/>
-<circle cx="120" cy="120" r="${R}" fill="none" stroke="url(#dg)" stroke-width="16" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${o}" transform="rotate(-90 120 120)" style="transition:stroke-dashoffset .5s"/>
-<text x="120" y="118" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="56" fill="#fff">${v.toLocaleString("sv-SE",{minimumFractionDigits:1,maximumFractionDigits:1})}%</text>
-<text x="120" y="148" text-anchor="middle" font-family="Barlow" font-size="15" fill="#b9a9dc">Total Completion</text>
-<text x="120" y="168" text-anchor="middle" font-family="Barlow" font-size="13" fill="#1fe5d0">${(100-v).toLocaleString("sv-SE",{maximumFractionDigits:1})} % kvar</text>`;}
-
-$("garageGrid").innerHTML=CARS.map((c,i)=>`<article class="car"><img src="img/v${String(i+1).padStart(2,"0")}.jpg" alt="${esc(c[0])}" loading="lazy"><div class="t"><span class="no">#${i+1}</span><h3>${esc(c[0])}</h3><div class="ty">${GT[c[0]]?esc(GT[c[0]][0])+" · ":""}${esc(c[1])}</div><p>${esc(c[2])}</p>${GT[c[0]]?`<a class="gtl" href="https://gtatown.com/garage/vehicles/${GT[c[0]][1]}" target="_blank" rel="noopener">Fakta och bild på GTA Town ↗</a>${GT[c[0]][2]?`<span class="hc" style="display:block;font-size:12px">${esc(GT[c[0]][2])}</span>`:""}`:`<span class="hc" style="display:block;font-size:12px">Hittades inte på GTA Town</span>`}${c[0]==="Contender"?'<span class="badge">Mest använda fordonet</span>':""}</div></article>`).join("");
-$("garageGrid").addEventListener("click",e=>{if(e.target.tagName!=="IMG")return;const z=document.createElement("div");z.className="zoom";z.innerHTML=`<img src="${e.target.getAttribute("src")}" alt="">`;z.onclick=()=>z.remove();document.body.appendChild(z)});
-addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".zoom").forEach(z=>z.remove())});
-
-const gv=g=>S.goals[g[0]]??g[2];
-function goalRow(g){const v=gv(g),p=Math.min(100,v/g[3]*100),m=g[4];
-return `<div class="goal${v>=g[3]?" done":""}"><span class="n">${esc(g[1])}</span><span class="v">${fmt(v,m)} / ${fmt(g[3],m)}</span><div class="bar"><div style="width:${p}%"></div></div><span class="hc">${p.toFixed(1).replace(".",",")} %</span></div>`}
-function goals(){[["goalsMain",G_MAIN],["goalsMoney",G_MONEY],["goalsMore",G_MORE]].forEach(([id,L])=>{$(id).innerHTML=L.map(goalRow).join("")})}
-function huntRow(key,name){const h=S.hunt[key]||{},st=h.s||"unv";
-return `<div class="h${h.f?" found":""}"><span class="hk" aria-label="${h.f?"Hittad":"Ej hittad"}">${h.f?"✓":""}</span><div><div class="hn">${esc(name)}</div>${WIKI[key]?`<span class="wiki-n">gta.wiki listar ${WIKI[key]} i GTA VI</span>`:""}${GTH[key]?`<a class="wiki-n" href="https://gtatown.com/garage/vehicles/${GTH[key]}" target="_blank" rel="noopener">Se på GTA Town ↗</a>`:""}${h.note?`<span class="wiki-n">${esc(h.note)}</span>`:""}</div><span class="chip s-${st}">${STAT[st]}</span></div>`}
-function hunt(){$("huntCars").innerHTML=H_CARS.map(n=>huntRow("c-"+slug(n),n)).join("");$("huntAir").innerHTML=H_AIR.map(n=>huntRow("a-"+slug(n),n)).join("")}
-const vcard=(slug,name)=>`<div class="vc"><iframe src="https://gtatown.com/embed/w/vehicle/${slug}" title="${esc(name)}: GTA 6 stats" loading="lazy" allow="clipboard-write"></iframe><p><a href="https://gtatown.com/garage/vehicles/${slug}" target="_blank" rel="noopener">${esc(name)}: GTA 6 stats</a> on gtatown.com</p></div>`;
-$("vcGarage").innerHTML=Object.values(GT).map(([n,sl])=>vcard(sl,n)).join("");
-$("vcHunt").innerHTML=[["vapid-caracara-4x4","Vapid Caracara 4x4"],["vapid-marshall","Vapid Marshall"],["grotti-carbonizzare","Grotti Carbonizzare"],["pfister-growler","Pfister Growler"]].map(([sl,n])=>vcard(sl,n)).join("");
-$("vclass").innerHTML=[["Coupes",13,18],["Muscle Cars",18,26],["Off-Road",8,8],["Sports Cars",11,13],["Sedans",23,28],["Pickups",16,17],["Supercars",7,9],["SUVs",17,23],["Vans",9,14],["Bikes",17,29],["Watercraft",17,28],["Aircraft",10,16],["Service",16,47]].map(([n,a,b])=>`<div class="row"><span>${n}</span><b>${a} / ${b}</b><div class="tr"><div style="width:${a/b*100}%;background:${a===b?"var(--ok)":"var(--teal)"}"></div></div></div>`).join("");
-function render(){dial();goals();hunt()}
-
-// ---------- router ----------
-const PAGES=["gor","framsteg","fakta","garage","karta","wiki"];
-const ALIAS={logg:"gor",oversikt:"gor",mal:"framsteg",jakt:"garage"};
-function route(){const h=location.hash.slice(1);let p=PAGES.includes(h)?h:"gor";if(!PAGES.includes(h)&&h){const t=document.getElementById(h);const pg=ALIAS[h]||(t&&t.closest(".page")?t.closest(".page").id.slice(2):"gor");p=pg}
- document.querySelectorAll(".page").forEach(el=>el.hidden=el.id!=="p-"+p);
- document.querySelectorAll("nav .tab").forEach(a=>{if(a.dataset.p===p)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
- if(PAGES.includes(h))scrollTo(0,0);else if(h){const t=document.getElementById(h);if(t)t.scrollIntoView()}
- if(p==="karta")kartaInit();
-}
-addEventListener("hashchange",route);
-
-// ---------- Min karta: Leaflet + Open GTA 6 Map (CC BY 4.0), hämtas direkt från deras sida ----------
-const KBASE="https://fbritoferreira.github.io/gta6";
-// Status från avläsningen i spelet 1 dec 2026 (GTA6-avlasning-komplett-2026-12-01.txt). Uppdateras av Claude.
-const KSTAT={kvar:["!","Kvar att göra"],osaker:["?","Osäkert"],klar:["✓","Klart"]};
-const knorm=s=>String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
-// Kenton's Treasures: avläst per vrak
-const KWRECK=[["belpoint strait","kvar","Avläst: hittat 5 / 5, sålt 0 / 5. Fynden är osålda."],["bobcat dive site","kvar","Avläst: hittat 6 / 6, sålt 0 / 6. Fynden är osålda."],["nuestra senora del ocio","klar","Avläst: doubloons 10 / 10."],["nuestra senora de la etica laxa","klar","Avläst: hittat 5 / 5, sålt 5 / 5."],["nuestra senora de la noche","klar","Avläst: hittat 7 / 7, sålt 7 / 7."],["urca de santa sierra","klar","Avläst: hittat 6 / 6, sålt 6 / 6."],["nuestra senora lujuriosa","klar","Avläst: hittat 6 / 6, sålt 6 / 6."],["urca de cinco torres","klar","Avläst: hittat 6 / 6, sålt 6 / 6."]];
-const KMED={"meditation-010":["kvar","Slutsats: enligt källan dyker den upp först när alla andra meditationer är gjorda, och du har 9 av 18."],"meditation-002":["osaker","Troligen gjord: du har 1 meditation tillsammans, och den här görs i kapitel 1. Det är en slutsats, inte avläst."]};
-const KLAYERS=[
- {key:"med",em:"🧘",name:"Meditation Spots",count:"9 / 18 meditationer",note:"Avläst: 9 / 18 i Progress, 9 / 15 på Stats-sidan. Jason ensam 4, Lucia ensam 4, tillsammans 1. Spelet visar inte vilka platser som är gjorda.",
-  pick:L=>L.filter(l=>l.kind==="meditation").map(l=>{const m=KMED[l.id]||["osaker","Spelet visar inte vilka platser du har gjort. De flesta platser ska göras en gång som Jason och en gång som Lucia."];return kpt(l,"Meditationsplats",m[0],m[1])})},
- {key:"uw",em:"🐚",name:"Underwater Discoveries",count:"6 / 33 hittade",note:"Avläst: 6 / 33. Källan har ännu inga platser i sin kategori Underwater discoveries. Punkterna här är påskägg under vatten ur deras lista, som kan vara några av de 33. Ingen är bekräftad.",
-  pick:L=>L.filter(l=>l.kind==="underwater"||(l.type==="Easter Egg"&&/underwater|sunken|sea floor|seabed/i.test(l.name+" "+(l.description||"")))).map(l=>kpt(l,l.kind==="underwater"?"Undervattensfynd":"Möjligt undervattensfynd",
-   "osaker",l.kind==="underwater"?"Spelet visar inte vilka 6 du har hittat.":"Inte bekräftat som ett av de 33 fynden. Spelet visar inte heller vilka 6 du har hittat."))},
- {key:"ani",em:"🦌",name:"Djur och jakt",count:"73 / 100 djur",note:"Avläst: Animals 73 / 100 och Bret's Target Decks 7 / 15. Spelet visar inga namn på de 27 djur som saknas. Källan har bara jaktplatser och unika djur, inte alla arter.",
-  pick:L=>L.filter(l=>l.kind==="hunting").map(l=>{const t=l.name+" "+(l.description||"");let w="Spelet visar inte vilka djur som saknas.";if(/albino (american )?(alli)?gator/i.test(t))w+=" Albino American Alligator finns redan i din katalog (avläst).";if(/black fox/i.test(t))w+=" Black Fox finns redan i din katalog (avläst).";return kpt(l,/hunting spot/i.test(l.name)?"Jaktplats":"Unikt djur eller jaktpunkt","osaker",w)})},
- {key:"wr",em:"⚓",name:"Skattvrak",count:"8 / 8 vrak, 11 fynd osålda",note:"Avläst: alla 8 vrak hittade. Fynden från Belpoint Strait (5) och Bobcat Dive Site (6) är osålda. Att de säljs hos Kenton Rees i Key Lento är en slutsats.",
-  pick:L=>{const g=new Map(),out=[];for(const l of L){if(l.kind!=="treasure")continue;const m=l.name.match(/\(([^)]+)\)\s*$/)||l.name.match(/^(.*?)\s+Treasure\b/);const w=m&&KWRECK.find(r=>knorm(m[1])===r[0]);
-    if(!w){out.push(kpt(l,"Skatt","osaker","Hör inte till något av de 8 avlästa vraken. Spelet visar inte om du har den."));continue}
-    if(!g.has(w[0]))g.set(w[0],{id:l.id,name:m[1].trim(),type:"Skattvrak",st:w[1],why:w[2],xs:[],ys:[],items:[],desc:""});const o=g.get(w[0]);o.xs.push(l.x);o.ys.push(l.y);if(/\(/.test(l.name))o.items.push(l.name.replace(/\s*\([^)]*\)\s*$/,""));else if(l.description&&!o.desc)o.desc=l.description}
-   const avg=a=>a.reduce((s,v)=>s+v,0)/a.length;for(const o of g.values()){o.x=avg(o.xs);o.y=avg(o.ys);out.push(o)}return out}}
-];
-function kpt(l,type,st,why){return {id:l.id,name:l.name,type,st,why,x:l.x,y:l.y,desc:l.description||"",items:[]}}
-const K={map:null,on:new Set(["med","uw","ani","wr"]),only:false,day:false,pts:{},groups:{},tiles:null,started:false};
-const KVIEW=[[-775,195],[-215,585]];
-function kPopup(p,ly){return `<div class="kp"><h4>${esc(p.name)}</h4><div class="kt">${ly.em} ${esc(p.type)}</div><span class="ks s-${p.st}">${KSTAT[p.st][0]} ${KSTAT[p.st][1]}</span><p>${esc(p.why)}</p>${p.items.length?`<ul>${p.items.map(i=>`<li>${esc(i)}</li>`).join("")}</ul>`:""}${p.desc?`<p class="kd">Källans beskrivning: ${esc(p.desc)}</p>`:""}<p><a href="${KBASE}/?id=${encodeURIComponent(p.id)}" target="_blank" rel="noopener">Visa på Open GTA 6 Map ↗</a></p></div>`}
-function kTiles(){if(K.tiles)K.tiles.remove();K.tiles=L.tileLayer(`${KBASE}/tiles/${K.day?"day":"night"}/{z}/{z},{y},{x}.webp`,{tileSize:256,minNativeZoom:0,maxNativeZoom:5,noWrap:true,bounds:[[-1024,0],[0,1024]],attribution:'Karta och data: <a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener">Open GTA 6 Map</a> (fbritoferreira), <a href="https://creativecommons.org/licenses/by/4.0/deed.sv" target="_blank" rel="noopener">CC BY 4.0</a>'}).addTo(K.map)}
-function kDraw(){const ord={kvar:0,osaker:1,klar:2};let h="";
- for(const ly of KLAYERS){const g=K.groups[ly.key];g.clearLayers();const show=K.on.has(ly.key);if(show)g.addTo(K.map);else g.remove();if(!show)continue;
-  const pts=(K.pts[ly.key]||[]).filter(p=>!(K.only&&p.st==="klar")).sort((a,b)=>ord[a.st]-ord[b.st]||a.name.localeCompare(b.name,"sv"));
-  h+=`<h3>${ly.em} ${esc(ly.name)} · ${esc(ly.count)}</h3><p class="kn">${esc(ly.note)}</p>`;
-  if(!pts.length)h+=`<p class="kn">Inga platser att visa i det här lagret.</p>`;
-  pts.forEach((p,i)=>{const mk=L.marker([-p.y,p.x],{icon:L.divIcon({className:"",iconSize:[34,34],iconAnchor:[17,17],popupAnchor:[0,-16],html:`<div class="kpin p-${p.st}">${ly.em}<b>${KSTAT[p.st][0]}</b></div>`}),title:`${p.name}: ${KSTAT[p.st][1]}`,alt:`${p.name}: ${KSTAT[p.st][1]}`,zIndexOffset:p.st==="kvar"?500:p.st==="klar"?-500:0}).bindPopup(kPopup(p,ly),{autoPanPadding:[12,12],maxWidth:Math.max(180,Math.min(280,$("kmap").clientWidth-64))});g.addLayer(mk);p.mk=mk;
-   h+=`<button type="button" class="kitem s-${p.st}" data-l="${ly.key}" data-i="${i}"><i class="kdot st-${p.st}">${KSTAT[p.st][0]}</i><span>${esc(p.name)}</span></button>`});
-  ly.shown=pts}
- $("kList").innerHTML=h||`<p class="kn">Slå på ett lager ovan för att se platser.</p>`}
-function kButtons(){$("kLayers").innerHTML=KLAYERS.map(ly=>`<button type="button" class="kbtn" data-l="${ly.key}" aria-pressed="${K.on.has(ly.key)}"><span class="kem" aria-hidden="true">${ly.em}</span><span>${esc(ly.name)}<small>${esc(ly.count)}</small></span></button>`).join("")}
-function kMsg(html){const m=$("kMsg");m.hidden=!html;m.innerHTML=html||""}
-function kartaInit(){
- if(K.map){setTimeout(()=>K.map.invalidateSize(),0);return}
- if(K.started)return;
- if(!window.L){kMsg(`Kartbiblioteket Leaflet gick inte att ladda. Kontrollera uppkopplingen eller öppna <a href="${KBASE}/" target="_blank" rel="noopener">Open GTA 6 Map</a> direkt.`);return}
- K.started=true;kButtons();
- K.map=L.map("kmap",{crs:L.CRS.Simple,minZoom:-2,maxZoom:7,zoomSnap:.5,zoomDelta:.5,maxBounds:[[-1324,-300],[300,1324]],maxBoundsViscosity:.8,attributionControl:false});
- L.control.attribution({prefix:'<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>'}).addTo(K.map);
- kTiles();K.map.fitBounds(KVIEW);
- for(const ly of KLAYERS)K.groups[ly.key]=L.layerGroup();
- $("kLayers").addEventListener("click",e=>{const b=e.target.closest("button[data-l]");if(!b)return;const k=b.dataset.l;K.on.has(k)?K.on.delete(k):K.on.add(k);b.setAttribute("aria-pressed",K.on.has(k));kDraw()});
- $("kOnly").addEventListener("click",e=>{K.only=!K.only;e.currentTarget.setAttribute("aria-pressed",K.only);kDraw()});
- $("kStyle").addEventListener("click",e=>{K.day=!K.day;e.currentTarget.setAttribute("aria-pressed",K.day);kTiles()});
- $("kFit").addEventListener("click",()=>K.map.fitBounds(KVIEW));
- $("kList").addEventListener("click",e=>{const b=e.target.closest("button[data-l]");if(!b)return;const ly=KLAYERS.find(l=>l.key===b.dataset.l),p=ly.shown[+b.dataset.i];if(!p||!p.mk)return;$("kmap").scrollIntoView({block:"center"});K.map.setView([-p.y,p.x],Math.max(K.map.getZoom(),3),{animate:false});p.mk.openPopup()});
- fetch(`${KBASE}/data/locations.json`).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(D=>{for(const ly of KLAYERS)K.pts[ly.key]=ly.pick(D);kMsg("");kDraw()})
-  .catch(()=>kMsg(`Platsdatan gick inte att hämta från Open GTA 6 Map just nu. Försök igen senare eller öppna <a href="${KBASE}/" target="_blank" rel="noopener">deras karta</a> direkt.`));
-}
-
-// ---------- fakta ----------
-const sv=n=>n.toLocaleString("sv-SE");
-const usd=n=>"$"+sv(Math.round(n));
-const rows=(L,col,fmtF)=>{const mx=Math.max(...L.map(r=>r[1]));return L.map(([n,v,c])=>`<div class="row"><span>${n}</span><b>${fmtF?fmtF(v):sv(v)}</b><div class="tr"><div style="width:${Math.max(.6,v/mx*100)}%;background:${c||col}"></div></div></div>`).join("")};
-const HRS=104+6/60+40/3600;
-{
-const deaths=[["Combat",40,"#ff2e88"],["Explosion",7,"#ffb347"],["Falling",5,"#1fe5d0"],["Drowning",3,"#6ea8ff"],["Traffic",2,"#a78bfa"],["Fire",1,"#ffe27a"]];
-const tot=deaths.reduce((a,d)=>a+d[1],0);let a0=-Math.PI/2,svg="";
-deaths.forEach(([n,v,c])=>{const a1=a0+v/tot*2*Math.PI,R=90,r=54,lg=a1-a0>Math.PI?1:0,p=(R,a)=>`${100+R*Math.cos(a)} ${100+R*Math.sin(a)}`;
- svg+=`<path d="M${p(R,a0)} A${R} ${R} 0 ${lg} 1 ${p(R,a1)} L${p(r,a1)} A${r} ${r} 0 ${lg} 0 ${p(r,a0)}Z" fill="${c}" stroke="#211542" stroke-width="2"/>`;a0=a1});
-svg+=`<text x="100" y="100" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="40" fill="#f6f0ff">${tot}</text><text x="100" y="122" text-anchor="middle" font-family="Barlow" font-size="14" fill="#b9a9dc">dödsfall</text>`;
-$("deathSvg").innerHTML=svg;
-$("deathLg").innerHTML=deaths.map(([n,v,c])=>`<div><i style="background:${c}"></i><span>Deaths by ${n}</span><b>${v} · ${Math.round(v/tot*100)} %</b></div>`).join("");
-$("deathNote").textContent=`Cirka ${Math.round(40/tot*100)} % av dina dödsfall beror på strid. 18 dog du medan du var efterlyst. Döden och 2 gripanden har kostat $64 705.`;
-const W=[49,109,36,12,6,0],wm=Math.max(...W);$("wantCols").innerHTML=W.map(v=>`<div style="height:${v/wm*100}%"><b>${v}</b></div>`).join("");
-$("escRows").innerHTML=rows([["Undkommit i landfordon",133],["Till fots",65],["I flygplan eller helikopter",7],["I båt",3]],"var(--teal)");
-const C=[["Enemies",626,698],["Civilians",125,165],["Police",121,114],["NOOSE",107,132],["Military",54,74]],cm=698;
-$("combat").innerHTML=C.map(([g,k,i])=>`<div class="grp">${g}</div><div class="rows"><div class="row"><span>Killed</span><b>${k}</b><div class="tr"><div style="width:${k/cm*100}%;background:var(--pink)"></div></div></div><div class="row"><span>Incapacitated</span><b>${i}</b><div class="tr"><div style="width:${i/cm*100}%;background:var(--teal)"></div></div></div></div>`).join("");
-const D=[["Landfordon",1567.23],["Flygplan och helikoptrar",523.81],["Springande",134.71],["Båtar",90.60],["Promenader",47.36],["Simning",3.44],["Under vatten",2.97],["Fallskärm",2.67]],dt=D.reduce((a,d)=>a+d[1],0);
-$("dist").innerHTML=rows(D,"var(--teal)",v=>v.toLocaleString("sv-SE",{minimumFractionDigits:2,maximumFractionDigits:2})+" km");
-$("distNote").textContent=`Totalt ${dt.toLocaleString("sv-SE",{maximumFractionDigits:2})} km, ungefär ${Math.round(dt/HRS)} km per speltimme. ${Math.round(1567.23/dt*100)} % i landfordon.`;
-const I=[["Narcotics Fenced",1644930],["Task Rewards",707558],["Vehicles Fenced",263920],["Found in World",173364],["Marked Bills Fenced",135240],["Total Robbery Take",54711],["Jewelry Fenced",48630],["Animals Sold to Bret",47370],["BuckMe-ränta",44000],["Collectibles Sold",7150],["Looting",680],["Muggings",148]];
-$("inc").innerHTML=rows(I,"#6ea8ff",usd);
-$("incNote").textContent=`Total Earned $3 565 645, ungefär ${usd(3565645/HRS)} per speltimme. Narkotika står för ${Math.round(1644930/3565645*100)} %. Delposterna blir $437 944 lägre än totalen i spelets egen statistik.`;
-$("spend").innerHTML=rows([["Vehicles",752899],["Weapons & Equipment",107660],["Services",43817],["Cosmetics",29547],["Retail",5043]],"var(--pink)",usd);
-$("vspend").innerHTML=rows([["Vehicle Mods",418750],["Registration",282900],["Recovery",35303],["Repair & Maintenance",15389],["Gas & Recharges",557]],"var(--sun)",usd);
-$("theft").innerHTML=rows([["Cars",169],["Watercraft",24],["Motorcycles",22],["Planes",18],["Cop Vehicles",12],["Helicopters",9],["ATVs",2],["Bicycles",1]],"var(--sun)");
-$("method").innerHTML=rows([["Hotwired",73],["Slim Jim",36],["Cars Jacked",27],["Keys Cloned",14],["Breaking In",10]],"#a78bfa");
-const t=s=>{const[h,m,x]=s.split(":").map(Number);return h+m/60+x/3600};
-$("duo").innerHTML=rows([["Som Jason",t("79:27:46"),"#6ea8ff"],["Som Lucia",t("24:38:54"),"var(--pink)"],["Tillsammans",t("32:01:47"),"var(--teal)"],["Hand i hand",t("00:11:50"),"#ffe27a"]],"",v=>{const h=Math.floor(v),m=Math.round((v-h)*60);return h+" h "+m+" min"});
-$("well").innerHTML=rows([["Stamina Buffs",321],["Focus Buffs",264],["Health Buffs",201],["Stamina Overpowers",26],["Focus Overpowers",26],["Health Overpowers",25]],"var(--ok)");
-$("fk").innerHTML=[["Speltid","104:06"],["Totalt intjänat",usd(3565645)],["Per speltimme",usd(3565645/HRS)],["Efterlyst",sv(235)+" gånger"],["Skott avlossade",sv(13431)],["Distans",sv(Math.round(dt))+" km"]].map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join("");
-$("trivia").innerHTML=[[(13431/978).toFixed(1).replace(".",","),"skott per vapendödande träff (13 431 skott, 978 Weapon Kills)."],["$"+sv(Math.round(39801/139)),"kostar en RydeMe-resa i snitt. 139 resor blev $39 801, nästan hela Services-budgeten."],["$"+sv(Math.round(282900/30)),"per registrerat fordon i snitt (30 registreringar, $282 900)."],["$"+sv(Math.round(418750/30)),"i mods per registrerat fordon. Mest besökta verkstad: Euroform Automotive."],["340","gånger har du återfått Unknown Suspect-status. 36 Heat Areas rensade."],["21 m","är det längsta fall du överlevt. 5 dödsfall kom från fall."],["727","butiker upptäckta, men bara 1 av 8 gymkort köpt."],["90 %","av dina efterlysningar på 1 till 5 stjärnor slutade med flykt: 212 undkomna mot 24 misslyckade."]].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join("");
-// wiki compare
-$("wcmp").innerHTML=[["Underwater Discoveries","33","6 / 33"],["Meditation Spots","10","9 / 15"],["WAiNK Scans","108","6 / 100"],["Cocaine Flamingos","125","0 / 100"],["Magazines, Books & Comics","27","11 / 30"],["Unique Playlists","2","0 / 2"],["Animals","255 djur","73 / 100"],["Collectible Card Sets","480 kort","0 / 15 set"]].map(([n,w,m])=>{const tot=m.split("/")[1].trim().split(" ")[0],same=w.split(" ")[0]===tot;return `<tr><td>${n}</td><td class="num">${w}</td><td class="num">${m}</td><td class="${same?"same":"diff"}">${same?"Stämmer":"Skiljer"}</td></tr>`}).join("");
-}
-
-const CHAL=[["Shopping",7],["Combat",4],["Exploration",2],["Vehicle",2],["Criminal",2],["Survival",2],["Fitness",1],["Sports",0]];
-$("chal").innerHTML=CHAL.map(([n,v])=>`<div class="row"><span>${n}</span><b>${v} / 10</b><div class="tr"><div style="width:${v*10}%;background:var(--teal)"></div></div></div>`).join("");
-render();route();
-}
-</script>
-
-<script async src="https://gtatracker.gg/embed.js" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" integrity="sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="data/spellogg.js"></script>
+<script src="js/karta.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>
