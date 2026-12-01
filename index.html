@@ -185,6 +185,7 @@ nav .sub2 a{font-size:14px;color:var(--mute);padding:6px 9px}
 .hk{width:24px;height:24px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;color:var(--ok);font-weight:800}
 .found .hk{border-color:var(--ok)}
 .goal .v{grid-row:1;grid-column:2}
+.gtl{display:inline-block;margin-top:8px;font-size:14px;font-weight:700}
 </style>
 </head>
 <body>
@@ -335,6 +336,7 @@ nav .sub2 a{font-size:14px;color:var(--mute);padding:6px 9px}
       <a href="https://gtatown.com/track" target="_blank" rel="noopener">GTA Town: checklista ↗<span>Bocka av det du hittat, sparas i webbläsaren</span></a>
       <a href="https://gtatracker.gg/vi/maps/leonida" target="_blank" rel="noopener">GTATracker.GG ↗<span>Samma karta som ovan, i helskärm</span></a>
       <a href="https://fbritoferreira.github.io/gta6/" target="_blank" rel="noopener">Open GTA 6 Map ↗<span>Säger sig ha över 3 000 platser, inte kontrollerat</span></a>
+      <a href="https://map.gtadb.org/#VI,-1153.760,1010.143,1.000,L2757" target="_blank" rel="noopener">GTADB Landmarks Map ↗<span>Byggnader och deras verkliga förebilder, ej samlarobjekt</span></a>
       <a href="https://map.stateofleonida.net/" target="_blank" rel="noopener">The GTA VI Mapping Project ↗<span>Byggd från trailers före släppet</span></a></div></div>
 </div></section>
 </main>
@@ -385,6 +387,8 @@ const G_MONEY=[["jewel","Jewelry Fenced",48630,100000,1],["bills","Marked Bills 
 const G_MORE=[["waink","WAiNK Locations Scanned",6,100],["mags","Magazines, Books & Comics Found",11,30],["cards","Collectible Card Sets Found",0,15],["flam","Cocaine Flamingos Destroyed",0,100],["styles","Discovered Styles",6,70],["races","Unique Races Won",2,30],["rgold","Race Challenge Gold Medals",0,10],["sgold","Shooting Range Gold Medals",0,42],["games","Video Games Played",2,4],["pool","Pool Opponents Defeated",0,5],["hoops","Basketball Hoops",1,90],["drone","Drone Time Trials Completed",0,42],["stunts","Stunts Completed",3,300],["chall","Challenges Completed",20,70],["play","Unique Playlists Completed",0,2],["gym","Gym Memberships Purchased",1,8]];
 const H_CARS=["Karin Contender med gröna LED-whip lights","Vapid Caracara 4x4","Smuggler-varianter","Truth & Justice-varianter","Cultivator Sandking","Vapid Marshall","Marshall Driveshaft","Marshall Beer Monster","Marshall Venomous","Western Searing Zombie Bobber","Vanessa's Pfister Growler","Canis Kamacho","Grotti Carbonizzare S"];
 const H_AIR=["Mammoth Dodo","Lapwing Mallard","Lapwing Streamer 216-C","Buckingham Luxor","Buckingham Shamal","Buckingham Cellerica Shamal","Lapwing Nimbus","P-996 Lazer"];
+const GT={"Shafter S": ["Benefactor Schafter S", "benefactor-schafter-s", ""], "Furia": ["Piccia Furia", "piccia-furia", "grundmodell, GTA Town har även varianter"], "'56 Slamvan": ["'56 Vapid Slamvan", "vapid-slamvan-56", ""], "Zombie Bobber": ["Western Zombie Bobber", "western-zombie-bobber", "grundmodell"], "'65 Buccaneer": ["'65 Albany Buccaneer", "albany-buccaneer-65", ""], "Raiden": ["Coil Raiden", "coil-raiden", ""], "Vitello": ["Pegassi Vitello", "pegassi-vitello", ""], "'77 Phoenix": ["'77 Imponte Phoenix", "imponte-phoenix-77", ""], "Sandking XT": ["Vapid Sandking XT", "vapid-sandking-xt", ""], "Contender": ["Karin Contender", "karin-contender", ""], "'67 Dominator Buggy": ["'67 Vapid Dominator Buggy", "vapid-dominator-buggy-67", ""], "'90 Elegy": ["'90 Annis Elegy", "annis-elegy-90", ""], "Tempesta": ["Pegassi Tempesta", "pegassi-tempesta", ""], "SFB 1000": ["Nagasaki SFB 1000", "nagasaki-sfb-1000", ""], "Speedo": ["Vapid Speedo", "vapid-speedo", ""]};
+const GTH={"c-vapid-caracara-4x4":"vapid-caracara-4x4","c-vapid-marshall":"vapid-marshall","c-grotti-carbonizzare-s":"grotti-carbonizzare","c-vanessa-s-pfister-growler":"pfister-growler"};
 const WIKI={"a-mammoth-dodo":"Dodo","a-lapwing-mallard":"Mallard","a-lapwing-streamer-216-c":"Streamer216","a-buckingham-shamal":"Shamal","a-lapwing-nimbus":"Nimbus","a-p-996-lazer":"P-996 LAZER"};
 const STAT={ver:"Verifierat",rep:"Spelarrapport",rum:"Rykte",unv:"Overifierat"};
 const ALL=[...G_MAIN,...G_MONEY,...G_MORE];
@@ -413,7 +417,7 @@ $("dialSvg").innerHTML=`<defs><linearGradient id="dg" x1="0" y1="0" x2="1" y2="1
 <text x="120" y="148" text-anchor="middle" font-family="Barlow" font-size="15" fill="#b9a9dc">Total Completion</text>
 <text x="120" y="168" text-anchor="middle" font-family="Barlow" font-size="13" fill="#1fe5d0">${(100-v).toLocaleString("sv-SE",{maximumFractionDigits:1})} % kvar</text>`;}
 
-$("garageGrid").innerHTML=CARS.map((c,i)=>`<article class="car"><img src="img/v${String(i+1).padStart(2,"0")}.jpg" alt="${esc(c[0])}" loading="lazy"><div class="t"><span class="no">#${i+1}</span><h3>${esc(c[0])}</h3><div class="ty">${esc(c[1])}</div><p>${esc(c[2])}</p>${c[0]==="Contender"?'<span class="badge">Mest använda fordonet</span>':""}</div></article>`).join("");
+$("garageGrid").innerHTML=CARS.map((c,i)=>`<article class="car"><img src="img/v${String(i+1).padStart(2,"0")}.jpg" alt="${esc(c[0])}" loading="lazy"><div class="t"><span class="no">#${i+1}</span><h3>${esc(c[0])}</h3><div class="ty">${GT[c[0]]?esc(GT[c[0]][0])+" · ":""}${esc(c[1])}</div><p>${esc(c[2])}</p>${GT[c[0]]?`<a class="gtl" href="https://gtatown.com/garage/vehicles/${GT[c[0]][1]}" target="_blank" rel="noopener">Fakta och bild på GTA Town ↗</a>${GT[c[0]][2]?`<span class="hc" style="display:block;font-size:12px">${esc(GT[c[0]][2])}</span>`:""}`:`<span class="hc" style="display:block;font-size:12px">Hittades inte på GTA Town</span>`}${c[0]==="Contender"?'<span class="badge">Mest använda fordonet</span>':""}</div></article>`).join("");
 $("garageGrid").addEventListener("click",e=>{if(e.target.tagName!=="IMG")return;const z=document.createElement("div");z.className="zoom";z.innerHTML=`<img src="${e.target.getAttribute("src")}" alt="">`;z.onclick=()=>z.remove();document.body.appendChild(z)});
 addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".zoom").forEach(z=>z.remove())});
 
@@ -422,7 +426,7 @@ function goalRow(g){const v=gv(g),p=Math.min(100,v/g[3]*100),m=g[4];
 return `<div class="goal${v>=g[3]?" done":""}"><span class="n">${esc(g[1])}</span><span class="v">${fmt(v,m)} / ${fmt(g[3],m)}</span><div class="bar"><div style="width:${p}%"></div></div><span class="hc">${p.toFixed(1).replace(".",",")} %</span></div>`}
 function goals(){[["goalsMain",G_MAIN],["goalsMoney",G_MONEY],["goalsMore",G_MORE]].forEach(([id,L])=>{$(id).innerHTML=L.map(goalRow).join("")})}
 function huntRow(key,name){const h=S.hunt[key]||{},st=h.s||"unv";
-return `<div class="h${h.f?" found":""}"><span class="hk" aria-label="${h.f?"Hittad":"Ej hittad"}">${h.f?"✓":""}</span><div><div class="hn">${esc(name)}</div>${WIKI[key]?`<span class="wiki-n">gta.wiki listar ${WIKI[key]} i GTA VI</span>`:""}${h.note?`<span class="wiki-n">${esc(h.note)}</span>`:""}</div><span class="chip s-${st}">${STAT[st]}</span></div>`}
+return `<div class="h${h.f?" found":""}"><span class="hk" aria-label="${h.f?"Hittad":"Ej hittad"}">${h.f?"✓":""}</span><div><div class="hn">${esc(name)}</div>${WIKI[key]?`<span class="wiki-n">gta.wiki listar ${WIKI[key]} i GTA VI</span>`:""}${GTH[key]?`<a class="wiki-n" href="https://gtatown.com/garage/vehicles/${GTH[key]}" target="_blank" rel="noopener">Se på GTA Town ↗</a>`:""}${h.note?`<span class="wiki-n">${esc(h.note)}</span>`:""}</div><span class="chip s-${st}">${STAT[st]}</span></div>`}
 function hunt(){$("huntCars").innerHTML=H_CARS.map(n=>huntRow("c-"+slug(n),n)).join("");$("huntAir").innerHTML=H_AIR.map(n=>huntRow("a-"+slug(n),n)).join("")}
 function render(){dial();goals();hunt()}
 
