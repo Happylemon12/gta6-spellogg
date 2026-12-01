@@ -7,6 +7,7 @@
 <title>GTA 6 Spellogg</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Yellowtail&family=Barlow+Condensed:wght@500;700;800&family=Barlow:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <style>
 /* VOICE everyday, a tool used beside the TV while playing
    IDEA a Vice City neon motel sign at sunset: turquoise sky, pink neon, striped sun
@@ -208,6 +209,54 @@ nav .sub2 a{font-size:14px;color:var(--mute);padding:6px 9px}
 .ptab td,.ptab th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}
 .ptab th{color:var(--teal)}
 .ptab td.n{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+/* ---- Min karta (Leaflet) ---- */
+.kbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.kbtn{font:700 15px Barlow,sans-serif;min-height:44px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);color:var(--mute);cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-align:left}
+.kbtn:hover,.kbtn:focus-visible{border-color:var(--teal);color:var(--ink)}
+.kbtn[aria-pressed=true]{background:var(--card);border-color:var(--pink);color:var(--ink);box-shadow:0 0 10px #ff2e8844}
+.kbtn small{display:block;font-weight:500;font-size:12px;color:var(--mute)}
+.kbtn .kem{font-size:20px}
+.klegend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:4px 0 12px;font-size:14px;color:var(--mute)}
+.klegend span{display:inline-flex;align-items:center;gap:6px}
+.kdot{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;font:800 12px Barlow,sans-serif;font-style:normal;color:#120a24;flex:none}
+.st-kvar{background:var(--pink);color:#fff}.st-osaker{background:var(--warn)}.st-klar{background:var(--ok)}
+.kwrap{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px}
+.kmapbox{position:relative;height:min(74svh,700px);min-height:400px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#0b1f33}
+#kmap{position:absolute;inset:0;background:#0b1f33;font:inherit}
+.kmsg{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:#0b1f33ee;z-index:900;color:var(--mute)}
+.klist{display:grid;gap:6px;max-height:min(74svh,700px);overflow:auto;align-content:start}
+.klist h3{font-size:19px;color:var(--teal);margin:8px 0 2px}
+.klist h3:first-child{margin-top:0}
+.klist .kn{font-size:13px;color:var(--mute);margin:0 0 4px}
+.kitem{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:center;min-height:44px;width:100%;text-align:left;font:500 15px Barlow,sans-serif;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px;color:var(--ink);cursor:pointer}
+.kitem:hover,.kitem:focus-visible{border-color:var(--teal)}
+.kitem.s-klar{opacity:.6}
+.kcredit{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:14px;color:var(--mute)}
+.kcredit p{margin:.35em 0}
+.kcredit b{color:var(--ink)}
+.kpin{position:relative;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:18px;line-height:1;background:#120a24;border:3px solid var(--warn);box-shadow:0 2px 6px #000a}
+.kpin b{position:absolute;right:-7px;top:-7px;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;font:800 11px Barlow,sans-serif;background:var(--warn);color:#120a24;border:1px solid #120a24}
+.kpin.p-kvar{border-color:var(--pink);box-shadow:0 0 10px var(--pink),0 2px 6px #000a}.kpin.p-kvar b{background:var(--pink);color:#fff}
+.kpin.p-osaker{border-style:dashed}
+.kpin.p-klar{border-color:var(--ok);opacity:.7}.kpin.p-klar b{background:var(--ok)}
+.leaflet-container{font:15px/1.45 Barlow,system-ui,sans-serif}
+.leaflet-container a{color:var(--teal)}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 6px 24px #000a}
+.leaflet-popup-content-wrapper{border-radius:14px}
+.leaflet-popup-content{margin:12px 14px}
+.leaflet-container a.leaflet-popup-close-button{color:var(--mute);width:36px;height:36px;font-size:24px;line-height:34px}
+.kp h4{font:800 20px "Barlow Condensed",sans-serif;margin:0 22px 2px 0}
+.kp .kt{font-size:13px;color:var(--teal);font-weight:700}
+.kp .ks{display:inline-block;margin:6px 0 2px;font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px}
+.kp .ks.s-kvar{background:#ff2e8833;color:#ffc2dc}.kp .ks.s-osaker{background:#ffd16622;color:var(--warn)}.kp .ks.s-klar{background:#7dffb022;color:var(--ok)}
+.kp p{margin:.4em 0;font-size:14px}
+.kp .kd{color:var(--mute);font-size:13px}
+.kp ul{margin:.3em 0;padding-left:1.1em;font-size:13px;color:var(--mute)}
+.leaflet-bar a,.leaflet-bar a:hover{background:#120a24;color:var(--ink);border-bottom-color:var(--line);width:40px;height:40px;line-height:40px}
+.leaflet-bar{border:1px solid var(--line)!important}
+.leaflet-container .leaflet-control-attribution{background:#120a24d9;color:var(--mute);font-size:12px;padding:2px 8px}
+@media(max-width:860px){.kwrap{grid-template-columns:minmax(0,1fr)}.klist{max-height:none}.kmapbox{height:68svh}}
+@media(max-width:480px){.kbtn{font-size:14px;padding:6px 12px}}
 </style>
 </head>
 <body>
@@ -402,7 +451,31 @@ nav .sub2 a{font-size:14px;color:var(--mute);padding:6px 9px}
 </main>
 
 <main class="page" id="p-karta" hidden>
-<section class="band"><div class="wrap">
+<section class="band" id="minkarta"><div class="wrap">
+  <h2><span class="neon">Min karta</span> · det som är kvar</h2>
+  <p class="sub">Fyra lager med status från avläsningen i spelet 1 dec 2026. Spelet visar aldrig vilka platser som saknas, bara hur många, så det mesta är märkt osäkert.</p>
+  <div class="kbar" role="group" aria-label="Lager" id="kLayers"></div>
+  <div class="kbar" role="group" aria-label="Visning">
+    <button type="button" class="kbtn" id="kOnly" aria-pressed="false">Dölj det som är klart</button>
+    <button type="button" class="kbtn" id="kStyle" aria-pressed="false">Dagkarta</button>
+    <button type="button" class="kbtn" id="kFit">Visa hela Leonida</button>
+  </div>
+  <div class="klegend" aria-label="Teckenförklaring">
+    <span><i class="kdot st-kvar">!</i>Kvar att göra</span>
+    <span><i class="kdot st-osaker">?</i>Osäkert, spelet visar inte</span>
+    <span><i class="kdot st-klar">✓</i>Klart enligt avläsningen</span>
+  </div>
+  <div class="kwrap">
+    <div class="kmapbox"><div id="kmap" role="application" aria-label="Karta över Leonida med dina lager"></div><div class="kmsg" id="kMsg">Laddar kartan…</div></div>
+    <div class="klist" id="kList" aria-label="Platser i de lager som visas"></div>
+  </div>
+  <div class="kcredit">
+    <p><b>Källa och licens.</b> Kartbitar och platsdata kommer från <a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener">Open GTA 6 Map</a> av fbritoferreira och bidragsgivare, under licensen <a href="https://creativecommons.org/licenses/by/4.0/deed.sv" target="_blank" rel="noopener">CC BY 4.0</a>. Allt hämtas direkt från <a href="https://fbritoferreira.github.io/gta6/" target="_blank" rel="noopener">fbritoferreira.github.io/gta6</a> varje gång sidan öppnas. Inget av det är kopierat hit.</p>
+    <p><b>Ändringar.</b> Jag visar bara ett urval av deras platser, grupperar skattfynden per vrak och lägger på egna statusmarkeringar och svenska texter från min avläsning. Platsbeskrivningarna på engelska är deras. Materialet ges i befintligt skick utan garantier, och platserna är spelarrapporter som kan vara fel.</p>
+    <p><b>Övrigt.</b> Kartan ritas med <a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a> (BSD 2-Clause). Det här är en fansida utan koppling till Rockstar Games eller Take-Two Interactive. Grand Theft Auto, spelets kartgrafik och skärmbilder tillhör dem och omfattas inte av CC-licensen, därför visas inga skärmbilder här.</p>
+  </div>
+</div></section>
+<section class="band" style="background:var(--bg2)"><div class="wrap">
   <h2><span class="neon">GTA Town</span> Leonida</h2>
   <p class="sub">GTA Town tillåter inte att kartan visas inuti andra sidor, så den öppnas i en ny flik. Där kan du söka och slå på lager som Collectibles, Free cars, Weapons och Wildlife.</p>
   <p class="hc" style="margin:0 0 14px">Karta: <a href="https://gtatown.com" target="_blank" rel="noopener">gtatown.com</a> (inofficiell fansajt). Kartdata gtadb.org, CC BY 4.0.</p>
@@ -413,7 +486,7 @@ nav .sub2 a{font-size:14px;color:var(--mute);padding:6px 9px}
     <a href="https://gtatown.com/map?v=-55.0650%2C62.7660%2C3.61" target="_blank" rel="noopener">Din vy 3 ↗<span>Inzoomad position från dig</span></a>
   </div>
 </div></section>
-<section class="band" style="background:var(--bg2)"><div class="wrap">
+<section class="band"><div class="wrap">
   <h2><span class="neon">GTATracker</span> Leonida</h2>
   <p class="sub">Inbäddad med gtatracker.gg:s egen kod. Den har kategorier för tre av dina mål: Meditation Spots, Hunting Areas (Bret's Target Decks) och Shipwreck Treasure (undervattensfynd). Om den inte syns, öppna den via länken nedan.</p>
   <a class="maplink" href="https://gtatown.com/explore" target="_blank" rel="noopener" style="margin-bottom:16px"><div><b>GTA Town: bäst för att söka och slå upp ↗</b><p class="hc" style="margin:.3em 0 0">Flest kategorier av kartorna jag jämförde: djur (255), vapen (203), fordon (560), Free cars med 442 spawnplatser, samlarobjekt, gömda stashar och kort. Sökfunktion och checklista utan konto. Data kontrollerad 25 nov 2026. Öppnas i ny flik.</p></div></a>
@@ -421,14 +494,14 @@ nav .sub2 a{font-size:14px;color:var(--mute);padding:6px 9px}
     <a href="https://gtatracker.gg/vi/maps/leonida">Leonida</a> on GTATracker.GG
   </blockquote></div>
 </div></section>
-<section class="band"><div class="wrap fgrid">
+<section class="band" style="background:var(--bg2)"><div class="wrap fgrid">
   <div class="panel"><h3 style="font-size:24px">Platser från dina anteckningar</h3>
     <p class="hc" style="font-size:15px">Sök på dem i kartan ovan: Gullet Marsh (Black Panther), Farm Fix Meth Lab (Zombie Bobber), området för Busted a Kitty (orange bil), sista Cell Tower vid hotell bredvid bank, Stock 305 Clothing Store.</p></div>
   <div class="panel"><h3 style="font-size:24px">Andra GTA 6-kartor</h3>
     <div class="extl" id="otherMaps"><a href="https://gtatown.com/search" target="_blank" rel="noopener">GTA Town: sök ↗<span>Sök på ett namn eller en plats</span></a>
       <a href="https://gtatown.com/track" target="_blank" rel="noopener">GTA Town: checklista ↗<span>Bocka av det du hittat, sparas i webbläsaren</span></a>
       <a href="https://gtatracker.gg/vi/maps/leonida" target="_blank" rel="noopener">GTATracker.GG ↗<span>Samma karta som ovan, i helskärm</span></a>
-      <a href="https://fbritoferreira.github.io/gta6/" target="_blank" rel="noopener">Open GTA 6 Map ↗<span>Säger sig ha över 3 000 platser, inte kontrollerat</span></a>
+      <a href="https://fbritoferreira.github.io/gta6/" target="_blank" rel="noopener">Open GTA 6 Map ↗<span>Källan till Min karta ovan. 5 838 platser i datan 28 nov 2026</span></a>
       <a href="https://map.gtadb.org/#VI,-1153.760,1010.143,1.000,L2757" target="_blank" rel="noopener">GTADB Landmarks Map ↗<span>Byggnader och deras verkliga förebilder, ej samlarobjekt</span></a>
       <a href="https://map.stateofleonida.net/" target="_blank" rel="noopener">The GTA VI Mapping Project ↗<span>Byggd från trailers före släppet</span></a></div></div>
 </div></section>
@@ -472,6 +545,7 @@ nav .sub2 a{font-size:14px;color:var(--mute);padding:6px 9px}
 
 <footer class="band"><div class="wrap">Källa: din statistikrapport 1 dec 2026 och din spelarprofil. Fordonsbilder är dina egna skärmbilder. Jaktlistan är researchområden, inte bekräftade fakta. Wikidata från gta.wiki (CC BY-NC-SA 3.0). Siffrorna uppdateras när du skickar ny statistik.</div></footer>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
 {
 const CARS=[["Shafter S","Sportsedan","Matt orange, svart mönstrad huv, vinge"],["Furia","Supersportbil","Svart med guld- och röd drakdekor, guldfälgar"],["'56 Slamvan","Klassisk pickup","Svart och lila med rosa flammor, kompressor"],["Zombie Bobber","Motorcykel","Svart bobber med orange sadel"],["'65 Buccaneer","Lowrider-cabriolet","Grön och guld med linjemönster, kompressor"],["Raiden","Elsedan","Matt orange"],["Vitello","Supersportbil","Matt orange med stor vinge"],["'77 Phoenix","Muskelbil","Gul med flammor på huven, kompressor"],["Sandking XT","Terrängpickup","Grönt och beige kamouflage, höjd, takräcke"],["Contender","Terrängpickup","Grönt och beige kamouflage, höjd, traktordäck"],["'67 Dominator Buggy","Terrängbyggd muskelbil","Grå med gul rand och nummer 6, gula fälgar"],["'90 Elegy","Driftbil","Lila och rosa animedekor, vinge"],["Tempesta","Supersportbil","Neongrön och svart racingdekor, vinge"],["'82 Ruiner","Sportkupé","Turkos med rosa fälgar och rosa rutor"],["SFB 1000","Sportmotorcykel","Lila metallic"],["Speedo","Skåpbil","Olivgrön"]];
@@ -534,8 +608,65 @@ function route(){const h=location.hash.slice(1);let p=PAGES.includes(h)?h:"gor";
  document.querySelectorAll(".page").forEach(el=>el.hidden=el.id!=="p-"+p);
  document.querySelectorAll("nav .tab").forEach(a=>{if(a.dataset.p===p)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
  if(PAGES.includes(h))scrollTo(0,0);else if(h){const t=document.getElementById(h);if(t)t.scrollIntoView()}
+ if(p==="karta")kartaInit();
 }
 addEventListener("hashchange",route);
+
+// ---------- Min karta: Leaflet + Open GTA 6 Map (CC BY 4.0), hämtas direkt från deras sida ----------
+const KBASE="https://fbritoferreira.github.io/gta6";
+// Status från avläsningen i spelet 1 dec 2026 (GTA6-avlasning-komplett-2026-12-01.txt). Uppdateras av Claude.
+const KSTAT={kvar:["!","Kvar att göra"],osaker:["?","Osäkert"],klar:["✓","Klart"]};
+const knorm=s=>String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+// Kenton's Treasures: avläst per vrak
+const KWRECK=[["belpoint strait","kvar","Avläst: hittat 5 / 5, sålt 0 / 5. Fynden är osålda."],["bobcat dive site","kvar","Avläst: hittat 6 / 6, sålt 0 / 6. Fynden är osålda."],["nuestra senora del ocio","klar","Avläst: doubloons 10 / 10."],["nuestra senora de la etica laxa","klar","Avläst: hittat 5 / 5, sålt 5 / 5."],["nuestra senora de la noche","klar","Avläst: hittat 7 / 7, sålt 7 / 7."],["urca de santa sierra","klar","Avläst: hittat 6 / 6, sålt 6 / 6."],["nuestra senora lujuriosa","klar","Avläst: hittat 6 / 6, sålt 6 / 6."],["urca de cinco torres","klar","Avläst: hittat 6 / 6, sålt 6 / 6."]];
+const KMED={"meditation-010":["kvar","Slutsats: enligt källan dyker den upp först när alla andra meditationer är gjorda, och du har 9 av 18."],"meditation-002":["osaker","Troligen gjord: du har 1 meditation tillsammans, och den här görs i kapitel 1. Det är en slutsats, inte avläst."]};
+const KLAYERS=[
+ {key:"med",em:"🧘",name:"Meditation Spots",count:"9 / 18 meditationer",note:"Avläst: 9 / 18 i Progress, 9 / 15 på Stats-sidan. Jason ensam 4, Lucia ensam 4, tillsammans 1. Spelet visar inte vilka platser som är gjorda.",
+  pick:L=>L.filter(l=>l.kind==="meditation").map(l=>{const m=KMED[l.id]||["osaker","Spelet visar inte vilka platser du har gjort. De flesta platser ska göras en gång som Jason och en gång som Lucia."];return kpt(l,"Meditationsplats",m[0],m[1])})},
+ {key:"uw",em:"🐚",name:"Underwater Discoveries",count:"6 / 33 hittade",note:"Avläst: 6 / 33. Källan har ännu inga platser i sin kategori Underwater discoveries. Punkterna här är påskägg under vatten ur deras lista, som kan vara några av de 33. Ingen är bekräftad.",
+  pick:L=>L.filter(l=>l.kind==="underwater"||(l.type==="Easter Egg"&&/underwater|sunken|sea floor|seabed/i.test(l.name+" "+(l.description||"")))).map(l=>kpt(l,l.kind==="underwater"?"Undervattensfynd":"Möjligt undervattensfynd",
+   "osaker",l.kind==="underwater"?"Spelet visar inte vilka 6 du har hittat.":"Inte bekräftat som ett av de 33 fynden. Spelet visar inte heller vilka 6 du har hittat."))},
+ {key:"ani",em:"🦌",name:"Djur och jakt",count:"73 / 100 djur",note:"Avläst: Animals 73 / 100 och Bret's Target Decks 7 / 15. Spelet visar inga namn på de 27 djur som saknas. Källan har bara jaktplatser och unika djur, inte alla arter.",
+  pick:L=>L.filter(l=>l.kind==="hunting").map(l=>{const t=l.name+" "+(l.description||"");let w="Spelet visar inte vilka djur som saknas.";if(/albino (american )?(alli)?gator/i.test(t))w+=" Albino American Alligator finns redan i din katalog (avläst).";if(/black fox/i.test(t))w+=" Black Fox finns redan i din katalog (avläst).";return kpt(l,/hunting spot/i.test(l.name)?"Jaktplats":"Unikt djur eller jaktpunkt","osaker",w)})},
+ {key:"wr",em:"⚓",name:"Skattvrak",count:"8 / 8 vrak, 11 fynd osålda",note:"Avläst: alla 8 vrak hittade. Fynden från Belpoint Strait (5) och Bobcat Dive Site (6) är osålda. Att de säljs hos Kenton Rees i Key Lento är en slutsats.",
+  pick:L=>{const g=new Map(),out=[];for(const l of L){if(l.kind!=="treasure")continue;const m=l.name.match(/\(([^)]+)\)\s*$/)||l.name.match(/^(.*?)\s+Treasure\b/);const w=m&&KWRECK.find(r=>knorm(m[1])===r[0]);
+    if(!w){out.push(kpt(l,"Skatt","osaker","Hör inte till något av de 8 avlästa vraken. Spelet visar inte om du har den."));continue}
+    if(!g.has(w[0]))g.set(w[0],{id:l.id,name:m[1].trim(),type:"Skattvrak",st:w[1],why:w[2],xs:[],ys:[],items:[],desc:""});const o=g.get(w[0]);o.xs.push(l.x);o.ys.push(l.y);if(/\(/.test(l.name))o.items.push(l.name.replace(/\s*\([^)]*\)\s*$/,""));else if(l.description&&!o.desc)o.desc=l.description}
+   const avg=a=>a.reduce((s,v)=>s+v,0)/a.length;for(const o of g.values()){o.x=avg(o.xs);o.y=avg(o.ys);out.push(o)}return out}}
+];
+function kpt(l,type,st,why){return {id:l.id,name:l.name,type,st,why,x:l.x,y:l.y,desc:l.description||"",items:[]}}
+const K={map:null,on:new Set(["med","uw","ani","wr"]),only:false,day:false,pts:{},groups:{},tiles:null,started:false};
+const KVIEW=[[-775,195],[-215,585]];
+function kPopup(p,ly){return `<div class="kp"><h4>${esc(p.name)}</h4><div class="kt">${ly.em} ${esc(p.type)}</div><span class="ks s-${p.st}">${KSTAT[p.st][0]} ${KSTAT[p.st][1]}</span><p>${esc(p.why)}</p>${p.items.length?`<ul>${p.items.map(i=>`<li>${esc(i)}</li>`).join("")}</ul>`:""}${p.desc?`<p class="kd">Källans beskrivning: ${esc(p.desc)}</p>`:""}<p><a href="${KBASE}/?id=${encodeURIComponent(p.id)}" target="_blank" rel="noopener">Visa på Open GTA 6 Map ↗</a></p></div>`}
+function kTiles(){if(K.tiles)K.tiles.remove();K.tiles=L.tileLayer(`${KBASE}/tiles/${K.day?"day":"night"}/{z}/{z},{y},{x}.webp`,{tileSize:256,minNativeZoom:0,maxNativeZoom:5,noWrap:true,bounds:[[-1024,0],[0,1024]],attribution:'Karta och data: <a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener">Open GTA 6 Map</a> (fbritoferreira), <a href="https://creativecommons.org/licenses/by/4.0/deed.sv" target="_blank" rel="noopener">CC BY 4.0</a>'}).addTo(K.map)}
+function kDraw(){const ord={kvar:0,osaker:1,klar:2};let h="";
+ for(const ly of KLAYERS){const g=K.groups[ly.key];g.clearLayers();const show=K.on.has(ly.key);if(show)g.addTo(K.map);else g.remove();if(!show)continue;
+  const pts=(K.pts[ly.key]||[]).filter(p=>!(K.only&&p.st==="klar")).sort((a,b)=>ord[a.st]-ord[b.st]||a.name.localeCompare(b.name,"sv"));
+  h+=`<h3>${ly.em} ${esc(ly.name)} · ${esc(ly.count)}</h3><p class="kn">${esc(ly.note)}</p>`;
+  if(!pts.length)h+=`<p class="kn">Inga platser att visa i det här lagret.</p>`;
+  pts.forEach((p,i)=>{const mk=L.marker([-p.y,p.x],{icon:L.divIcon({className:"",iconSize:[34,34],iconAnchor:[17,17],popupAnchor:[0,-16],html:`<div class="kpin p-${p.st}">${ly.em}<b>${KSTAT[p.st][0]}</b></div>`}),title:`${p.name}: ${KSTAT[p.st][1]}`,alt:`${p.name}: ${KSTAT[p.st][1]}`,zIndexOffset:p.st==="kvar"?500:p.st==="klar"?-500:0}).bindPopup(kPopup(p,ly),{autoPanPadding:[12,12],maxWidth:Math.max(180,Math.min(280,$("kmap").clientWidth-64))});g.addLayer(mk);p.mk=mk;
+   h+=`<button type="button" class="kitem s-${p.st}" data-l="${ly.key}" data-i="${i}"><i class="kdot st-${p.st}">${KSTAT[p.st][0]}</i><span>${esc(p.name)}</span></button>`});
+  ly.shown=pts}
+ $("kList").innerHTML=h||`<p class="kn">Slå på ett lager ovan för att se platser.</p>`}
+function kButtons(){$("kLayers").innerHTML=KLAYERS.map(ly=>`<button type="button" class="kbtn" data-l="${ly.key}" aria-pressed="${K.on.has(ly.key)}"><span class="kem" aria-hidden="true">${ly.em}</span><span>${esc(ly.name)}<small>${esc(ly.count)}</small></span></button>`).join("")}
+function kMsg(html){const m=$("kMsg");m.hidden=!html;m.innerHTML=html||""}
+function kartaInit(){
+ if(K.map){setTimeout(()=>K.map.invalidateSize(),0);return}
+ if(K.started)return;
+ if(!window.L){kMsg(`Kartbiblioteket Leaflet gick inte att ladda. Kontrollera uppkopplingen eller öppna <a href="${KBASE}/" target="_blank" rel="noopener">Open GTA 6 Map</a> direkt.`);return}
+ K.started=true;kButtons();
+ K.map=L.map("kmap",{crs:L.CRS.Simple,minZoom:-2,maxZoom:7,zoomSnap:.5,zoomDelta:.5,maxBounds:[[-1324,-300],[300,1324]],maxBoundsViscosity:.8,attributionControl:false});
+ L.control.attribution({prefix:'<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>'}).addTo(K.map);
+ kTiles();K.map.fitBounds(KVIEW);
+ for(const ly of KLAYERS)K.groups[ly.key]=L.layerGroup();
+ $("kLayers").addEventListener("click",e=>{const b=e.target.closest("button[data-l]");if(!b)return;const k=b.dataset.l;K.on.has(k)?K.on.delete(k):K.on.add(k);b.setAttribute("aria-pressed",K.on.has(k));kDraw()});
+ $("kOnly").addEventListener("click",e=>{K.only=!K.only;e.currentTarget.setAttribute("aria-pressed",K.only);kDraw()});
+ $("kStyle").addEventListener("click",e=>{K.day=!K.day;e.currentTarget.setAttribute("aria-pressed",K.day);kTiles()});
+ $("kFit").addEventListener("click",()=>K.map.fitBounds(KVIEW));
+ $("kList").addEventListener("click",e=>{const b=e.target.closest("button[data-l]");if(!b)return;const ly=KLAYERS.find(l=>l.key===b.dataset.l),p=ly.shown[+b.dataset.i];if(!p||!p.mk)return;$("kmap").scrollIntoView({block:"center"});K.map.setView([-p.y,p.x],Math.max(K.map.getZoom(),3),{animate:false});p.mk.openPopup()});
+ fetch(`${KBASE}/data/locations.json`).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(D=>{for(const ly of KLAYERS)K.pts[ly.key]=ly.pick(D);kMsg("");kDraw()})
+  .catch(()=>kMsg(`Platsdatan gick inte att hämta från Open GTA 6 Map just nu. Försök igen senare eller öppna <a href="${KBASE}/" target="_blank" rel="noopener">deras karta</a> direkt.`));
+}
 
 // ---------- fakta ----------
 const sv=n=>n.toLocaleString("sv-SE");
