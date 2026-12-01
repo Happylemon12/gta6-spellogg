@@ -2,6 +2,11 @@
    Källa: GTA6-avlasning-komplett-2026-12-01.txt (avläst i spelets pausmeny).
    Nästa gång: ändra bara den här filen.
 
+   Versioner: varje avläsning sparas med datum i "versioner". Sidan visar det senaste värdet.
+   Allt i filen kommer från versionen "kvall" om inget annat står. Värden som bara finns i
+   "morgon" (inte lästes om på kvällen) har version: "morgon" och märks "senast avläst i morse".
+   Skriv aldrig att något är oförändrat: sidan jämför själv "baslinje" mot de senaste värdena.
+
    kalla:
      "avläst"    = stod så på skärmen i spelet
      "slutsats"  = uträknat eller tolkat, inte avläst
@@ -13,8 +18,55 @@ window.SPELLOGG = {
     build: "930.087.001",
     plattform: "PS5",
     utgava: "Ultimate Edition",
-    kallfil: "GTA6-avlasning-komplett-2026-12-01.txt"
+    kallfil: "GTA6-avlasning-komplett-2026-12-01.txt",
+    senaste: "kvall"
   },
+
+  versioner: [
+    { id: "morgon", datum: "2026-12-01", del: "morgon", namn: "Baslinje", kalla: "statistikrapport (PDF)",
+      not: "PDF:en finns inte på datorn. Värdena är hämtade från den tidigare sidan (grenen main), som byggdes från PDF:en. De är inte kontrollerade mot PDF:en igen." },
+    { id: "kvall", datum: "2026-12-01", del: "kväll", namn: "Avläsning i spelet", kalla: "GTA6-avlasning-komplett-2026-12-01.txt",
+      not: "Avläst direkt i pausmenyn, Build 930.087.001." }
+  ],
+
+  /* Baslinjen (version "morgon"): [har, av] per id i kategorier och ovrigt. Används bara för jämförelse. */
+  baslinje: {
+    version: "morgon",
+    total: 71.5,
+    varden: {
+      gang: [12, 39], bankjobs: [1, 22], payday: [1, 7], smash: [8, 34], stickups: [10, 50],
+      jewelry: [48630, 100000], bills: [135240, 250000], vaults: [0, 8],
+      cards: [0, 15], waink: [6, 100], underwater: [6, 33], magazines: [11, 30], meditation: [9, 15],
+      flamingos: [0, 100], playlists: [0, 2], styles: [6, 70], races: [2, 30], racegold: [0, 10],
+      shootgold: [0, 42], videogames: [2, 4], pool: [0, 5], hoops: [1, 90], drones: [0, 42],
+      stunts: [3, 300], challenges: [20, 70], bret: [7, 15], basemodels: [182, 200], animals: [73, 100],
+      standout: [27, 279]
+    }
+  },
+
+  /* Ekonomi: utgifter per typ. Bara i baslinjen, undersidan Spending lästes inte på kvällen. */
+  ekonomi: {
+    version: "morgon", kalla: "avläst",
+    totalSpent: { namn: "Total Spent", belopp: 938966 },
+    utgifter: [
+      { namn: "Vehicles", belopp: 752899 },
+      { namn: "Weapons & Equipment", belopp: 107660 },
+      { namn: "Services", belopp: 43817 },
+      { namn: "Cosmetics", belopp: 29547 },
+      { namn: "Retail", belopp: 5043 }
+    ]
+  },
+
+  /* Hela katalogen: vad samlings- och aktivitetsvyerna visar, till skillnad från 100 %-kravet på Stats-sidan.
+     krav = id i kategorier (100 %-kravet som raden jämförs med). */
+  katalog: [
+    { krav: "basemodels", namn: "Fordonskatalogen, alla platser", har: 182, av: 276, kalla: "slutsats", not: "summan av klasserna, delvis egen räkning av rutorna" },
+    { krav: "meditation", namn: "Meditation Spots Found", har: 9, av: 18, kalla: "avläst" },
+    { krav: "magazines", namn: "Magazines, Books & Comics", har: 11, av: 27, kalla: "avläst" },
+    { krav: "hoops", namn: "Basketball: Hoops Scored", har: 1, av: 100, kalla: "avläst" },
+    { krav: "pool", namn: "Pool: Opponents Defeated", har: 0, av: 7, kalla: "avläst" },
+    { krav: "stunts", namn: "Stunt Jumps Completed", har: 3, av: 130, kalla: "avläst", not: "en av fyra stuntkategorier, de andra lästes inte" }
+  ],
 
   total: { namn: "100% Completion", procent: 71.5, kalla: "avläst" },
 
@@ -169,15 +221,15 @@ window.SPELLOGG = {
     { ref: "standout", rubrik: "Standout Vehicles", varfor: "fordon",
       text: "Flera klasser står på noll, bland annat Stock Car, Hot Rods och Law & Order.", karta: "vehicle" },
     { ref: "vaults", rubrik: "Bankvalven", varfor: "pengar",
-      text: "Inget valv är taget än.", karta: null },
+      text: "Inget valv är taget än.", karta: "bank" },
     { ref: "wyman", rubrik: "Wyman's Cars", varfor: "fordon",
-      text: "Klassiker att bygga om åt Wyman. Ultimate Edition-belöning.", karta: null },
+      text: "Klassiker att bygga om åt Wyman. Ultimate Edition-belöning.", karta: "wyman" },
     { ref: "bret", rubrik: "Bret's Target Decks och Animals", varfor: "samlar",
       text: "Animals står på 73 / 100. Spelet visar inga namn på djuren som saknas.", karta: "hunting" },
     { ref: "fishspecies", rubrik: "Fiske: Species Caught", varfor: "utmaning",
-      text: "Varje ny art räknas.", karta: null },
-    { ref: "vehiclechallenges", rubrik: "Fordonsutmaningar: Top Speed och Wheelie", varfor: "utmaning",
-      text: "Kvar bland annat: Top Speed och Wheelie.", karta: null },
+      text: "Varje ny art räknas.", karta: "fishing" },
+    { ref: "cards", rubrik: "Collectible Cards", varfor: "samlar",
+      text: "Inget set är komplett än. Kartan visar enskilda kort.", karta: "cards" },
     { ref: "watches", rubrik: "Luxury Watches", varfor: "samlar",
       text: "Räknas in i Discovered Styles.", karta: "klockor" }
   ],
@@ -240,12 +292,22 @@ window.SPELLOGG = {
 
   /* Kartans flikar. kind/typ = fält i Open GTA 6 Maps locations.json. ref = spelets siffra som visas bredvid räknaren. */
   kartflikar: [
-    { lank: "vehicle", namn: "Custom-bilar", kind: "vehicle", typ: "Standout vehicle", ref: "standout" },
+    { lank: "vehicle", namn: "Custom-bilar", kind: "vehicle", typ: "Standout vehicle", ref: "standout",
+      info: "Källan har fler punkter än spelets räknare. Spelet visar inte vilka du redan har." },
     { lank: "klockor", namn: "Klockor", kind: "other", typ: "Luxury Watch", ref: "watches" },
-    { lank: "cards", namn: "Cards", kind: "card", typ: null, ref: "cards" },
+    { lank: "cards", namn: "Cards", kind: "card", typ: null, ref: "cards",
+      info: "Spelet räknar set, kartan visar enskilda kort." },
     { lank: "meditation", namn: "Meditation Spots", kind: "meditation", typ: null, ref: "meditation" },
     { lank: "underwater", namn: "Underwater", kind: "underwater", typ: null, ref: "underwater" },
-    { lank: "hunting", namn: "Djur", kind: "hunting", typ: null, ref: "animals" },
-    { lank: "treasure", namn: "Skattvrak", kind: "treasure", typ: null, ref: "wrecksales", grupperaPerVrak: true }
+    { lank: "hunting", namn: "Djur", kind: "hunting", typ: null, ref: "animals",
+      info: "Källan har jaktplatser och unika djur, inte alla arter. Bret's target decks saknas i källan än." },
+    { lank: "treasure", namn: "Skattvrak", kind: "treasure", typ: null, ref: "wrecksales", grupperaPerVrak: true,
+      info: "En punkt per vrak. Spelets siffra gäller sålda fynd från de två vrak som har osålt." },
+    { lank: "bank", namn: "Banker", kind: "bank", typ: null, ref: "vaults",
+      info: "Källan visar banker och ATM. Spelets siffra gäller valv." },
+    { lank: "fishing", namn: "Fiske", kind: "fishing", typ: null, ref: "fishspecies",
+      info: "Källan visar fiskeplatser. Spelets siffra gäller fångade arter." },
+    { lank: "wyman", namn: "Wyman Car", kind: "other", typ: "Wyman Car", ref: "wyman",
+      info: "Källan visar delarna till bilarna, flera per bil." }
   ]
 };
