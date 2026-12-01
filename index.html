@@ -181,6 +181,10 @@ nav .sub2 a{font-size:14px;color:var(--mute);padding:6px 9px}
 .gtat{border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#0b1f33;min-height:120px}
 .gtat iframe{display:block;width:100%;border:0;min-height:min(80svh,760px)}
 .gtat blockquote{margin:0;padding:16px}
+.h{grid-template-columns:28px minmax(0,1fr) auto}
+.hk{width:24px;height:24px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;color:var(--ok);font-weight:800}
+.found .hk{border-color:var(--ok)}
+.goal .v{grid-row:1;grid-column:2}
 </style>
 </head>
 <body>
@@ -188,7 +192,7 @@ nav .sub2 a{font-size:14px;color:var(--mute);padding:6px 9px}
 <nav aria-label="Sidor">
   <a class="tab" href="#logg" data-p="logg">Spellogg</a><a class="tab" href="#fakta" data-p="fakta">Fakta</a><a class="tab" href="#karta" data-p="karta">Karta</a><a class="tab" href="#wiki" data-p="wiki">Wiki</a>
   <span class="sub2" id="sub2"><a href="#garage">Garage</a><a href="#mal">Mål</a><a href="#jakt">Jaktlista</a></span>
-  <span class="save" id="save">Laddar…</span>
+  <span class="save">Uppdaterad 1 dec 2026</span>
 </nav>
 
 <div class="page" id="p-logg">
@@ -220,7 +224,7 @@ nav .sub2 a{font-size:14px;color:var(--mute);padding:6px 9px}
     </div>
     <div class="dial">
       <svg viewBox="0 0 240 240" id="dialSvg" role="img" aria-label="Total Completion"></svg>
-      <div class="step"><button id="tMinus" aria-label="Sänk 0,1">−</button><input id="tIn" type="number" step="0.1" min="0" max="100" inputmode="decimal" aria-label="Total Completion i procent"><button id="tPlus" aria-label="Höj 0,1">+</button></div>
+      <span class="hc">Enligt statistiken 1 dec 2026</span>
     </div>
   </div></div>
 </header>
@@ -259,7 +263,7 @@ nav .sub2 a{font-size:14px;color:var(--mute);padding:6px 9px}
 
 <section class="band" id="mal"><div class="wrap">
   <h2><span class="neon">Mål</span> och framsteg</h2>
-  <p class="sub">Startvärden från statistiken 1 dec 2026. Ändra med − och + eller skriv in nytt värde, så sparas det.</p>
+  <p class="sub">Från din statistik 1 dec 2026. Skicka ny statistik så uppdaterar jag siffrorna här.</p>
   <div class="grid2">
     <div class="panel"><h3 style="font-size:24px;color:var(--teal)">Dina prioriterade mål</h3><div id="goalsMain"></div></div>
     <div class="panel"><h3 style="font-size:24px;color:var(--teal)">Brott och pengar</h3><div id="goalsMoney"></div>
@@ -270,13 +274,11 @@ nav .sub2 a{font-size:14px;color:var(--mute);padding:6px 9px}
 
 <section class="band" id="jakt" style="background:var(--bg2)"><div class="wrap">
   <h2><span class="neon">Jaktlistan</span></h2>
-  <p class="sub">Fordon och flygplan du har undersökt (profilens avsnitt 8 och 9). Inget här är verifierat än, så allt börjar som "Overifierat". Ändra status när en källa bekräftar något, och bocka av när du har det.</p>
+  <p class="sub">Fordon och flygplan du har undersökt (profilens avsnitt 8 och 9). Status sätts när en källa bekräftar något. Säg till när du hittat något så bockar jag av det.</p>
   <div class="legend"><span class="chip s-ver">Verifierat</span><span class="chip s-rep">Spelarrapport</span><span class="chip s-rum">Rykte</span><span class="chip s-unv">Overifierat</span></div>
   <div class="grid2">
     <div><h3 style="font-size:24px;margin-bottom:10px">Fordon</h3><div class="hunt" id="huntCars"></div></div>
     <div><h3 style="font-size:24px;margin-bottom:10px">Flygplan</h3><div class="hunt" id="huntAir"></div>
-      <h3 style="font-size:24px;margin:18px 0 10px">Egna fynd att leta efter</h3><div class="hunt" id="huntOwn"></div>
-      <form class="add" id="addForm"><input id="addIn" placeholder="T.ex. ett fordon du såg i spelet" maxlength="80" aria-label="Nytt jaktobjekt"><button class="btn" type="submit">Lägg till</button></form>
     </div>
   </div>
 </div></section>
@@ -308,37 +310,21 @@ nav .sub2 a{font-size:14px;color:var(--mute);padding:6px 9px}
 <main class="page" id="p-karta" hidden>
 <section class="band" style="background:var(--bg2)"><div class="wrap">
   <h2><span class="neon">GTATracker</span> Leonida</h2>
-  <p class="sub">Den interaktiva kartan från gtatracker.gg, inbäddad med deras egen kod. Om den inte syns, öppna den via länken.</p>
+  <p class="sub">Inbäddad med gtatracker.gg:s egen kod. Den har kategorier för tre av dina mål: Meditation Spots, Hunting Areas (Bret's Target Decks) och Shipwreck Treasure (undervattensfynd). Om den inte syns, öppna den via länken nedan.</p>
+  <a class="maplink" href="https://gtatown.com/explore" target="_blank" rel="noopener" style="margin-bottom:16px"><div><b>GTA Town: bäst för att söka och slå upp ↗</b><p class="hc" style="margin:.3em 0 0">Flest kategorier av kartorna jag jämförde: djur (255), vapen (203), fordon (560), Free cars med 442 spawnplatser, samlarobjekt, gömda stashar och kort. Sökfunktion och checklista utan konto. Data kontrollerad 25 nov 2026. Går inte att bädda in, öppnas i ny flik.</p></div></a>
   <div class="gtat"><blockquote class="gtatracker-embed" data-gtat-map="vi/leonida">
     <a href="https://gtatracker.gg/vi/maps/leonida">Leonida</a> on GTATracker.GG
   </blockquote></div>
 </div></section>
-<section class="band"><div class="wrap">
-  <h2><span class="neon">Kartan</span> med dina nålar</h2>
-  <p class="sub">En riktig zoombar karta inuti sidan. Ladda upp en kartbild en gång, sedan sätter du ut nålar för fynd, fordon och djur. Allt sparas.</p>
-  <div class="mapbar"><button class="btn" id="addPin" type="button">+ Sätt ut nål</button><label class="btn" style="display:inline-flex;align-items:center;padding:0 14px;cursor:pointer" id="upLab">Byt kartbild<input type="file" id="mapFile" accept="image/*" hidden></label><span class="hc" id="mapMsg"></span></div>
-  <div class="mapwrap">
-    <div class="mapbox" id="mapbox">
-      <div class="mapin" id="mapin"></div>
-      <div class="maptools"><button id="zIn" aria-label="Zooma in">+</button><button id="zOut" aria-label="Zooma ut">−</button><button id="zFit" aria-label="Visa hela kartan" style="font-size:16px">⤢</button></div>
-      <div class="mapempty" id="mapEmpty"><div><h3 style="font-size:28px">Lägg in kartan över Leonida</h3>
-        <ol><li>På PS5: öppna kartan i spelet, tryck på <b>Create</b>-knappen och välj <b>Ta skärmbild</b>. Bilden syns sedan i PlayStation App på mobilen.</li><li>Eller ladda ner Rockstars utskrivbara karta över Leonida (gta.wiki nämner den som gratis från 19 nov).</li><li>Tryck på knappen nedan och välj bilden.</li></ol>
-        <label class="btn" style="display:inline-flex;align-items:center;padding:0 18px;background:var(--pink);border-color:var(--pink);color:#fff;cursor:pointer">Välj kartbild<input type="file" id="mapFile2" accept="image/*" hidden></label></div></div>
-      <form class="pinform" id="pinForm" hidden><input id="pinName" maxlength="60" placeholder="Vad finns här?" aria-label="Nålens namn"><select id="pinCat" aria-label="Kategori"></select><button class="btn" type="submit" style="background:var(--pink);border-color:var(--pink);color:#fff;padding:0 14px">Spara</button><button class="btn" type="button" id="pinCancel" style="padding:0 14px">Avbryt</button></form>
-    </div>
-    <div>
-      <div class="cats" id="cats"></div>
-      <div class="plist" id="plist"></div>
-      <h3 style="font-size:22px;margin-top:18px">Platser från dina anteckningar</h3>
-      <p class="hc">Sätt ut dem när du hittat dem på kartan: Gullet Marsh (Black Panther), Farm Fix Meth Lab (Zombie Bobber), området för Busted a Kitty (orange bil), sista Cell Tower vid hotell bredvid bank, Stock 305 Clothing Store.</p>
-      <h3 style="font-size:22px;margin-top:18px">Interaktiva kartor med alla samlarobjekt</h3>
-      <div class="extl">
-        <a href="https://gtatracker.gg/vi/maps/leonida" target="_blank" rel="noopener">gtatracker.gg ↗<span>Länken du skickade</span></a>
-        <a href="https://map.stateofleonida.net/" target="_blank" rel="noopener">The GTA VI Mapping Project ↗<span>Länkad från gta.wiki</span></a>
-        <a href="https://fbritoferreira.github.io/gta6/" target="_blank" rel="noopener">Open GTA 6 Map ↗<span>Länkad från gta.wiki, samlarobjekt och aktiviteter</span></a>
-      </div>
-    </div>
-  </div>
+<section class="band"><div class="wrap fgrid">
+  <div class="panel"><h3 style="font-size:24px">Platser från dina anteckningar</h3>
+    <p class="hc" style="font-size:15px">Sök på dem i kartan ovan: Gullet Marsh (Black Panther), Farm Fix Meth Lab (Zombie Bobber), området för Busted a Kitty (orange bil), sista Cell Tower vid hotell bredvid bank, Stock 305 Clothing Store.</p></div>
+  <div class="panel"><h3 style="font-size:24px">Andra GTA 6-kartor</h3>
+    <div class="extl" id="otherMaps"><a href="https://gtatown.com/search" target="_blank" rel="noopener">GTA Town: sök ↗<span>Sök på ett namn eller en plats</span></a>
+      <a href="https://gtatown.com/track" target="_blank" rel="noopener">GTA Town: checklista ↗<span>Bocka av det du hittat, sparas i webbläsaren</span></a>
+      <a href="https://gtatracker.gg/vi/maps/leonida" target="_blank" rel="noopener">GTATracker.GG ↗<span>Samma karta som ovan, i helskärm</span></a>
+      <a href="https://fbritoferreira.github.io/gta6/" target="_blank" rel="noopener">Open GTA 6 Map ↗<span>Säger sig ha över 3 000 platser, inte kontrollerat</span></a>
+      <a href="https://map.stateofleonida.net/" target="_blank" rel="noopener">The GTA VI Mapping Project ↗<span>Byggd från trailers före släppet</span></a></div></div>
 </div></section>
 </main>
 
@@ -378,7 +364,7 @@ nav .sub2 a{font-size:14px;color:var(--mute);padding:6px 9px}
 </main>
 
 
-<footer class="band"><div class="wrap">Källa: din statistikrapport 1 dec 2026 och din spelarprofil. Fordonsbilder är dina egna skärmbilder. Jaktlistan är researchområden, inte bekräftade fakta. Wikidata från gta.wiki (CC BY-NC-SA 3.0). Dina bockar och nålar sparas i den här webbläsaren. <span id="upd"></span></div></footer>
+<footer class="band"><div class="wrap">Källa: din statistikrapport 1 dec 2026 och din spelarprofil. Fordonsbilder är dina egna skärmbilder. Jaktlistan är researchområden, inte bekräftade fakta. Wikidata från gta.wiki (CC BY-NC-SA 3.0). Siffrorna uppdateras när du skickar ny statistik.</div></footer>
 
 <script>
 {
@@ -395,8 +381,11 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=(n,m)=>m?"$"+Math.round(n).toLocaleString("sv-SE"):Math.round(n).toLocaleString("sv-SE");
 const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,"-");
-let S={total:71.5,goals:{},hunt:{},own:[],pins:[],map:""};
-let dbDoc=null,timer=null;
+// ===== DATA: uppdateras av Claude när Linus skickar ny statistik =====
+const S={updated:"1 dec 2026",total:71.5,
+ goals:{}, // t.ex. standout:30 skriver över startvärdet i listorna nedan
+ hunt:{}   // t.ex. "a-buckingham-shamal":{s:"ver",f:true,note:"..."}
+};
 
 // scene
 {const st=$("stripes");let h="";for(let i=0;i<7;i++){const y=380+i*16;h+=`<rect x="560" y="${y}" width="520" height="${3+i*1.4}"/>`}st.innerHTML=h;
@@ -411,42 +400,20 @@ $("dialSvg").innerHTML=`<defs><linearGradient id="dg" x1="0" y1="0" x2="1" y2="1
 <circle cx="120" cy="120" r="${R}" fill="none" stroke="url(#dg)" stroke-width="16" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${o}" transform="rotate(-90 120 120)" style="transition:stroke-dashoffset .5s"/>
 <text x="120" y="118" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="56" fill="#fff">${v.toLocaleString("sv-SE",{minimumFractionDigits:1,maximumFractionDigits:1})}%</text>
 <text x="120" y="148" text-anchor="middle" font-family="Barlow" font-size="15" fill="#b9a9dc">Total Completion</text>
-<text x="120" y="168" text-anchor="middle" font-family="Barlow" font-size="13" fill="#1fe5d0">${(100-v).toLocaleString("sv-SE",{maximumFractionDigits:1})} % kvar</text>`;
-if(document.activeElement!==$("tIn"))$("tIn").value=v}
+<text x="120" y="168" text-anchor="middle" font-family="Barlow" font-size="13" fill="#1fe5d0">${(100-v).toLocaleString("sv-SE",{maximumFractionDigits:1})} % kvar</text>`;}
 
 $("garageGrid").innerHTML=CARS.map((c,i)=>`<article class="car"><img src="img/v${String(i+1).padStart(2,"0")}.jpg" alt="${esc(c[0])}" loading="lazy"><div class="t"><span class="no">#${i+1}</span><h3>${esc(c[0])}</h3><div class="ty">${esc(c[1])}</div><p>${esc(c[2])}</p>${c[0]==="Contender"?'<span class="badge">Mest använda fordonet</span>':""}</div></article>`).join("");
 $("garageGrid").addEventListener("click",e=>{if(e.target.tagName!=="IMG")return;const z=document.createElement("div");z.className="zoom";z.innerHTML=`<img src="${e.target.getAttribute("src")}" alt="">`;z.onclick=()=>z.remove();document.body.appendChild(z)});
 addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".zoom").forEach(z=>z.remove())});
 
 const gv=g=>S.goals[g[0]]??g[2];
-function goalRow(g){const v=gv(g),p=Math.min(100,v/g[3]*100),m=g[4],step=m?1000:1;
-return `<div class="goal${v>=g[3]?" done":""}" data-k="${g[0]}" data-step="${step}" data-max="${g[3]}"><span class="n">${esc(g[1])}</span><div class="step"><button data-d="-1" aria-label="Minska">−</button><input type="number" min="0" max="${g[3]}" value="${v}" aria-label="${esc(g[1])}"><button data-d="1" aria-label="Öka">+</button></div><div class="bar"><div style="width:${p}%"></div></div><span class="hc">${p.toFixed(1).replace(".",",")} %</span><span class="v">${fmt(v,m)} / ${fmt(g[3],m)}</span></div>`}
-function goals(){[["goalsMain",G_MAIN],["goalsMoney",G_MONEY],["goalsMore",G_MORE]].forEach(([id,L])=>{const el=$(id);if(el.contains(document.activeElement))return;el.innerHTML=L.map(goalRow).join("")})}
-document.querySelectorAll("#goalsMain,#goalsMoney,#goalsMore").forEach(el=>{
-el.addEventListener("click",e=>{const b=e.target.closest("button[data-d]");if(!b)return;const r=b.closest(".goal"),g=ALL.find(x=>x[0]===r.dataset.k);S.goals[g[0]]=Math.max(0,Math.min(g[3],gv(g)+(+b.dataset.d)*(+r.dataset.step)));save();goalsForce()});
-el.addEventListener("change",e=>{if(e.target.tagName!=="INPUT")return;const r=e.target.closest(".goal"),g=ALL.find(x=>x[0]===r.dataset.k);S.goals[g[0]]=Math.max(0,Math.min(g[3],+e.target.value||0));save();e.target.blur();goalsForce()})});
-function goalsForce(){document.activeElement?.blur?.();goals()}
-
-function huntRow(key,name,own){const h=S.hunt[key]||{},st=h.s||"unv";
-return `<div class="h${h.f?" found":""}" data-k="${esc(key)}"><input type="checkbox" ${h.f?"checked":""} aria-label="Hittad: ${esc(name)}"><div><div class="hn">${esc(name)}</div>${WIKI[key]?`<span class="wiki-n">gta.wiki listar ${WIKI[key]} i GTA VI</span>`:""}<span class="chip s-${st}">${STAT[st]}</span></div><div style="display:flex;align-items:center"><select aria-label="Status">${Object.entries(STAT).map(([k,v])=>`<option value="${k}"${k===st?" selected":""}>${v}</option>`).join("")}</select>${own?'<button class="x" aria-label="Ta bort">×</button>':""}</div></div>`}
-function hunt(){$("huntCars").innerHTML=H_CARS.map(n=>huntRow("c-"+slug(n),n)).join("");$("huntAir").innerHTML=H_AIR.map(n=>huntRow("a-"+slug(n),n)).join("");
-$("huntOwn").innerHTML=S.own.length?S.own.map(o=>huntRow(o.k,o.n,1)).join(""):'<p class="hc">Inga egna fynd än. Lägg till något du vill hålla koll på.</p>'}
-document.querySelectorAll(".hunt").forEach(el=>{
-el.addEventListener("change",e=>{const r=e.target.closest(".h");if(!r)return;const k=r.dataset.k,h=S.hunt[k]={...(S.hunt[k]||{})};if(e.target.type==="checkbox")h.f=e.target.checked;else h.s=e.target.value;save();hunt()});
-el.addEventListener("click",e=>{if(!e.target.classList.contains("x"))return;const k=e.target.closest(".h").dataset.k;S.own=S.own.filter(o=>o.k!==k);delete S.hunt[k];save();hunt()})});
-$("addForm").addEventListener("submit",e=>{e.preventDefault();const n=$("addIn").value.trim();if(!n)return;S.own=[...S.own,{k:"o-"+Date.now().toString(36),n:n.slice(0,80)}];$("addIn").value="";save();hunt()});
-
-const setT=v=>{S.total=Math.round(Math.max(0,Math.min(100,v))*10)/10;save();dial()};
-$("tMinus").onclick=()=>setT(S.total-0.1);$("tPlus").onclick=()=>setT(S.total+0.1);
-$("tIn").addEventListener("change",e=>{setT(+e.target.value||0);e.target.blur()});
-
-const status=t=>$("save").textContent=t;
-function save(){S.updated=new Date().toISOString();status("Sparar…");clearTimeout(timer);timer=setTimeout(async()=>{
- if(dbDoc){try{await dbDoc.set(JSON.parse(JSON.stringify(S)));status("Sparat ✓")}catch(e){status("Kunde inte spara");try{localStorage.setItem("gta6logg",JSON.stringify(S))}catch(_){}}}
- else{try{localStorage.setItem("gta6logg",JSON.stringify(S));status("Sparat i webbläsaren")}catch(_){status("Sparas inte här")}}},500)}
-function apply(d){if(!d)return;S={total:typeof d.total==="number"?d.total:71.5,goals:d.goals&&typeof d.goals==="object"?d.goals:{},hunt:d.hunt&&typeof d.hunt==="object"?d.hunt:{},own:Array.isArray(d.own)?d.own.filter(o=>o&&typeof o.n==="string"&&typeof o.k==="string"):[],pins:Array.isArray(d.pins)?d.pins.filter(p=>p&&typeof p.n==="string"&&typeof p.k==="string"&&typeof p.x==="number"&&typeof p.y==="number"):[],map:typeof d.map==="string"&&(/^[0-9a-f]{32}$/.test(d.map)||d.map==="local")?d.map:"",updated:d.updated};
-$("upd").textContent=S.updated?"Senast ändrad "+new Date(S.updated).toLocaleString("sv-SE",{dateStyle:"medium",timeStyle:"short"})+".":"";render()}
-function render(){dial();goals();hunt();loadMap();drawPins()}
+function goalRow(g){const v=gv(g),p=Math.min(100,v/g[3]*100),m=g[4];
+return `<div class="goal${v>=g[3]?" done":""}"><span class="n">${esc(g[1])}</span><span class="v">${fmt(v,m)} / ${fmt(g[3],m)}</span><div class="bar"><div style="width:${p}%"></div></div><span class="hc">${p.toFixed(1).replace(".",",")} %</span></div>`}
+function goals(){[["goalsMain",G_MAIN],["goalsMoney",G_MONEY],["goalsMore",G_MORE]].forEach(([id,L])=>{$(id).innerHTML=L.map(goalRow).join("")})}
+function huntRow(key,name){const h=S.hunt[key]||{},st=h.s||"unv";
+return `<div class="h${h.f?" found":""}"><span class="hk" aria-label="${h.f?"Hittad":"Ej hittad"}">${h.f?"✓":""}</span><div><div class="hn">${esc(name)}</div>${WIKI[key]?`<span class="wiki-n">gta.wiki listar ${WIKI[key]} i GTA VI</span>`:""}${h.note?`<span class="wiki-n">${esc(h.note)}</span>`:""}</div><span class="chip s-${st}">${STAT[st]}</span></div>`}
+function hunt(){$("huntCars").innerHTML=H_CARS.map(n=>huntRow("c-"+slug(n),n)).join("");$("huntAir").innerHTML=H_AIR.map(n=>huntRow("a-"+slug(n),n)).join("")}
+function render(){dial();goals();hunt()}
 
 // ---------- router ----------
 const PAGES=["logg","fakta","karta","wiki"];
@@ -455,7 +422,7 @@ function route(){const h=location.hash.slice(1);let p=PAGES.includes(h)?h:"logg"
  document.querySelectorAll("nav .tab").forEach(a=>{if(a.dataset.p===p)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
  $("sub2").hidden=p!=="logg";
  if(PAGES.includes(h))scrollTo(0,0);else if(h){const t=document.getElementById(h);if(t)t.scrollIntoView()}
- if(p==="karta")mapFit()}
+}
 addEventListener("hashchange",route);
 
 // ---------- fakta ----------
@@ -495,59 +462,7 @@ $("trivia").innerHTML=[[(13431/978).toFixed(1).replace(".",","),"skott per vapen
 $("wcmp").innerHTML=[["Underwater Discoveries","33","6 / 33"],["Meditation Spots","10","9 / 15"],["WAiNK Scans","108","6 / 100"],["Cocaine Flamingos","125","0 / 100"],["Magazines, Books & Comics","27","11 / 30"],["Unique Playlists","2","0 / 2"],["Animals","255 djur","73 / 100"],["Collectible Card Sets","480 kort","0 / 15 set"]].map(([n,w,m])=>{const tot=m.split("/")[1].trim().split(" ")[0],same=w.split(" ")[0]===tot;return `<tr><td>${n}</td><td class="num">${w}</td><td class="num">${m}</td><td class="${same?"same":"diff"}">${same?"Stämmer":"Skiljer"}</td></tr>`}).join("");
 }
 
-// ---------- karta ----------
-const CATS={fordon:["Fordon","#ff2e88"],samlar:["Samlarobjekt","#ffe27a"],djur:["Djur och jakt","#7dffb0"],uppdrag:["Uppdrag","#6ea8ff"],flyg:["Flyg","#1fe5d0"],ovrigt:["Övrigt","#ffb347"]};
-$("pinCat").innerHTML=Object.entries(CATS).map(([k,[n]])=>`<option value="${k}">${n}</option>`).join("");
-const hide=new Set();
-$("cats").innerHTML=Object.entries(CATS).map(([k,[n,c]])=>`<label><input type="checkbox" data-c="${k}" checked><i style="width:10px;height:10px;border-radius:50%;background:${c}"></i>${n}</label>`).join("");
-$("cats").addEventListener("change",e=>{const c=e.target.dataset.c;e.target.checked?hide.delete(c):hide.add(c);drawPins()});
-const M={s:1,x:0,y:0,w:0,h:0,img:null,src:""};let adding=false,pending=null,assets=null;
-const box=$("mapbox"),inn=$("mapin");
-function applyT(){inn.style.transform=`translate(${M.x}px,${M.y}px) scale(${M.s})`;inn.querySelectorAll(".pin span").forEach(p=>p.style.transform=`scale(${1/M.s})`)}
-function clampT(){const bw=box.clientWidth,bh=box.clientHeight,W=M.w*M.s,H=M.h*M.s;M.x=W<bw?(bw-W)/2:Math.min(0,Math.max(bw-W,M.x));M.y=H<bh?(bh-H)/2:Math.min(0,Math.max(bh-H,M.y))}
-function mapFit(){if(!M.w||!box.clientWidth)return;M.s=Math.min(box.clientWidth/M.w,box.clientHeight/M.h);M.min=M.s;clampT();applyT()}
-function zoomAt(f,cx,cy){const ns=Math.min(Math.max(M.min||.05,M.s*f),(M.min||1)*12);M.x=cx-(cx-M.x)*ns/M.s;M.y=cy-(cy-M.y)*ns/M.s;M.s=ns;clampT();applyT()}
-function mapSrc(){return S.map==="local"?(M.local||""):S.map?"/_blob/"+encodeURIComponent(S.map):""}
-function loadMap(){const src=mapSrc();$("mapEmpty").hidden=!!src;$("upLab").hidden=!src;if(src===M.src)return;M.src=src;if(!src){inn.innerHTML="";return}
- const im=new Image();im.onload=()=>{M.w=im.naturalWidth;M.h=im.naturalHeight;inn.innerHTML="";inn.appendChild(im);drawPins();mapFit()};im.onerror=()=>{$("mapMsg").textContent="Kartbilden kunde inte laddas."};im.src=src;im.alt="Karta över Leonida"}
-function drawPins(){if(M.w){inn.querySelectorAll(".pin").forEach(p=>p.remove());S.pins.forEach(p=>{if(hide.has(p.c))return;const d=document.createElement("div");d.className="pin";d.style.left=p.x*M.w+"px";d.style.top=p.y*M.h+"px";d.title=p.n;
- d.innerHTML=`<span><svg viewBox="0 0 28 34"><path d="M14 33C14 33 2 20 2 12a12 12 0 0 1 24 0c0 8-12 21-12 21z" fill="${(CATS[p.c]||CATS.ovrigt)[1]}" stroke="#120a24" stroke-width="2" opacity="${p.d?.45:1}"/><circle cx="14" cy="12" r="4.5" fill="#120a24"/></svg></span>`;inn.appendChild(d)});applyT()}
- const L=S.pins.filter(p=>!hide.has(p.c));
- $("plist").innerHTML=L.length?L.map(p=>`<div class="pl${p.d?" done":""}" data-k="${esc(p.k)}"><i style="background:${(CATS[p.c]||CATS.ovrigt)[1]}"></i><span class="pn">${esc(p.n)}</span><span><button data-a="d" aria-label="Markera klar">✓</button><button data-a="x" aria-label="Ta bort">×</button></span></div>`).join(""):'<p class="hc">Inga nålar än. Tryck "Sätt ut nål" och sedan på kartan.</p>'}
-$("plist").addEventListener("click",e=>{const r=e.target.closest(".pl");if(!r)return;const k=r.dataset.k,a=e.target.dataset?.a;
- if(a==="x"){S.pins=S.pins.filter(p=>p.k!==k);save();drawPins();return}
- if(a==="d"){S.pins=S.pins.map(p=>p.k===k?{...p,d:!p.d}:p);save();drawPins();return}
- const p=S.pins.find(p=>p.k===k);if(!p||!M.w)return;M.s=Math.max(M.s,(M.min||1)*4);M.x=box.clientWidth/2-p.x*M.w*M.s;M.y=box.clientHeight/2-p.y*M.h*M.s;clampT();applyT();box.scrollIntoView({block:"nearest"})});
-$("addPin").onclick=()=>{if(!M.w){$("mapMsg").textContent="Ladda upp en kartbild först.";return}adding=!adding;$("addPin").classList.toggle("on",adding);box.classList.toggle("adding",adding);$("mapMsg").textContent=adding?"Tryck där nålen ska sitta.":""};
-const pts=new Map();let moved=0,pinch=null;
-box.addEventListener("pointerdown",e=>{if(e.target.closest(".maptools,.pinform,.mapempty"))return;box.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;if(pts.size===2){const[a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)}}});
-box.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;const o=pts.get(e.pointerId),n={x:e.clientX,y:e.clientY};pts.set(e.pointerId,n);
- if(pts.size===2&&pinch){const[a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y),r=box.getBoundingClientRect();zoomAt(d/pinch.d,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top);pinch.d=d;moved=99;return}
- moved+=Math.abs(n.x-o.x)+Math.abs(n.y-o.y);M.x+=n.x-o.x;M.y+=n.y-o.y;clampT();applyT()});
-const up=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);if(pts.size<2)pinch=null;
- if(moved<6&&adding&&M.w&&e.type==="pointerup"){const r=box.getBoundingClientRect(),x=(e.clientX-r.left-M.x)/M.s/M.w,y=(e.clientY-r.top-M.y)/M.s/M.h;if(x>=0&&x<=1&&y>=0&&y<=1){pending={x,y};$("pinForm").hidden=false;$("pinName").value="";$("pinName").focus()}}};
-box.addEventListener("pointerup",up);box.addEventListener("pointercancel",up);
-box.addEventListener("wheel",e=>{if(!M.w)return;e.preventDefault();const r=box.getBoundingClientRect();zoomAt(e.deltaY<0?1.2:1/1.2,e.clientX-r.left,e.clientY-r.top)},{passive:false});
-const ctr=f=>zoomAt(f,box.clientWidth/2,box.clientHeight/2);
-$("zIn").onclick=()=>ctr(1.5);$("zOut").onclick=()=>ctr(1/1.5);$("zFit").onclick=mapFit;
-$("pinForm").addEventListener("submit",e=>{e.preventDefault();if(!pending)return;const n=$("pinName").value.trim()||"Nål";S.pins=[...S.pins,{k:"p"+Date.now().toString(36),x:+pending.x.toFixed(5),y:+pending.y.toFixed(5),n:n.slice(0,60),c:$("pinCat").value}];pending=null;$("pinForm").hidden=true;adding=false;$("addPin").classList.remove("on");box.classList.remove("adding");$("mapMsg").textContent="";save();drawPins()});
-$("pinCancel").onclick=()=>{pending=null;$("pinForm").hidden=true};
-new ResizeObserver(()=>{if(M.w){const f=M.s<=(M.min||0)+1e-6;M.min=Math.min(box.clientWidth/M.w,box.clientHeight/M.h);if(f)mapFit();else{clampT();applyT()}}}).observe(box);
-async function onFile(e){const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;
- if(!assets){try{await idb("put",f);M.local=URL.createObjectURL(f);M.src="";S.map="local";save();loadMap();$("mapMsg").textContent="Kartan är sparad i den här webbläsaren."}catch(_){$("mapMsg").textContent="Kunde inte spara kartbilden i webbläsaren."}return}
- if(f.size>20*1024*1024){$("mapMsg").textContent="Bilden är större än 20 MB.";return}
- $("mapMsg").textContent="Laddar upp…";try{const r=await assets.upload(f);S.map=r.id;save();loadMap();$("mapMsg").textContent="Kartan är sparad."}catch(err){$("mapMsg").textContent="Uppladdningen misslyckades ("+(err&&err.code||"fel")+")."}}
-function idb(op,val){return new Promise((res,rej)=>{const r=indexedDB.open("gta6logg",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onerror=()=>rej(r.error);r.onsuccess=()=>{const tx=r.result.transaction("kv",op==="put"?"readwrite":"readonly"),st=tx.objectStore("kv"),q=op==="put"?st.put(val,"map"):st.get("map");q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}})}
-idb("get").then(b=>{if(b){M.local=URL.createObjectURL(b);M.src="";loadMap()}}).catch(()=>{});
-$("mapFile").addEventListener("change",onFile);$("mapFile2").addEventListener("change",onFile);
-
-try{apply(JSON.parse(localStorage.getItem("gta6logg")||"null"))}catch(_){}
 render();route();
-(async()=>{try{assets=await (window.claude?.use?.("assets")??null)}catch(_){}})();
-(async()=>{let db=null;try{db=await (window.claude?.use?.("db")??null)}catch(_){}
- if(!db){status("Sparas i webbläsaren");return}
- dbDoc=db.doc("logg/linus");const to=setTimeout(()=>status("Sparar när anslutningen är klar"),10000);
- dbDoc.onSnapshot(s=>{clearTimeout(to);if(s.metadata?.hasPendingWrites)return;if(s.exists)apply(s.data());status("Synkat ✓")},()=>{clearTimeout(to);status("Kunde inte läsa sparad data")})})();
 }
 </script>
 
