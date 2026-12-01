@@ -186,6 +186,9 @@ nav .sub2 a{font-size:14px;color:var(--mute);padding:6px 9px}
 .found .hk{border-color:var(--ok)}
 .goal .v{grid-row:1;grid-column:2}
 .gtl{display:inline-block;margin-top:8px;font-size:14px;font-weight:700}
+.vcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.vc iframe{display:block;width:100%;height:540px;border:0;border-radius:14px;background:#0b0a18}
+.vc p{margin:6px 0 0;font-size:13px;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -260,6 +263,9 @@ nav .sub2 a{font-size:14px;color:var(--mute);padding:6px 9px}
   <h2><span class="neon">Garaget</span> · 16 fordon</h2>
   <p class="sub">Bilder och utseende från din statistikrapport. Namnen är dina egna anteckningar. Tryck på en bild för att förstora.</p>
   <div class="garage" id="garageGrid"></div>
+  <h3 style="font-size:28px;margin:32px 0 6px">Fordonskort från GTA Town</h3>
+  <p class="sub">Grundmodellernas bild, klass och stats i spelet, direkt från GTA Town. '82 Ruiner saknas där.</p>
+  <div class="vcards" id="vcGarage"></div>
 </div></section>
 
 <section class="band" id="mal"><div class="wrap">
@@ -280,6 +286,7 @@ nav .sub2 a{font-size:14px;color:var(--mute);padding:6px 9px}
   <div class="grid2">
     <div><h3 style="font-size:24px;margin-bottom:10px">Fordon</h3><div class="hunt" id="huntCars"></div></div>
     <div><h3 style="font-size:24px;margin-bottom:10px">Flygplan</h3><div class="hunt" id="huntAir"></div>
+      <h3 style="font-size:24px;margin:18px 0 10px">Fordonskort</h3><div class="vcards" id="vcHunt"></div>
     </div>
   </div>
 </div></section>
@@ -428,6 +435,9 @@ function goals(){[["goalsMain",G_MAIN],["goalsMoney",G_MONEY],["goalsMore",G_MOR
 function huntRow(key,name){const h=S.hunt[key]||{},st=h.s||"unv";
 return `<div class="h${h.f?" found":""}"><span class="hk" aria-label="${h.f?"Hittad":"Ej hittad"}">${h.f?"✓":""}</span><div><div class="hn">${esc(name)}</div>${WIKI[key]?`<span class="wiki-n">gta.wiki listar ${WIKI[key]} i GTA VI</span>`:""}${GTH[key]?`<a class="wiki-n" href="https://gtatown.com/garage/vehicles/${GTH[key]}" target="_blank" rel="noopener">Se på GTA Town ↗</a>`:""}${h.note?`<span class="wiki-n">${esc(h.note)}</span>`:""}</div><span class="chip s-${st}">${STAT[st]}</span></div>`}
 function hunt(){$("huntCars").innerHTML=H_CARS.map(n=>huntRow("c-"+slug(n),n)).join("");$("huntAir").innerHTML=H_AIR.map(n=>huntRow("a-"+slug(n),n)).join("")}
+const vcard=(slug,name)=>`<div class="vc"><iframe src="https://gtatown.com/embed/w/vehicle/${slug}" title="${esc(name)}: GTA 6 stats" loading="lazy" allow="clipboard-write"></iframe><p><a href="https://gtatown.com/garage/vehicles/${slug}" target="_blank" rel="noopener">${esc(name)}: GTA 6 stats</a> on gtatown.com</p></div>`;
+$("vcGarage").innerHTML=Object.values(GT).map(([n,sl])=>vcard(sl,n)).join("");
+$("vcHunt").innerHTML=[["vapid-caracara-4x4","Vapid Caracara 4x4"],["vapid-marshall","Vapid Marshall"],["grotti-carbonizzare","Grotti Carbonizzare"],["pfister-growler","Pfister Growler"]].map(([sl,n])=>vcard(sl,n)).join("");
 function render(){dial();goals();hunt()}
 
 // ---------- router ----------
