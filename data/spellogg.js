@@ -4,7 +4,7 @@
 
    Versioner: varje avläsning sparas med datum i "versioner". Sidan visar det senaste värdet.
    Allt i filen kommer från versionen "kvall" om inget annat står. Värden som bara finns i
-   "morgon" (inte lästes om på kvällen) har version: "morgon" och märks "senast avläst i morse".
+   "morgon" (inte lästes om på kvällen) har version: "morgon" och märks med den versionens datum och tid.
    Skriv aldrig att något är oförändrat: sidan jämför själv "baslinje" mot de senaste värdena.
 
    kalla:
@@ -23,9 +23,9 @@ window.SPELLOGG = {
   },
 
   versioner: [
-    { id: "morgon", datum: "2026-12-01", del: "morgon", namn: "Baslinje", kalla: "statistikrapport (PDF)",
+    { id: "morgon", datum: "2026-12-01", del: "morgon", tid: null, namn: "Baslinje", kalla: "statistikrapport (PDF)",
       not: "PDF:en finns inte på datorn. Värdena är hämtade från den tidigare sidan (grenen main), som byggdes från PDF:en. De är inte kontrollerade mot PDF:en igen." },
-    { id: "kvall", datum: "2026-12-01", del: "kväll", namn: "Avläsning i spelet", kalla: "GTA6-avlasning-komplett-2026-12-01.txt",
+    { id: "kvall", datum: "2026-12-01", del: "kväll", tid: "ca kl. 19:20–19:55", namn: "Avläsning i spelet", kalla: "GTA6-avlasning-komplett-2026-12-01.txt",
       not: "Avläst direkt i pausmenyn, Build 930.087.001." }
   ],
 
@@ -40,7 +40,7 @@ window.SPELLOGG = {
       flamingos: [0, 100], playlists: [0, 2], styles: [6, 70], races: [2, 30], racegold: [0, 10],
       shootgold: [0, 42], videogames: [2, 4], pool: [0, 5], hoops: [1, 90], drones: [0, 42],
       stunts: [3, 300], challenges: [20, 70], bret: [7, 15], basemodels: [182, 200], animals: [73, 100],
-      standout: [27, 279]
+      standout: [27, 279], weaponvariants: [18, 130]
     }
   },
 
@@ -134,10 +134,11 @@ window.SPELLOGG = {
 
   /* Siffror som inte räknas i 100 %-listan men används i kort och på kartan. */
   ovrigt: [
-    { id: "standout", namn: "Standout Vehicles Found", har: 27, av: 279, kalla: "avvikelse" },
+    { id: "standout", namn: "Standout Vehicles Found", har: 27, av: 279, kalla: "avvikelse", utanforListan: true },
+    { id: "weaponvariants", namn: "Unique Weapon Variants Found", har: 18, av: 130, kalla: "avläst", utanforListan: true },
     { id: "watches", namn: "Luxury Watches", har: 4, av: 34, kalla: "avläst" },
     { id: "fishspecies", namn: "Fishing: Species Caught", har: 7, av: 35, kalla: "avläst" },
-    { id: "wyman", namn: "Wyman's Cars", har: 0, av: 5, kalla: "slutsats",
+    { id: "wyman", namn: "Wyman's Cars", har: 0, av: 5, kalla: "avläst", notKort: "summan uträknad",
       not: "Spelet visar fem bilar, alla \"ej klar\". Summan är uträknad.",
       delar: ["'67 Transgressor", "'70 Riata", "'64 Mamba GT", "Reynolds Kit Car", "'72 Deviant"] },
     { id: "vehiclechallenges", namn: "Challenges: Vehicle", har: 2, av: 10, kalla: "avläst",
@@ -224,8 +225,12 @@ window.SPELLOGG = {
       text: "Inget valv är taget än.", karta: "bank" },
     { ref: "wyman", rubrik: "Wyman's Cars", varfor: "fordon",
       text: "Klassiker att bygga om åt Wyman. Ultimate Edition-belöning.", karta: "wyman" },
-    { ref: "bret", rubrik: "Bret's Target Decks och Animals", varfor: "samlar",
-      text: "Animals står på 73 / 100. Spelet visar inga namn på djuren som saknas.", karta: "hunting" },
+    { ref: "bret", rubrik: "Bret's Target Decks", varfor: "samlar",
+      text: "Hör till jakten hos Bret.", karta: "hunting" },
+    { ref: "animals", rubrik: "Animals", varfor: "samlar",
+      text: "Spelet visar inga namn på djuren som saknas.", karta: "hunting" },
+    { ref: "weaponvariants", rubrik: "Unique Weapon Variants", varfor: "samlar",
+      text: "Unika varianter av vapen att hitta.", karta: "weapon" },
     { ref: "fishspecies", rubrik: "Fiske: Species Caught", varfor: "utmaning",
       text: "Varje ny art räknas.", karta: "fishing" },
     { ref: "cards", rubrik: "Collectible Cards", varfor: "samlar",
@@ -237,7 +242,7 @@ window.SPELLOGG = {
   /* Garaget: Linus egna bilder och anteckningar. Garaget går inte att läsa i pausmenyn. */
   garage: [
     { bild: "img/v01.jpg", namn: "Shafter S", typ: "Sportsedan", mods: "Matt orange, svart mönstrad huv, vinge", gtaTown: { namn: "Benefactor Schafter S", slug: "benefactor-schafter-s" } },
-    { bild: "img/v02.jpg", namn: "Furia", typ: "Supersportbil", mods: "Svart med guld- och röd drakdekor, guldfälgar", gtaTown: { namn: "Piccia Furia", slug: "piccia-furia", not: "grundmodell, GTA Town har även varianter" } },
+    { bild: "img/v02.jpg", bildFokus: "center 68%", namn: "Furia", typ: "Supersportbil", mods: "Svart med guld- och röd drakdekor, guldfälgar", gtaTown: { namn: "Piccia Furia", slug: "piccia-furia", not: "grundmodell, GTA Town har även varianter" } },
     { bild: "img/v03.jpg", namn: "'56 Slamvan", typ: "Klassisk pickup", mods: "Svart och lila med rosa flammor, kompressor", gtaTown: { namn: "'56 Vapid Slamvan", slug: "vapid-slamvan-56" } },
     { bild: "img/v04.jpg", namn: "Zombie Bobber", typ: "Motorcykel", mods: "Svart bobber med orange sadel", gtaTown: { namn: "Western Zombie Bobber", slug: "western-zombie-bobber", not: "grundmodell" } },
     { bild: "img/v05.jpg", namn: "'65 Buccaneer", typ: "Lowrider-cabriolet", mods: "Grön och guld med linjemönster, kompressor", gtaTown: { namn: "'65 Albany Buccaneer", slug: "albany-buccaneer-65" } },
@@ -293,21 +298,26 @@ window.SPELLOGG = {
   /* Kartans flikar. kind/typ = fält i Open GTA 6 Maps locations.json. ref = spelets siffra som visas bredvid räknaren. */
   kartflikar: [
     { lank: "vehicle", namn: "Custom-bilar", kind: "vehicle", typ: "Standout vehicle", ref: "standout",
-      info: "Källan har fler punkter än spelets räknare. Spelet visar inte vilka du redan har." },
-    { lank: "klockor", namn: "Klockor", kind: "other", typ: "Luxury Watch", ref: "watches" },
+      skillnad: "Källan har fler punkter än spelet räknar. Varför framgår inte av källan." },
+    { lank: "klockor", namn: "Klockor", kind: "other", typ: "Luxury Watch", ref: "watches",
+      skillnad: "Källan har fler punkter än spelet räknar. Varför framgår inte av källan." },
     { lank: "cards", namn: "Cards", kind: "card", typ: null, ref: "cards",
-      info: "Spelet räknar set, kartan visar enskilda kort." },
-    { lank: "meditation", namn: "Meditation Spots", kind: "meditation", typ: null, ref: "meditation" },
-    { lank: "underwater", namn: "Underwater", kind: "underwater", typ: null, ref: "underwater" },
+      skillnad: "Spelet räknar set, kartan visar enskilda kort." },
+    { lank: "meditation", namn: "Meditation Spots", kind: "meditation", typ: null, ref: "meditation",
+      skillnad: "Källan har färre platser än spelet räknar. Den är inte komplett." },
+    { lank: "underwater", namn: "Underwater", kind: "underwater", typ: null, ref: "underwater",
+      skillnad: "Källan har inga punkter i kategorin än." },
     { lank: "hunting", namn: "Djur", kind: "hunting", typ: null, ref: "animals",
-      info: "Källan har jaktplatser och unika djur, inte alla arter. Bret's target decks saknas i källan än." },
+      skillnad: "Källan visar jaktplatser och unika djur, spelet räknar alla arter. Bret's target decks saknas i källan än." },
     { lank: "treasure", namn: "Skattvrak", kind: "treasure", typ: null, ref: "wrecksales", grupperaPerVrak: true,
-      info: "En punkt per vrak. Spelets siffra gäller sålda fynd från de två vrak som har osålt." },
+      skillnad: "Kartan visar en punkt per vrak. Spelets siffra är sålda fynd från de två vrak som har osålt." },
     { lank: "bank", namn: "Banker", kind: "bank", typ: null, ref: "vaults",
-      info: "Källan visar banker och ATM. Spelets siffra gäller valv." },
+      skillnad: "Källan visar banker och ATM, spelet räknar valv." },
     { lank: "fishing", namn: "Fiske", kind: "fishing", typ: null, ref: "fishspecies",
-      info: "Källan visar fiskeplatser. Spelets siffra gäller fångade arter." },
+      skillnad: "Källan visar fiskeplatser, spelet räknar fångade arter." },
     { lank: "wyman", namn: "Wyman Car", kind: "other", typ: "Wyman Car", ref: "wyman",
-      info: "Källan visar delarna till bilarna, flera per bil." }
+      skillnad: "Källan visar delarna till bilarna, flera per bil. Spelet räknar färdiga bilar." },
+    { lank: "weapon", namn: "Vapen", kind: "weapon", typ: "Unique Weapon", ref: "weaponvariants",
+      skillnad: "Källan har färre punkter än spelet räknar. Den är inte komplett." }
   ]
 };
