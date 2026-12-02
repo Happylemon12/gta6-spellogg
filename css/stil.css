@@ -141,19 +141,26 @@ a.rad.lank:hover{border-color:var(--orange)}
 .bil h3{font-size:21px}
 .bil .ty{color:var(--teal);font-size:14px;font-weight:700}
 .bil p{font-size:14px;color:var(--mute)}
-.bil .kalla a,.j .kalla a{font-weight:700}
+.bil .kalla a,.jk .kalla a{font-weight:700}
 .marke{justify-self:start;font:700 12px var(--text);border-radius:999px;padding:2px 9px;background:#ff4f9a2e;color:#ffc4dd}
 
 
 
 .vk-fil{border:1px dashed var(--line);border-radius:14px;padding:16px;background:var(--card);color:var(--mute);font-size:14px}
-.jakt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px;margin-top:12px}
-.jl{display:grid;gap:8px;margin-top:10px}
-.j-fakta{grid-column:1/-1}
-.j{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.j b{font-weight:700}
-.j small{display:block;font-size:13px;color:var(--mute)}
-.j.hittad b{text-decoration:line-through;opacity:.7}
+/* Jaktlistan: kort med GTA Towns bild */
+.jkort{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;margin-top:12px}
+.jk{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;gap:10px}
+.jk-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.jk-top>div{flex:1}
+.jk-top .chip{flex:none}
+.jk h4{font:400 19px var(--rubrik);margin:0}
+.jk small{display:block;font-size:13px;color:var(--mute)}
+.jk.hittad h4{text-decoration:line-through;opacity:.7}
+.jk-bild{border-radius:14px;overflow:hidden;background:#0b0920;aspect-ratio:420/540}
+.jk-bild iframe{display:block;width:100%;height:100%;border:0}
+.jk-tom{height:100%;display:grid;place-items:center;text-align:center;padding:20px;color:var(--mute);font-size:14px;
+  background:repeating-linear-gradient(135deg,#ffffff08 0 10px,transparent 10px 20px)}
+.jk .kalla{margin-top:auto}
 .s-ver{color:var(--ok);border-color:#7dffb055}.s-rep{color:var(--teal);border-color:#19d3c566}.s-rum{color:var(--orange);border-color:#ffa94d66}.s-unv{color:var(--mute);border-color:#c3bbe055}
 .tva{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px}
 
@@ -270,3 +277,64 @@ footer{max-width:1280px;margin:0 auto;padding:0 max(16px,4vw) 28px;font-size:13p
   .brand small{display:block;margin:0}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Lägesknappar i kartans inforuta */
+.kval button{min-height:44px;padding:6px 4px;border-radius:12px;border:1px solid var(--line);background:#0d0a24;color:var(--ink);
+  font:700 14px var(--text);cursor:pointer}
+.kval button:hover{border-color:var(--teal)}
+.kval button[data-lage=h][aria-pressed=true]{background:#2fd67b;border-color:#2fd67b;color:#04210f}
+.kval button[data-lage=e][aria-pressed=true]{background:#ff4d5e;border-color:#ff4d5e;color:#2a0408}
+.kval button[data-lage=o][aria-pressed=true]{background:#b9b5cc;border-color:#b9b5cc;color:#14112b}
+
+/* Framsteg: grafkort */
+.ggrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;margin-top:14px;align-items:stretch}
+.g-hero{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+@media(min-width:900px){.g-hero{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+.gkort{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.g-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.g-top h3{font-size:20px}
+.g-stor{font:400 clamp(30px,5vw,40px)/1.05 var(--rubrik);font-variant-numeric:tabular-nums}
+.g-stor small{font:500 14px var(--text);color:var(--mute)}
+.g-under{font:700 13px var(--text);color:var(--mute);margin:8px 0 0;letter-spacing:.04em;text-transform:uppercase}
+.g-total{align-items:center;justify-content:center}
+.ring-box{position:relative;width:min(100%,240px);aspect-ratio:1}
+.ring{width:100%;height:100%;display:block}
+.ring circle{fill:none}
+.ring-bak{stroke:#ffffff14}
+.ring-fram{stroke:var(--teal);stroke-linecap:round;
+  animation:ringin 1s ease-out both}
+@keyframes ringin{from{stroke-dasharray:0 9999}}
+@media (prefers-reduced-motion:reduce){.ring-fram{animation:none}}
+.ring-mitt{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring-mitt b{font:400 clamp(44px,9vw,58px)/1 var(--rubrik);
+  background:linear-gradient(180deg,#eafffd 10%,var(--teal) 60%,var(--pink) 120%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ring-mitt span{font:400 15px var(--rubrik);color:var(--mute);margin-top:4px}
+
+/* Staplad stapel med 2px mellanrum mellan delarna */
+.stack{display:flex;gap:2px;height:18px;border-radius:6px;overflow:hidden;background:#ffffff10}
+.stack.liten{height:10px;border-radius:4px}
+.stack span{display:block;min-width:4px}
+.stack-tx{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute)}
+.stack-tx span{display:inline-flex;align-items:center;gap:6px}
+.stack-tx i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.stack-tx b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+.g-grupper{display:grid;gap:10px;margin-top:6px}
+.g-grupp>span{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:4px}
+.g-grupp small{color:var(--mute);font-size:13px;white-space:nowrap}
+
+/* Liggande staplar */
+.hb{display:grid;gap:10px}
+.hb-rad{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:baseline;font-size:14px}
+.hb-n{color:var(--mute)}
+.hb-n .chip{margin-left:6px}
+.hb-rad b{font-variant-numeric:tabular-nums;font-weight:700}
+.hb-spar{grid-column:1/-1;height:10px;border-radius:4px;background:#ffffff10;overflow:hidden}
+.hb-spar div{height:100%;border-radius:0 4px 4px 0}
+
+/* Seriefärger: följer det de visar, inte ordningen */
+.c-jason{background:var(--teal)}.c-lucia{background:var(--pink)}
+.c-klar{background:var(--ok)}.c-pab{background:var(--teal)}.c-ej{background:#6d6890}
+.c-in{background:linear-gradient(90deg,#14a99e,var(--teal))}
+.c-ut{background:linear-gradient(90deg,#e0407f,var(--pink))}
+.c-ranta{background:linear-gradient(90deg,#8f78ff,var(--violet))}
+.c-kart{background:linear-gradient(90deg,#ff8a3d,var(--orange))}

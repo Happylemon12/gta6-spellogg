@@ -79,19 +79,98 @@
       '</span><span class="x">' + esc(x) + '</span><span class="p">' + procent(k) + "</span>" + stapel(k) +
       (skiljer(k) ? '<span class="under">I baslinjen: ' + varde(k, b[0]) + " av " + varde(k, b[1]) + "</span>" : "") + "</div>";
   }
-  function renderFramsteg() {
+  /* ---------- Grafer (SVG, inga bibliotek). Siffrorna kommer ur S, inget räknas fram som spelet inte visar. ---------- */
+  // "104:06:40" -> sekunder
+  var sek = function (t) { var d = String(t).split(":").map(Number); return d[0] * 3600 + d[1] * 60 + (d[2] || 0); };
+  // Ring med andel: 0..1. Texten i mitten skrivs av den som anropar.
+  function ring(andelen, storlek, tjock, klass) {
+    var r = (storlek - tjock) / 2, o = 2 * Math.PI * r, d = Math.max(0, Math.min(1, andelen)) * o;
+    return '<svg class="ring ' + (klass || "") + '" viewBox="0 0 ' + storlek + " " + storlek + '" aria-hidden="true">' +
+      '<circle cx="' + storlek / 2 + '" cy="' + storlek / 2 + '" r="' + r + '" stroke-width="' + tjock + '" class="ring-bak"/>' +
+      '<circle cx="' + storlek / 2 + '" cy="' + storlek / 2 + '" r="' + r + '" stroke-width="' + tjock + '" class="ring-fram" ' +
+      'stroke-dasharray="' + d.toFixed(1) + " " + o.toFixed(1) + '" transform="rotate(-90 ' + storlek / 2 + " " + storlek / 2 + ')"/></svg>';
+  }
+  // Staplad stapel: delar = [{ namn, varde, text, klass }]. Varje del har en tooltip och en etikett under.
+  function staplad(delar, etikett) {
+    var sum = delar.reduce(function (s, d) { return s + d.varde; }, 0) || 1;
+    return '<div class="stack" role="img" aria-label="' + esc(etikett) + '">' + delar.map(function (d) {
+      return d.varde > 0 ? '<span class="' + d.klass + '" style="flex-grow:' + (d.varde / sum).toFixed(4) + '" title="' + esc(d.namn + ": " + d.text) + '"></span>' : "";
+    }).join("") + "</div>" +
+      '<div class="stack-tx">' + delar.map(function (d) {
+        return '<span><i class="' + d.klass + '"></i>' + esc(d.namn) + " <b>" + esc(d.text) + "</b></span>";
+      }).join("") + "</div>";
+  }
+  // Liggande staplar mot samma skala. rader = [{ namn, varde, text, klass, chip }]
+  function staplar(rader) {
+    var max = Math.max.apply(null, rader.map(function (r) { return r.varde; })) || 1;
+    return '<div class="hb">' + rader.map(function (r) {
+      return '<div class="hb-rad" title="' + esc(r.namn + ": " + r.text) + '"><span class="hb-n">' + esc(r.namn) + (r.chip || "") + "</span><b>" + esc(r.text) + "</b>" +
+        '<div class="hb-spar"><div class="' + (r.klass || "") + '" style="width:' + Math.max(0.6, r.varde / max * 100).toFixed(2) + '%"></div></div></div>';
+    }).join("") + "</div>";
+  }
+  function renderGrafer() {
     var t = S.total;
-    $("frTotal").innerHTML = '<b id="frTal">' + t.procent.toFixed(1) + " %</b><span>" + esc(t.namn) + "</span>" +
-      stapel({ har: t.procent, av: 100 }) + '<div class="chips" style="justify-content:center">' + chip(t.kalla) + "</div>";
-    var sp = S.speltid;
-    $("frTid").innerHTML = ruta("Speltid", sp.totalt, "Tillsammans " + sp.tillsammans, sp.kalla) +
-      ruta("Som Jason", sp.jason, "", sp.kalla) + ruta("Som Lucia", sp.lucia, "", sp.kalla);
-    var p = S.pengar;
-    $("frPengar").innerHTML = ruta(p.totalEarned.namn, "$" + tal(p.totalEarned.belopp), "", p.totalEarned.kalla) +
-      ruta("Kartvyn", p.kartvyn.map(function (v) { return "$" + tal(v.belopp); }).join(" · "),
-        p.kartvyn.map(function (v) { return v.ikon; }).join(" · "), p.kartvyn[0].kalla) +
-      ruta("BuckMe-ränta", "$" + tal(p.buckmeRanta.belopp), p.buckmeRanta.namn, p.buckmeRanta.kalla);
-    $("frPengarNot").textContent = p.kartvynNot;
+    // 1. Total Completion som ring
+    $("frTotal").innerHTML = '<div class="gkort g-total"><div class="ring-box">' + ring(t.procent / 100, 220, 18, "r-total") +
+      '<div class="ring-mitt"><b id="frTal">' + t.procent.toFixed(1) + " %</b><span>" + esc(t.namn) + "</span></div></div>" +
+      '<div class="chips" style="justify-content:center">' + chip(t.kalla) + "</div></div>" + kravKort();
+
+    // 2. Speltid: Jason och Lucia som delar av totalen
+    var sp = S.speltid, j = sek(sp.jason), l = sek(sp.lucia);
+    $("frTid").innerHTML = '<div class="gkort"><div class="g-top"><h3>Speltid</h3>' + chip(sp.kalla) + "</div>" +
+      '<div class="g-stor">' + esc(sp.totalt) + "</div>" +
+      staplad([{ namn: "Jason", varde: j, text: sp.jason, klass: "c-jason" }, { namn: "Lucia", varde: l, text: sp.lucia, klass: "c-lucia" }],
+        "Speltid: Jason " + sp.jason + ", Lucia " + sp.lucia) +
+      '<p class="not">Tillsammans ' + esc(sp.tillsammans) + ". Delarna visar tid som Jason och som Lucia enligt spelet.</p></div>" +
+      pengarKort() + ekoKort();
+    $("frPengarNot").textContent = "";
+  }
+  // Kategorierna i 100 %-kravet: hur många som är klara, påbörjade och inte påbörjade, per grupp.
+  function kravKort() {
+    var grupper = [], per = {};
+    S.kategorier.forEach(function (k) {
+      if (!per[k.grupp]) { per[k.grupp] = { namn: k.grupp, klar: 0, paborjad: 0, ej: 0 }; grupper.push(per[k.grupp]); }
+      var a = andel(k);
+      per[k.grupp][a >= 1 ? "klar" : a > 0 ? "paborjad" : "ej"]++;
+    });
+    var alla = grupper.reduce(function (s, g) { s.klar += g.klar; s.paborjad += g.paborjad; s.ej += g.ej; return s; }, { klar: 0, paborjad: 0, ej: 0 });
+    var delar = function (g) {
+      return [{ namn: "Klara", varde: g.klar, text: String(g.klar), klass: "c-klar" },
+        { namn: "Påbörjade", varde: g.paborjad, text: String(g.paborjad), klass: "c-pab" },
+        { namn: "Inte påbörjade", varde: g.ej, text: String(g.ej), klass: "c-ej" }];
+    };
+    return '<div class="gkort"><div class="g-top"><h3>Kategorierna i 100 %-kravet</h3>' + chip("avläst") + "</div>" +
+      '<p class="not" style="margin:0 0 10px">' + S.kategorier.length + " kategorier på Stats-sidan.</p>" +
+      staplad(delar(alla), "Alla kategorier") +
+      '<div class="g-grupper">' + grupper.map(function (g) {
+        var n = g.klar + g.paborjad + g.ej;
+        return '<div class="g-grupp"><span>' + esc(g.namn) + " <small>" + g.klar + " av " + n + " klara</small></span>" +
+          '<div class="stack liten" role="img" aria-label="' + esc(g.namn + ": " + g.klar + " klara, " + g.paborjad + " påbörjade, " + g.ej + " inte påbörjade") + '">' +
+          delar(g).map(function (d) { return d.varde ? '<span class="' + d.klass + '" style="flex-grow:' + d.varde + '" title="' + esc(d.namn + ": " + d.text) + '"></span>' : ""; }).join("") +
+          "</div></div>";
+      }).join("") + "</div></div>";
+  }
+  function pengarKort() {
+    var p = S.pengar, e = S.ekonomi;
+    return '<div class="gkort"><div class="g-top"><h3>Pengar</h3>' + chip(p.totalEarned.kalla) + "</div>" +
+      staplar([
+        { namn: p.totalEarned.namn, varde: p.totalEarned.belopp, text: "$" + tal(p.totalEarned.belopp), klass: "c-in" },
+        { namn: e.totalSpent.namn, varde: e.totalSpent.belopp, text: "$" + tal(e.totalSpent.belopp), klass: "c-ut", chip: versionChip(e.version) },
+        { namn: "BuckMe-ränta", varde: p.buckmeRanta.belopp, text: "$" + tal(p.buckmeRanta.belopp), klass: "c-ranta" }
+      ]) +
+      '<h4 class="g-under">Kartvyns tre belopp</h4>' +
+      staplar(p.kartvyn.map(function (v) { return { namn: v.ikon, varde: v.belopp, text: "$" + tal(v.belopp), klass: "c-kart" }; })) +
+      '<p class="not">' + esc(p.kartvynNot) + "</p></div>";
+  }
+  function ekoKort() {
+    var e = S.ekonomi;
+    return '<div class="gkort"><div class="g-top"><h3>Vad pengarna gick till</h3>' + versionChip(e.version) + "</div>" +
+      '<div class="g-stor">$' + tal(e.totalSpent.belopp) + "<small> " + esc(e.totalSpent.namn) + "</small></div>" +
+      staplar(e.utgifter.map(function (u) { return { namn: u.namn, varde: u.belopp, text: "$" + tal(u.belopp), klass: "c-ut" }; })) + "</div>";
+  }
+
+  function renderFramsteg() {
+    renderGrafer();
 
     // Versioner: jämför baslinjen med de senaste värdena. Inget kallas oförändrat utan den här jämförelsen.
     var nu = VER[S.meta.senaste], bas = VER[S.baslinje.version];
@@ -104,15 +183,6 @@
       lika + " av " + ids.length + " jämförda värden är lika" + (lika < ids.length ? ", " + (ids.length - lika) + " skiljer sig och är märkta" : "") +
       ". " + S.total.namn + " " + (S.baslinje.total === S.total.procent ? "är lika i båda" : "var " + S.baslinje.total.toFixed(1) + " % i baslinjen") +
       ". Övriga värden finns bara i en version och är inte jämförda. " + esc(bas.not) + "</p></details>";
-
-    // Ekonomi: finns bara i baslinjen.
-    var e = S.ekonomi, storst = Math.max.apply(null, e.utgifter.map(function (u) { return u.belopp; }));
-    $("frEko").innerHTML = '<div class="eko-top"><h3>Ekonomi</h3>' + versionChip(e.version) + "</div>" +
-      '<div class="eko-sum"><span>' + esc(e.totalSpent.namn) + "</span><b>$" + tal(e.totalSpent.belopp) + "</b></div>" +
-      e.utgifter.map(function (u) {
-        return '<div class="eko-rad"><span>' + esc(u.namn) + "</span><b>$" + tal(u.belopp) + '</b><div class="stapel pengar"><div style="width:' +
-          (u.belopp / storst * 100).toFixed(2) + '%"></div></div></div>';
-      }).join("");
 
     // 1. Spelets 100 %-krav
     var sorterat = S.kategorier.slice().sort(function (a, b) {
@@ -207,11 +277,19 @@
     ruta.appendChild(f);
   }
   var STATUS = { ver: "Verifierat", rep: "Spelarrapport", rum: "Rykte", unv: "Overifierat" };
+  // Jaktlistan: varje fordon som ett kort med GTA Towns bild och fakta synliga direkt (laddas när kortet syns).
   function jaktRad(j) {
-    return '<div class="j' + (j.hittad ? " hittad" : "") + '"><div><b>' + esc(j.namn) + "</b>" +
-      (j.wiki ? "<small>gta.wiki listar " + esc(j.wiki) + " i GTA VI</small>" : "") +
-      '</div><span class="chip s-' + esc(j.status) + '">' + esc(j.hittad ? "Hittad" : STATUS[j.status]) + "</span>" +
-      (j.gtaTown ? '<div class="j-fakta">' + fakta(j.gtaTown) + "</div>" : "") + "</div>";
+    var g = j.gtaTown, bild;
+    if (!g) bild = '<div class="jk-tom">Ingen bild. ' + esc(j.namn) + " finns inte på GTA Town, och Rockstars bilder lägger vi inte in själva.</div>";
+    else if (SOM_FIL) bild = '<div class="jk-tom">Bilden från GTA Town visas när sidan öppnas på webben.</div>';
+    else bild = '<iframe src="' + esc(S.gtaTown.kort + encodeURIComponent(g.slug)) + '" title="' + esc(g.namn) + ': GTA 6 stats" loading="lazy"></iframe>';
+    return '<article class="jk' + (j.hittad ? " hittad" : "") + '"><div class="jk-top"><div><h4>' + esc(j.namn) + "</h4>" +
+      (j.wiki ? "<small>gta.wiki listar " + esc(j.wiki) + " i GTA VI</small>" : "") + "</div>" +
+      '<span class="chip s-' + esc(j.status) + '">' + esc(j.hittad ? "Hittad" : STATUS[j.status]) + "</span></div>" +
+      '<div class="jk-bild">' + bild + "</div>" +
+      (g ? '<p class="kalla">' + (g.not ? "Kortet: " + esc(g.namn) + ", " + esc(g.not) + ". " : "") +
+        '<a href="' + S.gtaTown.sida + encodeURIComponent(g.slug) + '" target="_blank" rel="noopener">' + esc(g.namn) + ": GTA 6 stats</a> on gtatown.com</p>" : "") +
+      "</article>";
   }
   function klassRad(k) {
     return '<div class="rad"><span class="n">' + esc(k.namn) + (k.kalla && k.kalla !== "avläst" ? chip(k.kalla) : "") +

@@ -1,7 +1,8 @@
 /* GTA 6 Spellogg: kartan.
    Leaflet + Open GTA 6 Map (fbritoferreira, CC BY 4.0). Kartbitar och platser hämtas direkt från deras sida.
    En kategoriflik i taget. Varje punkt har ett av tre lägen: okänd (start), hittad eller ej hittad.
-   Ett tryck på en markör växlar okänd -> hittad -> ej hittad -> okänd.
+   Ett tryck på en markör öppnar bara inforutan. Läget ändras med knapparna i rutan, så att man aldrig bockar av något
+   genom att bara titta på det.
    Lägena sparas i webbläsaren (localStorage). Det här är det enda stället på sidan där något går att ändra. */
 (function () {
   "use strict";
@@ -14,7 +15,6 @@
   var VY = [[-775, 195], [-215, 585]];
   var HAV = { natt: "#040b1b", dag: "#035a8e" }; // kartbitarnas havsfärg, så att ramen inte får en avvikande remsa
   var LAGE = { h: "Hittad", e: "Ej hittad", o: "Okänd" };
-  var NASTA = { o: "h", h: "e", e: "o" };
   var BOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) {
@@ -30,7 +30,7 @@
 
   var K = { map: null, startad: false, data: null, laddar: null, distrikt: [], punkter: {}, markorer: {}, flik: null,
             dolj: false, dag: false, tiles: null, lager: null, popup: null, lagen: {}, lagring: true,
-            namn: true, namnData: null, namnLager: null, granser: null };
+            namn: true, namnData: null, namnLager: null, granser: null, hus: null, husData: null };
 
   /* ---------- Lägen: localStorage ---------- */
   function lasLagen() {
@@ -142,17 +142,19 @@
     return '<div class="kp"><h4>' + esc(p.name) + "</h4>" +
       '<div class="kt">' + esc(p.type || f.namn) + "</div>" +
       "<p>Område: " + omrade(p) + "</p>" +
-      '<p class="kl"><span class="km km-' + l + '">' + (l === "h" ? BOCK : "") + "</span><b>" + LAGE[l] + "</b></p>" +
+      '<div class="kval" role="group" aria-label="Välj läge">' + ["h", "e", "o"].map(function (x) {
+        return '<button type="button" data-lage="' + x + '" data-pid="' + esc(p.id) + '" aria-pressed="' + (x === l) + '">' + LAGE[x] + "</button>";
+      }).join("") + "</div>" +
       (p.status ? "<p>" + esc(p.status) + "</p>" : "") +
       (p.delar.length ? "<ul>" + p.delar.map(function (d) { return "<li>" + esc(d) + "</li>"; }).join("") + "</ul>" : "") +
       (p.desc ? '<p class="kd">Källans beskrivning: ' + esc(p.desc) + "</p>" : "") +
-      '<p class="kd">Tryck på markören igen för att växla läge. Håll kvar eller högerklicka för att bara läsa.</p></div>';
+      "</div>";
   }
   function visaInfo(f, p, mk) {
     K.popup.setLatLng(mk.getLatLng()).setContent(infoRuta(f, p)).openOn(K.map);
   }
-  function vaxla(f, p, mk) {
-    var l = NASTA[lage(p.id)];
+  // Sätter läget för en punkt. Anropas bara från knapparna i inforutan.
+  function sattLage(f, p, mk, l) {
     if (l === "o") delete K.lagen[p.id]; else K.lagen[p.id] = l;
     sparaLagen();
     raknare();
@@ -189,8 +191,7 @@
       if (K.dolj && l === "h") return;
       var mk = L.marker([-p.y, p.x], { icon: ikon(l), pid: p.id, title: p.name + ": " + LAGE[l], keyboard: true,
         zIndexOffset: l === "h" ? -1000 : l === "e" ? 1000 : 0 });
-      mk.on("click", function () { vaxla(f, p, mk); });
-      mk.on("contextmenu", function () { visaInfo(f, p, mk); });
+      mk.on("click contextmenu", function () { visaInfo(f, p, mk); });
       K.markorer[p.id] = mk;
       nya.push(mk);
     });
@@ -232,7 +233,7 @@
       '<span><i class="km km-e"></i>Ej hittad</span>' +
       '<span><i class="km km-o"></i>Okänd</span>' +
       '<span><i class="kc" style="width:26px;height:26px">n</i>Flera punkter, zooma in</span>' +
-      "<span>Ett tryck på en punkt växlar läge.</span>";
+      "<span>Tryck på en punkt för att läsa om den och välja läge.</span>";
   }
   function valjFlik(lank) {
     var f = flikMed(lank) || S.kartflikar[0];
@@ -250,11 +251,50 @@
     if (K.tiles) K.tiles.remove();
     $("kmap").style.background = K.dag ? HAV.dag : HAV.natt;
     // minZoom måste sättas här: annars ritar Leaflet inga kartbitar när kartan zoomar ut under noll, som på en smal mobilskärm.
+    // På skärmar med hög upplösning (som en Surface) hämtas kartbitarna en nivå skarpare och ritas i halv storlek.
+    // Annars förstoras 256-pixelsbitarna och kartan ser suddig ut.
+    var skarp = (window.devicePixelRatio || 1) >= 1.5;
     K.tiles = L.tileLayer(BAS + "/tiles/" + (K.dag ? "day" : "night") + "/{z}/{z},{y},{x}.webp", {
-      tileSize: 256, minZoom: -3, maxZoom: 7, minNativeZoom: 0, maxNativeZoom: 5, noWrap: true, bounds: [[-1024, 0], [0, 1024]],
+      tileSize: skarp ? 128 : 256, zoomOffset: skarp ? 1 : 0, minNativeZoom: skarp ? -1 : 0, maxNativeZoom: skarp ? 4 : 5,
+      minZoom: -3, maxZoom: 7, noWrap: true, bounds: [[-1024, 0], [0, 1024]],
       attribution: '<a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener">Open GTA 6 Map</a> (fbritoferreira), ' +
         '<a href="https://creativecommons.org/licenses/by/4.0/deed.sv" target="_blank" rel="noopener">CC BY 4.0</a>'
     }).addTo(K.map);
+    stilHus();
+  }
+
+  /* ---------- Hus: byggnaderna ur källans surface.json, ritade ljusa ovanpå kartbitarna ----------
+     I källans kartbitar har husen nästan samma färg som marken. Här ritas samma byggnader tydligt. */
+  var HUS = {
+    natt: { color: "#f2f4ff", weight: 1, opacity: 0.95, fillColor: "#b4c2ff", fillOpacity: 0.85 },
+    dag: { color: "#5d4a86", weight: 0.8, opacity: 0.8, fillColor: "#a58fd0", fillOpacity: 0.65 }
+  };
+  function stilHus() { if (K.hus) K.hus.setStyle(HUS[K.dag ? "dag" : "natt"]); }
+  function startaHus() {
+    K.map.createPane("hus").style.zIndex = 340;
+    var rit = L.canvas({ pane: "hus", padding: 0.3 });
+    K.husData = fetch(BAS + "/data/surface.json").then(function (r) { if (!r.ok) throw new Error("surface " + r.status); return r.json(); })
+      .then(function (d) {
+        var lagret = L.layerGroup();
+        (d.features || []).forEach(function (f) {
+          if (!f || !f.properties || f.properties.layer !== "building" || !f.geometry) return;
+          var g = f.geometry, poly = g.type === "Polygon" ? [g.coordinates] : g.type === "MultiPolygon" ? g.coordinates : [];
+          poly.forEach(function (rings) {
+            lagret.addLayer(L.polygon(rings.map(function (ring) { return ring.map(function (pt) { return [-pt[1], pt[0]]; }); }),
+              L.extend({ renderer: rit, pane: "hus", interactive: false, smoothFactor: 0.5 }, HUS[K.dag ? "dag" : "natt"])));
+          });
+        });
+        K.hus = lagret;
+        visaHus();
+      }).catch(function () { /* utan hus: kartbitarna räcker */ });
+    K.map.on("zoomend", visaHus);
+  }
+  // Husen syns från stadsnivå och inåt. Utzoomat blir de bara brus.
+  function visaHus() {
+    if (!K.hus) return;
+    var syns = K.map.getZoom() >= 1;
+    if (syns && !K.map.hasLayer(K.hus)) K.hus.addTo(K.map);
+    if (!syns && K.map.hasLayer(K.hus)) K.map.removeLayer(K.hus);
   }
   function helaLeonida() { K.map.invalidateSize(); K.map.fitBounds(VY, { animate: false }); }
 
@@ -387,6 +427,23 @@
     ritaNamn();
   }
 
+  /* ---------- Nollställ: alla punkter i fliken blir okända igen ---------- */
+  function nollstall() {
+    var f = K.flik;
+    if (!f) return;
+    var ids = (K.punkter[f.lank] || []).map(function (p) { return p.id; }).filter(function (id) { return K.lagen[id]; });
+    if (!ids.length) { fraga("<span>Inget är markerat i " + esc(f.namn) + ".</span>" + '<button type="button" class="knapp tyst" data-val="avbryt">OK</button>'); }
+    else fraga("<span>Gör alla " + ids.length + " markerade punkter i " + esc(f.namn) + " okända igen? Spara gärna en backup först.</span>" +
+      '<button type="button" class="knapp" data-val="noll">Nollställ ' + esc(f.namn) + "</button>" +
+      '<button type="button" class="knapp tyst" data-val="avbryt">Avbryt</button>');
+    $("kFraga").onclick = function (e) {
+      var b = e.target.closest ? e.target.closest("button[data-val]") : null;
+      if (!b) return;
+      if (b.getAttribute("data-val") === "noll") { ids.forEach(function (id) { delete K.lagen[id]; }); sparaLagen(); if (K.data) rita(); }
+      fraga("");
+    };
+  }
+
   /* ---------- Backup: spara och läsa in en fil ---------- */
   function sparaBackup() {
     var d = new Date(), tva = function (n) { return (n < 10 ? "0" : "") + n; };
@@ -452,7 +509,17 @@
       maxBounds: [[-1324, -300], [300, 1324]], maxBoundsViscosity: 0.8, attributionControl: false });
     L.control.attribution({ prefix: '<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>' }).addTo(K.map);
     K.popup = L.popup({ maxWidth: 280, minWidth: 180, autoPanPadding: [12, 12], offset: [0, -8] });
+    startaHus();
     tiles();
+    // Knapparna Hittad / Ej hittad / Okänd i inforutan.
+    $("kmap").addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("button[data-lage]") : null;
+      if (!b || !K.flik) return;
+      var id = b.getAttribute("data-pid"), mk = K.markorer[id];
+      var p = (K.punkter[K.flik.lank] || []).filter(function (x) { return x.id === id; })[0];
+      if (mk && p) sattLage(K.flik, p, mk, b.getAttribute("data-lage"));
+    });
+    $("kNoll").addEventListener("click", nollstall);
     K.namn = minne(NYCKEL_NAMN) !== "0";
     $("kNamn").setAttribute("aria-pressed", K.namn);
     $("kNamn").addEventListener("click", vaxlaNamn);
@@ -487,13 +554,15 @@
     },
     // Id för punkterna i den valda fliken, i källans ordning.
     punkter: function () { return ((K.flik && K.punkter[K.flik.lank]) || []).map(function (p) { return p.id; }); },
-    // Samma som ett tryck på markören: växlar läge och visar inforutan. Returnerar det nya läget.
-    vaxla: function (id) {
+    // Samma som knapparna i inforutan: sätter läget ("h", "e" eller "o") och visar rutan. Returnerar läget.
+    sattLage: function (id, l) {
       var mk = K.markorer[id], p = ((K.flik && K.punkter[K.flik.lank]) || []).filter(function (x) { return x.id === id; })[0];
-      if (!mk || !p) return null;
-      mk.fire("click");
+      if (!mk || !p || !LAGE[l]) return null;
+      sattLage(K.flik, p, mk, l);
       return lage(id);
     },
+    // Samma som ett tryck på markören: visar bara inforutan.
+    klicka: function (id) { var mk = K.markorer[id]; if (mk) mk.fire("click"); return !!mk; },
     // Zoomar till en punkt och visar inforutan utan att ändra läge.
     oppna: function (id) {
       var mk = K.markorer[id], p = ((K.flik && K.punkter[K.flik.lank]) || []).filter(function (x) { return x.id === id; })[0];

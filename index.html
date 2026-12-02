@@ -34,11 +34,9 @@
   </section>
 
   <section class="sida" id="p-framsteg" aria-label="Framsteg" hidden>
-    <div class="total" id="frTotal"></div>
-    <div class="rutor" id="frTid"></div>
-    <div class="rutor" id="frPengar" style="margin-top:10px"></div>
-    <p class="not" id="frPengarNot"></p>
-    <div class="eko" id="frEko"></div>
+    <div class="ggrid g-hero" id="frTotal"></div>
+    <div class="ggrid" id="frTid"></div>
+    <p class="not" id="frPengarNot" hidden></p>
     <div class="not" id="frVersion"></div>
 
     <div class="sek slag s-krav">
@@ -78,11 +76,9 @@
     <p class="not" id="gaNot"></p>
     <div class="sek">
       <h2>Jaktlistan</h2>
-      <p class="lead">Fordon och flygplan jag letar efter. Status ändras när en källa bekräftar något.</p>
-      <div class="jakt">
-        <div><h3>Fordon</h3><div class="jl" id="jaFordon"></div></div>
-        <div><h3>Flygplan</h3><div class="jl" id="jaFlyg"></div></div>
-      </div>
+      <p class="lead">Fordon och flygplan jag letar efter. Status ändras när en källa bekräftar något. Bilderna och fakta är GTA Towns kort.</p>
+      <h3 class="mellan">Fordon</h3><div class="jkort" id="jaFordon"></div>
+      <h3 class="mellan">Flygplan</h3><div class="jkort" id="jaFlyg"></div>
     </div>
     <div class="sek">
       <h2>Fordonskatalogen</h2>
@@ -103,6 +99,7 @@
         <button type="button" class="knapp tyst" id="kDolj" aria-pressed="false">Dölj hittade</button>
         <button type="button" class="knapp tyst" id="kDag" aria-pressed="false">Dagkarta</button>
         <button type="button" class="knapp tyst" id="kHela">Hela Leonida</button>
+        <button type="button" class="knapp tyst" id="kNoll">Nollställ flik</button>
         <button type="button" class="knapp tyst" id="kSpara">Spara backup</button>
         <button type="button" class="knapp tyst" id="kLas">Läs in backup</button>
         <input type="file" class="filval" id="kFil" accept="application/json,.json" tabindex="-1" aria-hidden="true">

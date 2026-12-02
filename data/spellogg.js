@@ -254,38 +254,40 @@ window.SPELLOGG = {
     { bild: "img/v11.jpg", namn: "'67 Dominator Buggy", typ: "Terrängbyggd muskelbil", mods: "Grå med gul rand och nummer 6, gula fälgar", gtaTown: { namn: "'67 Vapid Dominator Buggy", slug: "vapid-dominator-buggy-67" } },
     { bild: "img/v12.jpg", namn: "'90 Elegy", typ: "Driftbil", mods: "Lila och rosa animedekor, vinge", gtaTown: { namn: "'90 Annis Elegy", slug: "annis-elegy-90" } },
     { bild: "img/v13.jpg", namn: "Tempesta", typ: "Supersportbil", mods: "Neongrön och svart racingdekor, vinge", gtaTown: { namn: "Pegassi Tempesta", slug: "pegassi-tempesta" } },
-    { bild: "img/v14.jpg", namn: "'82 Ruiner", typ: "Sportkupé", mods: "Turkos med rosa fälgar och rosa rutor", gtaTown: null },
+    { bild: "img/v14.jpg", namn: "'82 Ruiner", typ: "Sportkupé", mods: "Turkos med rosa fälgar och rosa rutor", gtaTown: { namn: "'82 Imponte Ruiner", slug: "imponte-ruiner-82" } },
     { bild: "img/v15.jpg", namn: "SFB 1000", typ: "Sportmotorcykel", mods: "Lila metallic", gtaTown: { namn: "Nagasaki SFB 1000", slug: "nagasaki-sfb-1000" } },
     { bild: "img/v16.jpg", namn: "Speedo", typ: "Skåpbil", mods: "Olivgrön", gtaTown: { namn: "Vapid Speedo", slug: "vapid-speedo" } }
   ],
   garageNot: "Märket \"Mest använda fordonet\" kommer från den äldre statistikrapporten, inte från avläsningsfilen.",
 
   /* Jaktlistan: fordon Linus letar efter. status: "ver" verifierat, "rep" spelarrapport, "rum" rykte, "unv" overifierat. */
+  /* Jaktlistan. gtaTown = GTA Towns fordonskort (bild + fakta), slug kontrollerad på gtatown.com/garage/vehicles 2026-12-02.
+     not = vad kortet visar om det inte är exakt samma fordon. null = finns inte på GTA Town. */
   jakt: {
     fordon: [
-      { namn: "Karin Contender med gröna LED-whip lights", status: "unv", hittad: false },
+      { namn: "Karin Contender med gröna LED-whip lights", status: "unv", hittad: false, gtaTown: { namn: "Karin Contender", slug: "karin-contender", not: "grundmodellen, utan whip lights" } },
       { namn: "Vapid Caracara 4x4", status: "unv", hittad: false, gtaTown: { namn: "Vapid Caracara 4x4", slug: "vapid-caracara-4x4" } },
-      { namn: "Smuggler-varianter", status: "unv", hittad: false },
-      { namn: "Truth & Justice-varianter", status: "unv", hittad: false },
-      { namn: "Cultivator Sandking", status: "unv", hittad: false },
+      { namn: "Smuggler-varianter", status: "unv", hittad: false, gtaTown: { namn: "Smuggler Caracara", slug: "smuggler-caracara", not: "en av varianterna" } },
+      { namn: "Truth & Justice-varianter", status: "unv", hittad: false, gtaTown: { namn: "Truth & Justice Caracara", slug: "truth-justice-caracara", not: "en av varianterna. GTA Town har ingen bild på den här än" } },
+      { namn: "Cultivator Sandking", status: "unv", hittad: false, gtaTown: { namn: "Cultivator Sandking", slug: "cultivator-sandking", not: "GTA Town har ingen bild på den här än" } },
       { namn: "Vapid Marshall", status: "unv", hittad: false, gtaTown: { namn: "Vapid Marshall", slug: "vapid-marshall" } },
-      { namn: "Marshall Driveshaft", status: "unv", hittad: false },
-      { namn: "Marshall Beer Monster", status: "unv", hittad: false },
-      { namn: "Marshall Venomous", status: "unv", hittad: false },
-      { namn: "Western Searing Zombie Bobber", status: "unv", hittad: false },
-      { namn: "Vanessa's Pfister Growler", status: "unv", hittad: false, gtaTown: { namn: "Pfister Growler", slug: "pfister-growler" } },
-      { namn: "Canis Kamacho", status: "unv", hittad: false },
-      { namn: "Grotti Carbonizzare S", status: "unv", hittad: false, gtaTown: { namn: "Grotti Carbonizzare", slug: "grotti-carbonizzare" } }
+      { namn: "Marshall Driveshaft", status: "unv", hittad: false, gtaTown: { namn: "DriveShaft Marshall", slug: "driveshaft-marshall" } },
+      { namn: "Marshall Beer Monster", status: "unv", hittad: false, gtaTown: { namn: "Beer Monster Marshall", slug: "beer-monster-marshall", not: "GTA Town har ingen bild på den här än" } },
+      { namn: "Marshall Venomous", status: "unv", hittad: false, gtaTown: { namn: "Venomous Marshall", slug: "venomous-marshall", not: "GTA Town har ingen bild på den här än" } },
+      { namn: "Western Searing Zombie Bobber", status: "unv", hittad: false, gtaTown: { namn: "Searing Zombie Bobber", slug: "searing-zombie-bobber" } },
+      { namn: "Vanessa's Pfister Growler", status: "unv", hittad: false, gtaTown: { namn: "Vanessa's Growler", slug: "vanessas-growler" } },
+      { namn: "Canis Kamacho", status: "unv", hittad: false, gtaTown: { namn: "Canis Kamacho", slug: "canis-kamacho" } },
+      { namn: "Grotti Carbonizzare S", status: "unv", hittad: false, gtaTown: { namn: "Grotti Carbonizzare", slug: "grotti-carbonizzare", not: "grundmodellen, S-versionen finns inte som eget kort" } }
     ],
     flygplan: [
-      { namn: "Mammoth Dodo", status: "unv", hittad: false, wiki: "Dodo" },
-      { namn: "Lapwing Mallard", status: "unv", hittad: false, wiki: "Mallard" },
-      { namn: "Lapwing Streamer 216-C", status: "unv", hittad: false, wiki: "Streamer216" },
-      { namn: "Buckingham Luxor", status: "unv", hittad: false },
-      { namn: "Buckingham Shamal", status: "unv", hittad: false, wiki: "Shamal" },
-      { namn: "Buckingham Cellerica Shamal", status: "unv", hittad: false },
-      { namn: "Lapwing Nimbus", status: "unv", hittad: false, wiki: "Nimbus" },
-      { namn: "P-996 Lazer", status: "unv", hittad: false, wiki: "P-996 LAZER" }
+      { namn: "Mammoth Dodo", status: "unv", hittad: false, wiki: "Dodo", gtaTown: { namn: "Mammoth Dodo", slug: "mammoth-dodo" } },
+      { namn: "Lapwing Mallard", status: "unv", hittad: false, wiki: "Mallard", gtaTown: { namn: "Lapwing Mallard", slug: "lapwing-mallard" } },
+      { namn: "Lapwing Streamer 216-C", status: "unv", hittad: false, wiki: "Streamer216", gtaTown: { namn: "Lapwing Streamer 216-C", slug: "lapwing-streamer-216-c", not: "GTA Town har ingen bild på den här än" } },
+      { namn: "Buckingham Luxor", status: "unv", hittad: false, gtaTown: null },
+      { namn: "Buckingham Shamal", status: "unv", hittad: false, wiki: "Shamal", gtaTown: { namn: "Buckingham Shamal", slug: "buckingham-shamal" } },
+      { namn: "Buckingham Cellerica Shamal", status: "unv", hittad: false, gtaTown: { namn: "Cellerica Shamal", slug: "cellerica-shamal", not: "GTA Town har ingen bild på den här än" } },
+      { namn: "Lapwing Nimbus", status: "unv", hittad: false, wiki: "Nimbus", gtaTown: { namn: "Lapwing Nimbus", slug: "lapwing-nimbus" } },
+      { namn: "P-996 Lazer", status: "unv", hittad: false, wiki: "P-996 LAZER", gtaTown: { namn: "Hauners P-996 LAZER", slug: "hauners-p-996-lazer" } }
     ]
   },
 
