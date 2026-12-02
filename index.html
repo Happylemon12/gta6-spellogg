@@ -8,7 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d0a24'/%3E%3Ccircle cx='16' cy='18' r='8' fill='%23ff4f9a'/%3E%3Crect y='20' width='32' height='12' fill='%2319d3c5'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Righteous&family=Barlow:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" integrity="sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw==" crossorigin="anonymous" referrerpolicy="no-referrer">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css" integrity="sha512-ENrTWqddXrLJsQS2A86QmvA17PkJ0GVm1bqj5aTgpeMAfDKN2+SIOLpKG8R/6KkimnhTb+VW5qqUHB/r1zaRgg==" crossorigin="anonymous" referrerpolicy="no-referrer">
 <link rel="stylesheet" href="css/stil.css">
@@ -16,99 +16,133 @@
 <body>
 
 <header class="top">
-  <div class="brand">Leonida<small>Linus spellogg · GTA 6</small></div>
-  <div class="datum" id="datum"></div>
+  <a class="brand" href="#karta">Leonida</a>
+  <nav class="flikar" aria-label="Huvudmeny">
+    <a href="#karta" data-sida="karta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.6-6-10.5a6 6 0 0112 0C18 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2"/></svg>Karta</a>
+    <a href="#fordon" data-sida="fordon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16v-4l2.5-5h13L21 12v4M3 16h18M7 16v2M17 16v2"/></svg>Fordon</a>
+    <a href="#framsteg" data-sida="framsteg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Framsteg</a>
+    <a href="#gor" data-sida="gor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Gör näst</a>
+  </nav>
+  <div class="meta"><span id="datum"></span><a class="procent" href="#framsteg" id="topProcent"></a></div>
 </header>
 
-<nav class="flikar" aria-label="Flikar">
-  <a href="#gor" data-sida="gor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Gör näst</a>
-  <a href="#framsteg" data-sida="framsteg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Framsteg</a>
-  <a href="#garage" data-sida="garage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16v-4l2.5-5h13L21 12v4M3 16h18M7 16v2M17 16v2"/></svg>Garage</a>
-  <a href="#karta" data-sida="karta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.6-6-10.5a6 6 0 0112 0C18 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2"/></svg>Karta</a>
-</nav>
-
 <main>
-  <section class="sida" id="p-gor" aria-label="Gör näst">
-    <div class="rutor" id="gorRutor"></div>
-    <div class="kort" id="gorKort"></div>
-  </section>
+  <!-- KARTA: startsidan. Kategorier och verktyg till vänster, kartan i mitten, platsjournalen till höger.
+       På mobilen fyller kartan skärmen och verktyg och journal öppnas som ark. -->
+  <section class="sida" id="p-karta" aria-label="Karta">
+    <div class="kbord" id="kBord">
+      <div class="kkat" id="kKat" role="tablist" aria-label="Kategori på kartan"></div>
 
-  <section class="sida" id="p-framsteg" aria-label="Framsteg" hidden>
-    <div class="ggrid g-hero" id="frTotal"></div>
-    <div class="ggrid" id="frTid"></div>
-    <p class="not" id="frPengarNot" hidden></p>
-    <div class="not" id="frVersion"></div>
-
-    <div class="sek slag s-krav">
-      <h2>Spelets 100 %-krav</h2>
-      <p class="lead">Minst klart först.</p>
-      <div class="rader" id="frRader"></div>
-      <details><summary id="frKlartSum"></summary><div class="rader" id="frKlart"></div></details>
-      <h3 class="mellan">Utanför 100 %-listan</h3>
-            <div class="rader" id="frUtanfor"></div>
-    </div>
-
-    <div class="sek slag s-katalog">
-      <h2>Hela katalogen</h2>
-      <p class="lead">Samlingsvyerna i spelet. De har fler platser än 100 %-kravet.</p>
-      <div class="rader" id="frKatalog"></div>
-      <details><summary id="frAvvSum"></summary>
-        <p class="not">Stats-sidan och andra vyer i spelet visar olika siffror.</p>
-        <div class="avv" id="frAvv"></div>
-      </details>
-    </div>
-
-    <div class="sek slag s-bock">
-      <h2>Mina bockar på kartan</h2>
-      <p class="lead">Det jag markerat på Karta-fliken.</p>
-      <div class="rader" id="frBockar"></div>
-    </div>
-  </section>
-
-  <section class="sida" id="p-garage" aria-label="Garage" hidden>
-    <h2 id="gaRubrik"></h2>
-        <div class="garage" id="gaGrid"></div>
-    <p class="not" id="gaNot"></p>
-    <div class="sek">
-      <h2>Jaktlistan</h2>
-      <p class="lead">Bilder och fakta: GTA Town.</p>
-      <h3 class="mellan">Fordon</h3><div class="jkort" id="jaFordon"></div>
-      <h3 class="mellan">Flygplan</h3><div class="jkort" id="jaFlyg"></div>
-    </div>
-    <div class="sek">
-      <h2>Fordonskatalogen</h2>
-      <p class="lead" id="gaKatalogNot"></p>
-      <div class="tva">
-        <details><summary>Per klass</summary><div class="rader" id="gaKlasser"></div></details>
-        <details><summary>Standout Vehicles per klass</summary><div class="rader" id="gaStandout"></div><p class="not" id="gaStandoutNot"></p></details>
-      </div>
-    </div>
-  </section>
-
-  <section class="sida" id="p-karta" aria-label="Karta" hidden>
-    <div class="kflikar" id="kFlikar" role="tablist" aria-label="Kategori på kartan"></div>
-    <div class="krad">
-      <div class="kraknare" id="kRaknare"></div>
-      <div class="kverktyg">
-        <button type="button" class="knapp tyst" id="kDolj" aria-pressed="false">Dölj hittade</button>
-        <button type="button" class="knapp tyst" id="kDag" aria-pressed="false">Dagkarta</button>
-        <details class="kmer"><summary class="knapp tyst">Mer</summary>
-          <div class="kmeny">
-            <button type="button" class="knapp tyst" id="kNamn" aria-pressed="true">Namn på kartan</button>
-            <button type="button" class="knapp tyst" id="kHela">Visa hela Leonida</button>
-            <button type="button" class="knapp tyst" id="kSpara">Spara backup</button>
-            <button type="button" class="knapp tyst" id="kLas">Läs in backup</button>
-            <button type="button" class="knapp tyst" id="kNoll">Nollställ fliken</button>
+      <div class="kverk" id="kVerk" aria-label="Verktyg">
+        <div class="kv-topp mobil"><b>Verktyg</b><button type="button" class="ikonknapp" id="kVerkStang" aria-label="Stäng verktyg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <div class="kv-grupp">
+          <span class="kv-rubrik">Visa</span>
+          <div class="kv-seg" id="kFilter" role="group" aria-label="Visa punkter">
+            <button type="button" data-visa="alla" aria-pressed="true">Alla</button>
+            <button type="button" data-visa="o" aria-pressed="false">Okända</button>
+            <button type="button" data-visa="e" aria-pressed="false">Ej hittade</button>
+            <button type="button" data-visa="h" aria-pressed="false">Hittade</button>
           </div>
-        </details>
-        <input type="file" class="filval" id="kFil" accept="application/json,.json" tabindex="-1" aria-hidden="true">
+        </div>
+        <div class="kv-grupp">
+          <span class="kv-rubrik">Karta</span>
+          <div class="kv-seg tre" id="kKarta" role="group" aria-label="Kartunderlag">
+            <button type="button" data-karta="yanis" aria-pressed="true">Detaljerad</button>
+            <button type="button" data-karta="natt" aria-pressed="false">Natt</button>
+            <button type="button" data-karta="dag" aria-pressed="false">Dag</button>
+          </div>
+          <label class="kv-val"><span>Platsnamn</span><input type="checkbox" id="kNamn"></label>
+          <label class="kv-val"><span>Ljusa husformer</span><input type="checkbox" id="kHus"></label>
+        </div>
+        <div class="kv-grupp kv-backup">
+          <span class="kv-rubrik">Backup av mina bockar</span>
+          <div class="kv-rad">
+            <button type="button" class="knapp tyst" id="kSpara">Spara</button>
+            <button type="button" class="knapp tyst" id="kLas">Läs in</button>
+          </div>
+          <button type="button" class="textknapp" id="kNoll">Nollställ kategorin</button>
+          <input type="file" class="filval" id="kFil" accept="application/json,.json" tabindex="-1" aria-hidden="true">
+        </div>
+      </div>
+
+      <div class="kkarta">
+        <div id="kmap" role="application" aria-label="Karta över Leonida"></div>
+        <div class="kmsg" id="kMsg">Laddar kartan…</div>
+        <div class="kraknare" id="kRaknare" aria-live="polite"></div>
+        <div class="kknappar">
+          <button type="button" class="ikonknapp mobil" id="kVerkKnapp" aria-label="Verktyg och kartlager"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5"/></svg></button>
+          <button type="button" class="ikonknapp" id="kHela" aria-label="Visa hela Leonida" title="Visa hela Leonida"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+          <button type="button" class="ikonknapp" id="kHel" aria-label="Helskärm" title="Helskärm" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        </div>
+        <div class="kfraga" id="kFraga" hidden></div>
+        <p class="kvarning" id="kSpelet" hidden></p>
+      </div>
+
+      <aside class="kjournal" id="kJournal" aria-label="Platsjournal">
+        <button type="button" class="khandtag mobil" id="kHandtag" aria-label="Visa eller dölj listan" aria-expanded="false"><span></span></button>
+        <div class="kvald" id="kVald" hidden></div>
+        <div class="kj-topp">
+          <div class="kj-rad"><h2 id="kjRubrik">Platsjournal</h2><span class="kj-antal" id="kjAntal"></span></div>
+          <label class="kj-sok"><span class="sr">Sök plats</span><input type="search" id="kSok" placeholder="Sök i kategorin" autocomplete="off"></label>
+        </div>
+        <ol class="kj-lista" id="kLista"></ol>
+        <p class="kj-not" id="kjNot"></p>
+        <p class="kattr" id="kAttr"></p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- FORDON: lika stora kort. Ett tryck öppnar profilen. GTA Towns kort laddas först på begäran. -->
+  <section class="sida" id="p-fordon" aria-label="Fordon" hidden>
+    <div class="f-huvud">
+      <h1>Fordon</h1>
+      <div class="segment" id="fFlikar" role="tablist" aria-label="Fordonslistor"></div>
+    </div>
+    <div class="f-yta" id="fYta">
+      <div class="fkort" id="fKort"></div>
+      <aside class="fprofil" id="fProfil" aria-label="Fordonsprofil" hidden></aside>
+    </div>
+    <div id="fKatalog" hidden>
+      <p class="lead" id="gaKatalogNot"></p>
+      <div class="fs-tva">
+        <section class="panel"><h2>Per klass</h2><div class="rader" id="gaKlasser"></div></section>
+        <section class="panel"><h2>Standout Vehicles per klass</h2><div class="rader" id="gaStandout"></div><p class="not" id="gaStandoutNot"></p></section>
       </div>
     </div>
-    <p class="kinfo" id="kSpelet" hidden></p>
-    <div class="kfraga" id="kFraga" hidden></div>
-    <div class="kbox"><div id="kmap" role="application" aria-label="Karta över Leonida"></div><div class="kmsg" id="kMsg">Laddar kartan…</div></div>
-    <div class="kforklaring" id="kForklaring" aria-label="Förklaring av markörerna"></div>
-    <p class="kkalla">Kartdata: <a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener">Open GTA 6 Map</a> (fbritoferreira), <a href="https://creativecommons.org/licenses/by/4.0/deed.sv" target="_blank" rel="noopener">CC BY 4.0</a>, ändrad. Platserna är spelarrapporter. Fansida utan koppling till Rockstar Games.</p>
+  </section>
+
+  <!-- FRAMSTEG: kompakt sammanfattning överst, sedan tre underavdelningar. -->
+  <section class="sida" id="p-framsteg" aria-label="Framsteg" hidden>
+    <div class="fs-topp" id="frTopp"></div>
+    <div class="segment" id="frFlikar" role="tablist" aria-label="Avdelningar">
+      <button type="button" role="tab" data-fr="krav" aria-selected="true">100 %-kravet</button>
+      <button type="button" role="tab" data-fr="eko" aria-selected="false">Ekonomi</button>
+      <button type="button" role="tab" data-fr="stat" aria-selected="false">Statistik och katalog</button>
+    </div>
+    <div class="fr-del" id="fr-krav">
+      <div class="fs-tva">
+        <section class="panel"><h2>Minst klart först</h2><div class="rader" id="frRader"></div>
+          <details><summary id="frKlartSum"></summary><div class="rader" id="frKlart"></div></details></section>
+        <section class="panel"><h2>Kategorierna</h2><div id="frGrupper"></div>
+          <h2 class="mellan">Utanför 100 %-listan</h2><div class="rader" id="frUtanfor"></div></section>
+      </div>
+    </div>
+    <div class="fr-del" id="fr-eko" hidden>
+      <div class="fs-tva" id="frEko"></div>
+    </div>
+    <div class="fr-del" id="fr-stat" hidden>
+      <div class="fs-tva">
+        <section class="panel"><h2>Hela katalogen</h2><div class="rader" id="frKatalog"></div>
+          <details><summary id="frAvvSum"></summary><div class="avv" id="frAvv"></div></details></section>
+        <section class="panel"><h2>Mina bockar på kartan</h2><div class="rader" id="frBockar"></div></section>
+      </div>
+    </div>
+    <div class="fr-version" id="frVersion"></div>
+  </section>
+
+  <section class="sida" id="p-gor" aria-label="Gör näst" hidden>
+    <h1>Gör näst</h1>
+    <div class="kort" id="gorKort"></div>
   </section>
 </main>
 

@@ -1,5 +1,8 @@
-/* GTA 6 Spellogg: kartan.
-   Leaflet + Open GTA 6 Map (fbritoferreira, CC BY 4.0). Kartbitar och platser hämtas direkt från deras sida.
+/* GTA 6 Spellogg: kartan (startsidan, "Kartbordet").
+   Kartunderlag: Yanis GTA VI Community Map v18 (via gtadb.org, CC BY 4.0), kopierad till tiles/yanis18 eftersom
+   gtadb.org ber att ingen hämtar direkt från sajten. Alternativ: Open GTA 6 Map natt/dag (fbritoferreira, CC BY 4.0),
+   hämtas direkt från deras sida. Punkter, namn och husformer kommer alltid från Open GTA 6 Map.
+   Båda använder samma koordinater: 1 enhet = 32 m i spelet, kartbit {z},{y},{x} på samma rutnät.
    En kategoriflik i taget. Varje punkt har ett av tre lägen: okänd (start), hittad eller ej hittad.
    Ett tryck på en markör öppnar bara inforutan. Läget ändras med knapparna i rutan, så att man aldrig bockar av något
    genom att bara titta på det.
@@ -10,9 +13,21 @@
   var BAS = "https://fbritoferreira.github.io/gta6";
   var J = window.JOURNAL;
   var NYCKEL_FLIK = "gta6-spellogg-kartflik";
-  var NYCKEL_NAMN = "gta6-spellogg-kartnamn";
+  var NYCKEL_NAMN = "gta6-spellogg-kartnamn2"; // ny nyckel: namnen är av från start på den detaljerade kartan. Den gamla ligger kvar orörd.
+  var NYCKEL_KARTA = "gta6-spellogg-kartunderlag";
+  var NYCKEL_HUS = "gta6-spellogg-karthus";
+  var LIC = '<a href="https://creativecommons.org/licenses/by/4.0/deed.sv" target="_blank" rel="noopener">CC BY 4.0</a>';
+  var OGM = '<a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener">Open GTA 6 Map</a> (fbritoferreira)';
+  // Kartunderlagen. hav = färgen utanför kartbitarna, så att ramen inte får en avvikande remsa.
+  var KARTOR = {
+    yanis: { url: "tiles/yanis18/{z}/{z},{y},{x}.webp", hav: "#2c68a6", gransen: [[-832, 128], [-128, 635]], ljus: true,
+      kalla: '<a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">Yanis GTA VI Community Map v18</a> (Yanis och bidragsgivare, via gtadb.org), ' + LIC +
+        ", förklaringsrutan borttagen. Punkter: " + OGM + ", " + LIC },
+    natt: { url: BAS + "/tiles/night/{z}/{z},{y},{x}.webp", hav: "#040b1b", gransen: [[-1024, 0], [0, 1024]], ljus: false, kalla: OGM + ", " + LIC + ", ändrad" },
+    dag: { url: BAS + "/tiles/day/{z}/{z},{y},{x}.webp", hav: "#035a8e", gransen: [[-1024, 0], [0, 1024]], ljus: true, kalla: OGM + ", " + LIC + ", ändrad" }
+  };
+  var MAX_RADER = 120; // så många rader visas i journalen åt gången, närmast kartans mitt först
   var VY = [[-775, 195], [-215, 585]];
-  var HAV = { natt: "#040b1b", dag: "#035a8e" }; // kartbitarnas havsfärg, så att ramen inte får en avvikande remsa
   var LAGE = { h: "Hittad", e: "Ej hittad", o: "Okänd" };
   var BOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var $ = function (id) { return document.getElementById(id); };
@@ -28,7 +43,7 @@
   var flikMed = function (lank) { return S.kartflikar.filter(function (x) { return x.lank === lank; })[0]; };
 
   var K = { map: null, startad: false, data: null, laddar: null, distrikt: [], punkter: {}, markorer: {}, flik: null,
-            dolj: false, dag: false, tiles: null, lager: null, popup: null, lagring: true, flytt: null,
+            visa: "alla", karta: "yanis", husPa: false, valt: null, sok: "", tiles: null, lager: null, popup: null, lagring: true, flytt: null,
             namn: true, namnData: null, namnLager: null, granser: null, hus: null, husData: null };
 
   /* ---------- Lägen: journalen ---------- */
@@ -140,15 +155,34 @@
         '" target="_blank" rel="noopener">Visa i GTA Town</a>' +
       "</div>";
   }
+  var mobil = function () { return window.matchMedia("(max-width: 760px)").matches; };
+  // Datorn: inforuta vid markören. Mobilen: kortet överst i det nedre arket, så att kartan inte skyms.
   function visaInfo(f, p, mk) {
-    K.popup.setLatLng(mk.getLatLng()).setContent(infoRuta(f, p)).openOn(K.map);
+    K.valt = p.id;
+    if (mobil()) { K.map.closePopup(); visaVald(f, p, mk); }
+    else { visaVald(null, null, null); if (mk) K.popup.setLatLng(mk.getLatLng()).setContent(infoRuta(f, p)).openOn(K.map); }
+    markera();
+  }
+  function visaVald(f, p, mk) {
+    var v = $("kVald");
+    if (!p || !mobil()) { v.hidden = true; v.innerHTML = ""; return; }
+    v.innerHTML = '<button type="button" class="ikonknapp kv-stang" data-stang aria-label="Stäng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' + infoRuta(f, p);
+    v.hidden = false;
+    $("kJournal").classList.add("har-vald");
+  }
+  function markera() {
+    Array.prototype.forEach.call($("kLista").querySelectorAll("button[data-oppna]"), function (b) {
+      if (b.getAttribute("data-oppna") === K.valt) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
+    });
   }
   // Sätter läget för en punkt. Anropas bara från knapparna i inforutan.
   function sattLage(f, p, mk, l) {
     J.sattLage(p.id, l);
     K.lagring = J.lagring();
     raknare();
-    if (K.dolj && l === "h") { K.map.closePopup(); K.lager.removeLayer(mk); delete K.markorer[p.id]; return; }
+    lista();
+    if (!syns(l)) { K.map.closePopup(); if (mk) { K.lager.removeLayer(mk); delete K.markorer[p.id]; } visaVald(f, p, null); return; }
+    if (!mk) { visaVald(f, p, null); return; }
     mk.setIcon(ikon(l));
     mk.setZIndexOffset(l === "h" ? -1000 : l === "e" ? 1000 : 0);
     mk.options.title = p.name + ": " + LAGE[l];
@@ -169,6 +203,7 @@
       : L.layerGroup();
     K.lager.addTo(K.map);
   }
+  var syns = function (l) { return K.visa === "alla" || K.visa === l; };
   function rita() {
     var f = K.flik;
     if (!K.map) return;
@@ -178,7 +213,7 @@
     var pts = K.punkter[f.lank] || [], nya = [];
     pts.forEach(function (p) {
       var l = lage(p.id);
-      if (K.dolj && l === "h") return;
+      if (!syns(l)) return;
       var mk = L.marker([-p.y, p.x], { icon: ikon(l), pid: p.id, title: p.name + ": " + LAGE[l], keyboard: true,
         zIndexOffset: l === "h" ? -1000 : l === "e" ? 1000 : 0 });
       mk.on("click contextmenu", function () { visaInfo(f, p, mk); });
@@ -188,6 +223,7 @@
     if (K.lager.addLayers) K.lager.addLayers(nya); else nya.forEach(function (m) { K.lager.addLayer(m); });
     msg(pts.length ? "" : "<b>" + esc(f.namn) + " saknas i källan än.</b><br>Open GTA 6 Map har inga punkter i den här kategorin, så inga platser visas.");
     raknare();
+    lista();
   }
   function raknare() {
     var f = K.flik;
@@ -205,46 +241,69 @@
       (J.trasig() ? "Den sparade journalen gick inte att läsa och har inte ändrats. Läs in en backup för att fortsätta spara." : "");
     $("kSpelet").hidden = !varning;
     $("kSpelet").textContent = varning;
-    Array.prototype.forEach.call($("kFlikar").children, function (b) {
+    Array.prototype.forEach.call($("kKat").children, function (b) {
       var x = antal(b.getAttribute("data-lank"));
       b.querySelector("small").textContent = x.total === null ? "" : (x.total ? x.h + "/" + x.total : "saknas");
       b.classList.toggle("tom", x.total === 0);
     });
+    $("kjRubrik").textContent = f.namn;
   }
   function flikknappar() {
-    $("kFlikar").innerHTML = S.kartflikar.map(function (f) {
+    $("kKat").innerHTML = S.kartflikar.map(function (f) {
       return '<button type="button" class="kflik" role="tab" data-lank="' + esc(f.lank) + '" aria-selected="false">' +
-        esc(f.namn) + "<small></small></button>";
+        "<span>" + esc(f.namn) + "</span><small></small></button>";
     }).join("");
-    $("kForklaring").innerHTML =
-      '<span><i class="km km-h">' + BOCK + "</i>Hittad</span>" +
-      '<span><i class="km km-e"></i>Ej hittad</span>' +
-      '<span><i class="km km-o"></i>Okänd</span>';
+  }
+
+  /* ---------- Platsjournalen: punkterna i kategorin, närmast kartans mitt först ---------- */
+  function lista() {
+    var f = K.flik, ul = $("kLista");
+    if (!f || !K.map) return;
+    var pts = K.punkter[f.lank];
+    if (!pts) { ul.innerHTML = ""; $("kjAntal").textContent = ""; $("kjNot").textContent = K.data ? "" : "Hämtar platserna…"; return; }
+    var q = norm(K.sok), c = K.map.getCenter(), cx = c.lng, cy = -c.lat;
+    var urval = pts.filter(function (p) {
+      return syns(lage(p.id)) && (!q || norm(p.name).indexOf(q) >= 0 || norm(p.area || "").indexOf(q) >= 0 || norm(p.desc || "").indexOf(q) >= 0);
+    });
+    urval.sort(function (a, b) { return ((a.x - cx) * (a.x - cx) + (a.y - cy) * (a.y - cy)) - ((b.x - cx) * (b.x - cx) + (b.y - cy) * (b.y - cy)); });
+    $("kjAntal").textContent = urval.length + " av " + pts.length;
+    ul.innerHTML = urval.slice(0, MAX_RADER).map(function (p) {
+      var l = lage(p.id);
+      return '<li><button type="button" data-oppna="' + esc(p.id) + '"' + (K.valt === p.id ? ' aria-current="true"' : "") + ">" +
+        '<i class="km km-' + l + '">' + (l === "h" ? BOCK : "") + "</i>" +
+        '<span class="kj-n">' + esc(p.name) + "</span>" +
+        '<span class="kj-u">' + esc(LAGE[l]) + (p.area ? " · " + esc(p.area) : "") + "</span></button></li>";
+    }).join("");
+    $("kjNot").textContent = !pts.length ? "Inga punkter i källan." : !urval.length ? (q ? "Inget matchar sökningen." : "Inga punkter med det läget.")
+      : urval.length > MAX_RADER ? "Visar de " + MAX_RADER + " närmast kartans mitt. Flytta kartan eller sök för att se fler." : "";
   }
   function valjFlik(lank) {
     var f = flikMed(lank) || S.kartflikar[0];
     K.flik = f;
     minne(NYCKEL_FLIK, f.lank);
-    Array.prototype.forEach.call($("kFlikar").children, function (b) {
+    K.valt = null;
+    visaVald(null, null, null);
+    Array.prototype.forEach.call($("kKat").children, function (b) {
       var vald = b.getAttribute("data-lank") === f.lank;
       b.setAttribute("aria-selected", vald ? "true" : "false");
-      if (vald) $("kFlikar").scrollLeft = Math.max(0, b.offsetLeft - ($("kFlikar").clientWidth - b.offsetWidth) / 2);
+      if (vald && mobil()) $("kKat").scrollLeft = Math.max(0, b.offsetLeft - ($("kKat").clientWidth - b.offsetWidth) / 2);
     });
-    if (K.data) rita(); else raknare();
+    if (K.data) rita(); else { raknare(); lista(); }
   }
   function msg(html) { var m = $("kMsg"); m.hidden = !html; m.innerHTML = html || ""; }
   function tiles() {
     if (K.tiles) K.tiles.remove();
-    $("kmap").style.background = K.dag ? HAV.dag : HAV.natt;
+    var k = KARTOR[K.karta] || KARTOR.yanis;
+    $("kmap").style.background = k.hav;
+    $("kBord").classList.toggle("ljus-karta", k.ljus);
+    $("kAttr").innerHTML = "Karta: " + k.kalla + ". Platserna är spelarrapporter.";
     // minZoom måste sättas här: annars ritar Leaflet inga kartbitar när kartan zoomar ut under noll, som på en smal mobilskärm.
     // På skärmar med hög upplösning (som en Surface) hämtas kartbitarna en nivå skarpare och ritas i halv storlek.
     // Annars förstoras 256-pixelsbitarna och kartan ser suddig ut.
     var skarp = (window.devicePixelRatio || 1) >= 1.5;
-    K.tiles = L.tileLayer(BAS + "/tiles/" + (K.dag ? "day" : "night") + "/{z}/{z},{y},{x}.webp", {
+    K.tiles = L.tileLayer(k.url, {
       tileSize: skarp ? 128 : 256, zoomOffset: skarp ? 1 : 0, minNativeZoom: skarp ? -1 : 0, maxNativeZoom: skarp ? 4 : 5,
-      minZoom: -3, maxZoom: 7, noWrap: true, bounds: [[-1024, 0], [0, 1024]],
-      attribution: '<a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener">Open GTA 6 Map</a> (fbritoferreira), ' +
-        '<a href="https://creativecommons.org/licenses/by/4.0/deed.sv" target="_blank" rel="noopener">CC BY 4.0</a>'
+      minZoom: -3, maxZoom: 7, noWrap: true, bounds: k.gransen, attribution: k.kalla
     }).addTo(K.map);
     stilHus();
   }
@@ -255,7 +314,8 @@
     natt: { color: "#f2f4ff", weight: 1, opacity: 0.95, fillColor: "#b4c2ff", fillOpacity: 0.85 },
     dag: { color: "#5d4a86", weight: 0.8, opacity: 0.8, fillColor: "#a58fd0", fillOpacity: 0.65 }
   };
-  function stilHus() { if (K.hus) K.hus.setStyle(HUS[K.dag ? "dag" : "natt"]); }
+  var husStil = function () { return HUS[K.karta === "natt" ? "natt" : "dag"]; };
+  function stilHus() { if (K.hus) K.hus.setStyle(husStil()); }
   function startaHus() {
     K.map.createPane("hus").style.zIndex = 340;
     var rit = L.canvas({ pane: "hus", padding: 0.3 });
@@ -267,7 +327,7 @@
           var g = f.geometry, poly = g.type === "Polygon" ? [g.coordinates] : g.type === "MultiPolygon" ? g.coordinates : [];
           poly.forEach(function (rings) {
             lagret.addLayer(L.polygon(rings.map(function (ring) { return ring.map(function (pt) { return [-pt[1], pt[0]]; }); }),
-              L.extend({ renderer: rit, pane: "hus", interactive: false, smoothFactor: 0.5 }, HUS[K.dag ? "dag" : "natt"])));
+              L.extend({ renderer: rit, pane: "hus", interactive: false, smoothFactor: 0.5 }, husStil())));
           });
         });
         K.hus = lagret;
@@ -275,12 +335,12 @@
       }).catch(function () { /* utan hus: kartbitarna räcker */ });
     K.map.on("zoomend", visaHus);
   }
-  // Husen syns från stadsnivå och inåt. Utzoomat blir de bara brus.
+  // Husformerna syns när de är påslagna, från stadsnivå och inåt. Den detaljerade kartan har egna hus, så där är de av från start.
   function visaHus() {
     if (!K.hus) return;
-    var syns = K.map.getZoom() >= 0;
-    if (syns && !K.map.hasLayer(K.hus)) K.hus.addTo(K.map);
-    if (!syns && K.map.hasLayer(K.hus)) K.map.removeLayer(K.hus);
+    var pa = K.husPa && K.map.getZoom() >= 0;
+    if (pa && !K.map.hasLayer(K.hus)) K.hus.addTo(K.map);
+    if (!pa && K.map.hasLayer(K.hus)) K.map.removeLayer(K.hus);
   }
   function helaLeonida() { K.map.invalidateSize(); K.map.fitBounds(VY, { animate: false }); }
 
@@ -406,8 +466,7 @@
     K.map.on("zoomend moveend", function () { clearTimeout(vantar); vantar = setTimeout(ritaNamn, 60); });
   }
   function vaxlaNamn(e) {
-    K.namn = !K.namn;
-    e.currentTarget.setAttribute("aria-pressed", K.namn);
+    K.namn = e.target.checked;
     minne(NYCKEL_NAMN, K.namn ? "1" : "0");
     if (K.granser) { if (K.namn) K.granser.addTo(K.map); else K.granser.remove(); }
     ritaNamn();
@@ -471,9 +530,34 @@
     r.readAsText(fil);
   }
 
+  /* ---------- Kartbordets ramar: knapplägen, ark på mobilen och helskärm ---------- */
+  function tryck(id, attr, v) {
+    Array.prototype.forEach.call($(id).querySelectorAll("button[" + attr + "]"), function (b) { b.setAttribute("aria-pressed", b.getAttribute(attr) === v ? "true" : "false"); });
+  }
+  function sheet(vilket, oppen) {
+    var bord = $("kBord");
+    if (vilket === "verk") { bord.classList.toggle("verk-oppen", oppen); if (oppen) bord.classList.remove("lista-oppen"); }
+    else { bord.classList.toggle("lista-oppen", oppen); if (oppen) bord.classList.remove("verk-oppen"); $("kHandtag").setAttribute("aria-expanded", oppen); }
+  }
+  function satHel(pa) {
+    document.body.classList.toggle("helskarm", pa);
+    $("kHel").setAttribute("aria-pressed", pa);
+    $("kHel").setAttribute("aria-label", pa ? "Lämna helskärm" : "Helskärm");
+    setTimeout(function () { if (K.map) K.map.invalidateSize(); }, 80);
+  }
+  // Riktig helskärm där webbläsaren tillåter det, annars fyller kartbordet fönstret.
+  function helskarm() {
+    var pa = !document.body.classList.contains("helskarm"), el = $("kBord");
+    if (pa && el.requestFullscreen && !mobil()) el.requestFullscreen().catch(function () {});
+    if (!pa && document.fullscreenElement) document.exitFullscreen().catch(function () {});
+    satHel(pa);
+  }
+
   /* ---------- Start ---------- */
   function starta() {
     K.startad = true;
+    K.karta = KARTOR[minne(NYCKEL_KARTA)] ? minne(NYCKEL_KARTA) : "yanis";
+    tryck("kKarta", "data-karta", K.karta);
     flikknappar();
     if (K.flytt && K.flytt.flyttad) {
       var f = K.flytt.rapport;
@@ -482,10 +566,40 @@
         ". De gamla sparningarna ligger kvar orörda.</span>" + '<button type="button" class="knapp tyst" data-val="ok">OK</button>');
       $("kFraga").onclick = function (e) { if (e.target.closest && e.target.closest("button[data-val]")) fraga(""); };
     }
-    $("kFlikar").addEventListener("click", function (e) {
+    $("kKat").addEventListener("click", function (e) {
       var b = e.target.closest ? e.target.closest("button[data-lank]") : null;
-      if (b) valjFlik(b.getAttribute("data-lank"));
+      if (b) { valjFlik(b.getAttribute("data-lank")); if (mobil()) sheet("verk", false); }
     });
+    // Platsjournalen: ett tryck på en rad zoomar dit och visar informationen, utan att ändra läget.
+    $("kLista").addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("button[data-oppna]") : null;
+      if (b) window.KARTA.oppna(b.getAttribute("data-oppna"));
+    });
+    var sokVant = null;
+    $("kSok").addEventListener("input", function (e) { clearTimeout(sokVant); var v = e.target.value; sokVant = setTimeout(function () { K.sok = v; lista(); }, 120); });
+    $("kFilter").addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("button[data-visa]") : null;
+      if (!b) return;
+      K.visa = b.getAttribute("data-visa");
+      tryck("kFilter", "data-visa", K.visa);
+      if (K.data) rita();
+    });
+    $("kKarta").addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("button[data-karta]") : null;
+      if (!b) return;
+      K.karta = b.getAttribute("data-karta");
+      minne(NYCKEL_KARTA, K.karta);
+      tryck("kKarta", "data-karta", K.karta);
+      tiles(); stilHus();
+    });
+    $("kVerkKnapp").addEventListener("click", function () { sheet("verk", true); });
+    $("kVerkStang").addEventListener("click", function () { sheet("verk", false); });
+    $("kHandtag").addEventListener("click", function () { sheet("lista", !$("kBord").classList.contains("lista-oppen")); });
+    $("kVald").addEventListener("click", function (e) {
+      if (e.target.closest && e.target.closest("[data-stang]")) { K.valt = null; visaVald(null, null, null); $("kJournal").classList.remove("har-vald"); markera(); }
+    });
+    $("kHel").addEventListener("click", helskarm);
+    document.addEventListener("fullscreenchange", function () { if (!document.fullscreenElement) satHel(false); });
     $("kSpara").addEventListener("click", sparaBackup);
     $("kLas").addEventListener("click", function () { $("kFil").click(); });
     $("kFil").addEventListener("change", function (e) { if (e.target.files[0]) lasBackup(e.target.files[0]); e.target.value = ""; });
@@ -499,25 +613,25 @@
     K.popup = L.popup({ maxWidth: 280, minWidth: 180, autoPanPadding: [12, 12], offset: [0, -8] });
     startaHus();
     tiles();
-    // Knapparna Hittad / Ej hittad / Okänd i inforutan.
-    $("kmap").addEventListener("click", function (e) {
+    // Knapparna Hittad / Ej hittad / Okänd, i inforutan på datorn och i kortet på mobilen.
+    $("kBord").addEventListener("click", function (e) {
       var b = e.target.closest ? e.target.closest("button[data-lage]") : null;
       if (!b || !K.flik) return;
       var id = b.getAttribute("data-pid"), mk = K.markorer[id];
       var p = (K.punkter[K.flik.lank] || []).filter(function (x) { return x.id === id; })[0];
-      if (mk && p) sattLage(K.flik, p, mk, b.getAttribute("data-lage"));
+      if (p) sattLage(K.flik, p, mk, b.getAttribute("data-lage"));
     });
+    K.map.on("moveend", function () { clearTimeout(K.listVant); K.listVant = setTimeout(lista, 150); });
     $("kNoll").addEventListener("click", nollstall);
-    K.namn = minne(NYCKEL_NAMN) !== "0";
-    $("kNamn").setAttribute("aria-pressed", K.namn);
-    $("kNamn").addEventListener("click", vaxlaNamn);
+    K.namn = minne(NYCKEL_NAMN) === "1";
+    $("kNamn").checked = K.namn;
+    $("kNamn").addEventListener("change", vaxlaNamn);
+    K.husPa = minne(NYCKEL_HUS) === "1";
+    $("kHus").checked = K.husPa;
+    $("kHus").addEventListener("change", function (e) { K.husPa = e.target.checked; minne(NYCKEL_HUS, K.husPa ? "1" : "0"); visaHus(); });
     startaNamn();
     helaLeonida();
-    $("kDolj").addEventListener("click", function (e) { K.dolj = !K.dolj; e.currentTarget.setAttribute("aria-pressed", K.dolj); if (K.data) rita(); });
-    $("kDag").addEventListener("click", function (e) { K.dag = !K.dag; e.currentTarget.setAttribute("aria-pressed", K.dag); tiles(); });
     $("kHela").addEventListener("click", helaLeonida);
-    // Menyn "Mer" stängs när man valt något i den.
-    document.querySelector(".kmeny").addEventListener("click", function (e) { if (e.target.closest("button")) e.currentTarget.parentNode.open = false; });
     window.addEventListener("resize", function () { if (K.map && !$("p-karta").hidden) K.map.invalidateSize(); });
     ladda().then(function () { rita(); }).catch(function () {
       msg('Platsdatan gick inte att hämta från Open GTA 6 Map just nu. Försök igen senare eller öppna <a href="' + BAS + '/" target="_blank" rel="noopener">deras karta</a> direkt.');
