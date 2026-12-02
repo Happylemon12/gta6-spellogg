@@ -89,9 +89,28 @@
   }
 
   /* ---------- Punkter per flik ---------- */
+  /* ---------- Fordonstyp enligt GTA Wiki (data/fordonstyp.js), matchad mot fordonets namn i Open GTA 6 Map ---------- */
+  var typNorm = function (t) { return norm(String(t).replace(/\s*\([^)]*\)/g, "")).replace(/['’]/g, "").replace(/[^a-z0-9]+/g, " ").trim(); };
+  var TYPNYCKLAR = (function () {
+    var FT = window.FORDONSTYP, karta = {};
+    if (!FT) return [];
+    FT.grupper.forEach(function (g) {
+      g.modeller.concat(g.familjer || []).forEach(function (m) {
+        var k = typNorm(m);
+        if (k) karta[k] = karta[k] && karta[k] !== g ? "tvetydig" : g;
+      });
+    });
+    return Object.keys(karta).filter(function (k) { return karta[k] !== "tvetydig"; })
+      .sort(function (a, b) { return b.length - a.length; }).map(function (k) { return { k: " " + k + " ", g: karta[k] }; });
+  })();
+  function fordonsTyp(namn) {
+    var w = " " + typNorm(namn) + " ";
+    for (var i = 0; i < TYPNYCKLAR.length; i++) if (w.indexOf(TYPNYCKLAR[i].k) >= 0) return TYPNYCKLAR[i].g;
+    return null;
+  }
   function punkt(l) {
     return { id: l.id, name: l.name, type: l.type || "", x: l.x, y: l.y, area: l.area || "", desc: l.description || "", delar: [], status: "",
-             bild: l.screenshot || "" };
+             bild: l.screenshot || "", ftyp: l.kind === "vehicle" ? fordonsTyp(l.name) : null };
   }
   function byggPunkter(f) {
     var rader = K.data.filter(function (l) { return l.kind === f.kind && (!f.typ || l.type === f.typ); });
@@ -148,8 +167,9 @@
      ej hittad = röd med kryss. Nålens spets pekar på platsen. ---------- */
   var KRYSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>';
   var ikonNamn = function (f) { return f.lank === "klockor" ? "watch" : f.lank === "wyman" ? "vehicle" : f.kind; };
-  function ikon(l, f) {
-    var rit = (window.KARTIKONER || {})[ikonNamn(f || K.flik || {})] || (window.KARTIKONER || {}).other || "";
+  function ikon(l, f, p) {
+    var IK = window.KARTIKONER || {};
+    var rit = (p && p.ftyp && IK[p.ftyp.ikon]) || IK[ikonNamn(f || K.flik || {})] || IK.other || "";
     return L.divIcon({ className: "", iconSize: [32, 40], iconAnchor: [16, 39],
       html: '<span class="kpin kpin-' + l + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
         rit + "</svg>" + (l === "h" ? "<b>" + BOCK + "</b>" : l === "e" ? "<b>" + KRYSS + "</b>" : "") + "</span>" });
@@ -163,7 +183,8 @@
   function infoRuta(f, p) {
     var l = lage(p.id);
     return '<div class="kp">' + bild(p) + "<h4>" + esc(p.name) + "</h4>" +
-      '<div class="kt">' + esc(p.type || f.namn) + "</div>" +
+      '<div class="kt">' + esc(p.type || f.namn) + (p.ftyp ? ' · <span class="kt-typ">' + esc(p.ftyp.namn) + '</span> <a class="kt-kalla" href="' +
+        esc(window.FORDONSTYP.kalla.url) + '" target="_blank" rel="noopener" title="Fordonstyp enligt GTA Wiki (' + esc(window.FORDONSTYP.kalla.licens) + ')">GTA Wiki</a>' : "") + "</div>" +
       "<p>" + omrade(p) + "</p>" +
       '<div class="kval" role="group" aria-label="Välj läge">' + ["h", "e", "o"].map(function (x) {
         return '<button type="button" data-lage="' + x + '" data-pid="' + esc(p.id) + '" aria-pressed="' + (x === l) + '">' + LAGE[x] + "</button>";
@@ -215,7 +236,7 @@
     // Punkten var bortfiltrerad och syns nu igen (till exempel Okänd → Hittad → Okänd under filtret Okända):
     // rita om lagret så att markören finns, annars går punkten inte att öppna från listan.
     if (!mk) { rita(); mk = K.markorer[p.id] || null; visaInfo(f, p, mk); return; }
-    mk.setIcon(ikon(l, f));
+    mk.setIcon(ikon(l, f, p));
     mk.setZIndexOffset(l === "h" ? -1000 : l === "e" ? 1000 : 0);
     mk.options.title = p.name + ": " + LAGE[l];
     if (K.lager.refreshClusters) K.lager.refreshClusters(mk);
@@ -248,7 +269,7 @@
       (K.punkter[f.lank] || []).forEach(function (p) {
         var l = lage(p.id);
         if (!syns(l) || K.markorer[p.id]) return;
-        var mk = L.marker([-p.y, p.x], { icon: ikon(l, f), pid: p.id, title: p.name + ": " + LAGE[l], keyboard: true,
+        var mk = L.marker([-p.y, p.x], { icon: ikon(l, f, p), pid: p.id, title: p.name + ": " + LAGE[l], keyboard: true,
           zIndexOffset: l === "h" ? -1000 : l === "e" ? 1000 : 0 });
         mk.on("click contextmenu", function () { visaInfo(f, p, mk); });
         K.markorer[p.id] = mk;
@@ -345,7 +366,7 @@
       return '<li><button type="button" data-oppna="' + esc(p.id) + '"' + (K.valt === p.id ? ' aria-current="true"' : "") + ">" +
         '<i class="km km-' + l + '">' + (l === "h" ? BOCK : "") + "</i>" +
         '<span class="kj-n">' + esc(p.name) + "</span>" +
-        '<span class="kj-u">' + esc(LAGE[l]) + (p.area ? " · " + esc(p.area) : "") + "</span></button></li>";
+        '<span class="kj-u">' + esc(LAGE[l]) + (p.ftyp ? " · " + esc(p.ftyp.namn) : "") + (p.area ? " · " + esc(p.area) : "") + "</span></button></li>";
     }).join("");
     $("kjNot").textContent = !pts.length ? "Inga punkter i källan." : !urval.length ? (q ? "Inget matchar sökningen." : "Inga punkter med det läget.")
       : urval.length > MAX_RADER ? "Visar de " + MAX_RADER + " närmast kartans mitt. Flytta kartan eller sök för att se fler." : "";

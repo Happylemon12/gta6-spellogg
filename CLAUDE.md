@@ -48,6 +48,9 @@ https://happylemon12.github.io/gta6-spellogg/ (repo Happylemon12/gta6-spellogg, 
 - Infokortets bild: Open GTA 6 Maps skärmbild för punkten (fältet screenshot), hämtas live från deras sida med texten "Bild: Open GTA 6 Map".
   Saknas bilden visas ingen. Troligen spelbilder, som kartunderlaget.
 - Markörernas kategoriikoner: Lucide (ISC, img/ikoner/LICENSE), via Open GTA 6 Maps urval, som text i js/ikoner.js.
+- Fordonstyp (Sportbil, Muskelbil, SUV ...) på kartans fordon: data/fordonstyp.js, GTA Wikis gruppering i "Vehicles in GTA VI/table"
+  (gta.wiki, CC BY-NC-SA 3.0, läst 2026-12-02), matchad mot fordonets namn. Det är wikins grupper, inte spelets klasser; märks "GTA Wiki".
+  Fordon som inte matchar får ingen typ. Ikoner per typ från Lucide (ISC).
 - Fordonskort: GTA Towns widget, iframe https://gtatown.com/embed/w/vehicle/<slug>, laddas först när Linus trycker. Krav: GTA Towns källänk ska synas.
 - GTA Towns JSON-export (vehicles.json) får bara användas med deras gratis licensnyckel, länken "Data: GTA Town" på varje fordon och uppdatering minst var 30:e dag.
   Lägg aldrig datasetet eller nyckeln i repot. Deras samlarobjekt och platser får inte licensieras och används inte.
