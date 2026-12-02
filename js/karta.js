@@ -263,7 +263,7 @@
     var rit = L.canvas({ pane: "hus", padding: 0.3 });
     K.husData = fetch(BAS + "/data/surface.json").then(function (r) { if (!r.ok) throw new Error("surface " + r.status); return r.json(); })
       .then(function (d) {
-        var lagret = L.layerGroup();
+        var lagret = L.featureGroup(); // featureGroup har setStyle, som behövs när dag/natt byts
         (d.features || []).forEach(function (f) {
           if (!f || !f.properties || f.properties.layer !== "building" || !f.geometry) return;
           var g = f.geometry, poly = g.type === "Polygon" ? [g.coordinates] : g.type === "MultiPolygon" ? g.coordinates : [];
