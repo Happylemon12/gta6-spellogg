@@ -299,27 +299,27 @@ window.SPELLOGG = {
 
   /* Kartans flikar. kind/typ = fält i Open GTA 6 Maps locations.json. ref = spelets siffra som visas bredvid räknaren. */
   kartflikar: [
-    { lank: "vehicle", namn: "Custom-bilar", kind: "vehicle", typ: "Standout vehicle", ref: "standout",
+    { lank: "vehicle", gtatown: "standout-cars", namn: "Custom-bilar", kind: "vehicle", typ: "Standout vehicle", ref: "standout",
       skillnad: "Källan har fler punkter än spelet räknar. Varför framgår inte av källan." },
-    { lank: "klockor", namn: "Klockor", kind: "other", typ: "Luxury Watch", ref: "watches",
+    { lank: "klockor", gtatown: "watches", namn: "Klockor", kind: "other", typ: "Luxury Watch", ref: "watches",
       skillnad: "Källan har fler punkter än spelet räknar. Varför framgår inte av källan." },
-    { lank: "cards", namn: "Cards", kind: "card", typ: null, ref: "cards",
+    { lank: "cards", gtatown: "cards", namn: "Cards", kind: "card", typ: null, ref: "cards",
       skillnad: "Spelet räknar set, kartan visar enskilda kort." },
     { lank: "meditation", namn: "Meditation Spots", kind: "meditation", typ: null, ref: "meditation",
       skillnad: "Källan har färre platser än spelet räknar. Den är inte komplett." },
-    { lank: "underwater", namn: "Underwater", kind: "underwater", typ: null, ref: "underwater",
+    { lank: "underwater", gtatown: "underwater-finds", namn: "Underwater", kind: "underwater", typ: null, ref: "underwater",
       skillnad: "Källan har inga punkter i kategorin än." },
-    { lank: "hunting", namn: "Djur", kind: "hunting", typ: null, ref: "animals",
+    { lank: "hunting", gtatown: "hunting", namn: "Djur", kind: "hunting", typ: null, ref: "animals",
       skillnad: "Källan visar jaktplatser och unika djur, spelet räknar alla arter. Bret's target decks saknas i källan än." },
-    { lank: "treasure", namn: "Skattvrak", kind: "treasure", typ: null, ref: "wrecksales", grupperaPerVrak: true,
+    { lank: "treasure", gtatown: "treasure", namn: "Skattvrak", kind: "treasure", typ: null, ref: "wrecksales", grupperaPerVrak: true,
       skillnad: "Kartan visar en punkt per vrak. Spelets siffra är sålda fynd från de två vrak som har osålt." },
     { lank: "bank", namn: "Banker", kind: "bank", typ: null, ref: "vaults",
       skillnad: "Källan visar banker och ATM, spelet räknar valv." },
-    { lank: "fishing", namn: "Fiske", kind: "fishing", typ: null, ref: "fishspecies",
+    { lank: "fishing", gtatown: "fishing", namn: "Fiske", kind: "fishing", typ: null, ref: "fishspecies",
       skillnad: "Källan visar fiskeplatser, spelet räknar fångade arter." },
-    { lank: "wyman", namn: "Wyman Car", kind: "other", typ: "Wyman Car", ref: "wyman",
+    { lank: "wyman", gtatown: "wyman-parts", namn: "Wyman Car", kind: "other", typ: "Wyman Car", ref: "wyman",
       skillnad: "Källan visar delarna till bilarna, flera per bil. Spelet räknar färdiga bilar." },
-    { lank: "weapon", namn: "Vapen", kind: "weapon", typ: "Unique Weapon", ref: "weaponvariants",
+    { lank: "weapon", gtatown: "unique-weapons", namn: "Vapen", kind: "weapon", typ: "Unique Weapon", ref: "weaponvariants",
       skillnad: "Källan har färre punkter än spelet räknar. Den är inte komplett." }
   ]
 };

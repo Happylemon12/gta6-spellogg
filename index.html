@@ -40,20 +40,17 @@
     <div class="not" id="frVersion"></div>
 
     <div class="sek slag s-krav">
-      <span class="chip k-krav">spelets 100 %-krav</span>
       <h2>Spelets 100 %-krav</h2>
-      <p class="lead">Det som Stats-sidan räknar mot 100 %. Det som är minst klart står först.</p>
+      <p class="lead">Minst klart först.</p>
       <div class="rader" id="frRader"></div>
       <details><summary id="frKlartSum"></summary><div class="rader" id="frKlart"></div></details>
       <h3 class="mellan">Utanför 100 %-listan</h3>
-      <p class="not">Står på Stats-sidan Jason &amp; Lucia, men inte i spelets 100 %-lista.</p>
-      <div class="rader" id="frUtanfor"></div>
+            <div class="rader" id="frUtanfor"></div>
     </div>
 
     <div class="sek slag s-katalog">
-      <span class="chip k-katalog">hela katalogen</span>
       <h2>Hela katalogen</h2>
-      <p class="lead">Vad samlings- och aktivitetsvyerna visar. Där finns fler platser än 100 %-kravet räknar.</p>
+      <p class="lead">Samlingsvyerna i spelet. De har fler platser än 100 %-kravet.</p>
       <div class="rader" id="frKatalog"></div>
       <details><summary id="frAvvSum"></summary>
         <p class="not">Stats-sidan och andra vyer i spelet visar olika siffror.</p>
@@ -62,21 +59,19 @@
     </div>
 
     <div class="sek slag s-bock">
-      <span class="chip k-bock">mina bockar</span>
       <h2>Mina bockar på kartan</h2>
-      <p class="lead">Det jag själv har markerat på Karta-fliken, räknat mot punkterna i Open GTA 6 Map. Sparas bara i den här webbläsaren och säger inget om spelets räknare.</p>
+      <p class="lead">Det jag markerat på Karta-fliken.</p>
       <div class="rader" id="frBockar"></div>
     </div>
   </section>
 
   <section class="sida" id="p-garage" aria-label="Garage" hidden>
     <h2 id="gaRubrik"></h2>
-    <p class="lead">Mina egna bilder och anteckningar. Garaget går inte att läsa i spelets pausmeny. "Visa fakta" öppnar grundmodellens kort från gtatown.com.</p>
-    <div class="garage" id="gaGrid"></div>
+        <div class="garage" id="gaGrid"></div>
     <p class="not" id="gaNot"></p>
     <div class="sek">
       <h2>Jaktlistan</h2>
-      <p class="lead">Fordon och flygplan jag letar efter. Status ändras när en källa bekräftar något. Bilderna och fakta är GTA Towns kort.</p>
+      <p class="lead">Bilder och fakta: GTA Town.</p>
       <h3 class="mellan">Fordon</h3><div class="jkort" id="jaFordon"></div>
       <h3 class="mellan">Flygplan</h3><div class="jkort" id="jaFlyg"></div>
     </div>
@@ -95,27 +90,25 @@
     <div class="krad">
       <div class="kraknare" id="kRaknare"></div>
       <div class="kverktyg">
-        <button type="button" class="knapp tyst" id="kNamn" aria-pressed="true">Namn</button>
         <button type="button" class="knapp tyst" id="kDolj" aria-pressed="false">Dölj hittade</button>
         <button type="button" class="knapp tyst" id="kDag" aria-pressed="false">Dagkarta</button>
-        <button type="button" class="knapp tyst" id="kHela">Hela Leonida</button>
-        <button type="button" class="knapp tyst" id="kNoll">Nollställ flik</button>
-        <button type="button" class="knapp tyst" id="kSpara">Spara backup</button>
-        <button type="button" class="knapp tyst" id="kLas">Läs in backup</button>
+        <details class="kmer"><summary class="knapp tyst">Mer</summary>
+          <div class="kmeny">
+            <button type="button" class="knapp tyst" id="kNamn" aria-pressed="true">Namn på kartan</button>
+            <button type="button" class="knapp tyst" id="kHela">Visa hela Leonida</button>
+            <button type="button" class="knapp tyst" id="kSpara">Spara backup</button>
+            <button type="button" class="knapp tyst" id="kLas">Läs in backup</button>
+            <button type="button" class="knapp tyst" id="kNoll">Nollställ fliken</button>
+          </div>
+        </details>
         <input type="file" class="filval" id="kFil" accept="application/json,.json" tabindex="-1" aria-hidden="true">
       </div>
     </div>
-    <p class="kinfo" id="kSpelet"></p>
+    <p class="kinfo" id="kSpelet" hidden></p>
     <div class="kfraga" id="kFraga" hidden></div>
-    <div class="kforklaring" id="kForklaring" aria-label="Förklaring av markörerna"></div>
     <div class="kbox"><div id="kmap" role="application" aria-label="Karta över Leonida"></div><div class="kmsg" id="kMsg">Laddar kartan…</div></div>
-    <p class="kinfo" id="kInfo"></p>
-    <div class="kkalla">
-      <p>Kartdata från <a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.sv" target="_blank" rel="noopener">CC BY 4.0</a>, ändrad.</p>
-      <details class="mer"><summary>Mer om kartan</summary>
-        <p>Kartbitar, platser och namn hämtas direkt från deras sida varje gång. Ändrat här: ett urval av kategorier, skatter grupperade per vrak, beräknade områden, stadsdelsnamnens läge (ungefärligt, räknat ur källans platser), egna bockar och svenska texter. Platserna är spelarrapporter och kan vara fel. Kartan ritas med <a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>. Fansida utan koppling till Rockstar Games.</p>
-      </details>
-    </div>
+    <div class="kforklaring" id="kForklaring" aria-label="Förklaring av markörerna"></div>
+    <p class="kkalla">Kartdata: <a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener">Open GTA 6 Map</a> (fbritoferreira), <a href="https://creativecommons.org/licenses/by/4.0/deed.sv" target="_blank" rel="noopener">CC BY 4.0</a>, ändrad. Platserna är spelarrapporter. Fansida utan koppling till Rockstar Games.</p>
   </section>
 </main>
 
