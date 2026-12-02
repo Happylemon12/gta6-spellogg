@@ -385,11 +385,12 @@
     ul.innerHTML = urval.slice(0, MAX_RADER).map(function (p) {
       var l = lage(p.id);
       return '<li><button type="button" data-oppna="' + esc(p.id) + '"' + (K.valt === p.id ? ' aria-current="true"' : "") + ">" +
-        '<i class="km km-' + l + '">' + (l === "h" ? BOCK : "") + "</i>" +
+        (p.ftyp ? '<i class="km km-typ km-t' + l + (p.sallsynt > 1 ? " ks-" + p.sallsynt : "") + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+            ((window.KARTIKONER || {})[p.ftyp.ikon] || "") + "</svg>" + (l === "h" ? "<b>" + BOCK + "</b>" : l === "e" ? "<b>" + KRYSS + "</b>" : "") + "</i>"
+          : '<i class="km km-' + l + '">' + (l === "h" ? BOCK : "") + "</i>") +
         '<span class="kj-n">' + esc(p.name) + "</span>" +
         '<span class="kj-u">' + esc(LAGE[l]) +
-          (p.ftyp ? ' · <span class="kj-typ' + (p.sallsynt > 1 ? " ks-" + p.sallsynt : "") + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-            ((window.KARTIKONER || {})[p.ftyp.ikon] || "") + "</svg>" + esc(p.ftyp.namn) + "</span>" : "") +
+          (p.ftyp ? ' · <span class="kj-typ' + (p.sallsynt > 1 ? " ks-" + p.sallsynt : "") + '">' + esc(p.ftyp.namn) + "</span>" : "") +
           (p.sallsynt > 1 ? ' · <span class="ks-' + p.sallsynt + '">' + esc(SALLSYNT[p.sallsynt]) + "</span>" : "") +
           (p.area ? " · " + esc(p.area) : "") + "</span></button></li>";
     }).join("");

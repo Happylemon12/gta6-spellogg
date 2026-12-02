@@ -205,6 +205,16 @@ body.helskarm .kbord{top:0}
 .kj-typ{display:inline-flex;align-items:center;gap:3px}
 .kj-typ svg{width:12px;height:12px;flex:none}
 .kj-u .ks-3,.kj-u .ks-2{font-weight:600}
+/* Listans markering för fordon: typikon i ring, ringen i rankningsfärgen, läget som liten bricka */
+.kj-lista .km-typ{position:relative;width:30px;height:30px;background:#10141eb3;border:2px solid #d5dae6;color:#d5dae6}
+.kj-lista .km-typ>svg{width:16px;height:16px}
+.kj-lista .km-typ.ks-3{border-color:var(--acc2);color:var(--acc2);box-shadow:0 0 8px #ff8fb866}
+.kj-lista .km-typ.ks-2{border-color:#ffd166;color:#ffd166}
+.kj-lista .km-th{background:#2fd67b33}
+.km-typ b{position:absolute;right:-5px;bottom:-5px;display:grid;place-items:center;width:15px;height:15px;border-radius:50%;border:2px solid #0c1018}
+.km-typ b svg{width:9px;height:9px}
+.km-th b{background:#fff;color:#0c8a45}
+.km-te b{background:#ff4d5e;color:#fff}
 .kpin-o.kpin-r3{border-color:var(--acc2);box-shadow:0 0 10px #ff8fb899,0 3px 8px #000b}
 .kpin-o.kpin-r2{border-color:#ffd166}
 .kpin-h.kpin-r3{box-shadow:0 0 0 2px var(--acc2),0 3px 8px #000b}
