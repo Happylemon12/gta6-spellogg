@@ -11,8 +11,10 @@
   var NYCKEL = "gta6-spellogg-journal-v1";
   var GAMLA = { v1: "gta6-spellogg-bockar-v1", v2: "gta6-spellogg-bockar-v2" };
   var SCHEMA = 1;
-  var STATUS = { found: 1, not_found: 1 };
-  var KORT = { h: "found", e: "not_found" }, LANG = { found: "h", not_found: "e" };
+  // Uppslagstabeller utan prototyp, så att "toString", "constructor" och liknande aldrig räknas som giltiga.
+  var ren = function (o) { var r = Object.create(null); Object.keys(o).forEach(function (k) { r[k] = o[k]; }); return r; };
+  var STATUS = ren({ found: 1, not_found: 1 });
+  var KORT = ren({ h: "found", e: "not_found" }), LANG = ren({ found: "h", not_found: "e" });
   var ID = /^[A-Za-z0-9][A-Za-z0-9:_. \-]{0,99}$/; // vrak-id har mellanslag: "vrak:belpoint strait"
   var FARLIG = Object.create(null); ["__proto__", "constructor", "prototype"].forEach(function (k) { FARLIG[k] = 1; });
   var MAX_FIL = 2 * 1024 * 1024, MAX_POSTER = 20000, MAX_NOT = 2000;
@@ -56,18 +58,22 @@
   /* ---------- Flytt från gamla nycklar ---------- */
   // Torrkörning: läser de gamla nycklarna och räknar, men skriver ingenting.
   function torrkor() {
-    var r1 = las(GAMLA.v1), r2 = las(GAMLA.v2), v1 = [], v2 = {}, rapport = { v1: 0, v2: 0, found: 0, not_found: 0, konflikter: [], ogiltiga: 0, rad: { v1: r1 || null, v2: r2 || null } };
+    var r1 = las(GAMLA.v1), r2 = las(GAMLA.v2), v1 = [], v2 = {}, v2Giltig = false, rapport = { v1: 0, v2: 0, found: 0, not_found: 0, konflikter: [], ogiltiga: 0, rad: { v1: r1 || null, v2: r2 || null } };
     try { var a = JSON.parse(r1 || "[]"); if (Array.isArray(a)) v1 = a; else rapport.ogiltiga++; } catch (e) { rapport.ogiltiga++; }
-    try { var b = JSON.parse(r2 || "null"); if (b && typeof b === "object" && !Array.isArray(b)) v2 = b; else if (b !== null) rapport.ogiltiga++; } catch (e) { rapport.ogiltiga++; }
-    var ut = tom();
-    v1.forEach(function (id) { if (giltigtId(id)) { ut[id] = "found"; rapport.v1++; } else rapport.ogiltiga++; });
-    // v2 är nyare än v1 och vinner. Skillnader redovisas som konflikter.
-    Object.keys(v2).forEach(function (id) {
-      var s = KORT[v2[id]];
-      if (!giltigtId(id) || !s) { rapport.ogiltiga++; return; }
-      if (ut[id] && ut[id] !== s) rapport.konflikter.push({ id: id, v1: ut[id], v2: s });
-      ut[id] = s; rapport.v2++;
-    });
+    try { var b = JSON.parse(r2 || "null"); if (b && typeof b === "object" && !Array.isArray(b)) { v2 = b; v2Giltig = true; } else if (b !== null) rapport.ogiltiga++; } catch (e) { rapport.ogiltiga++; }
+    var ut = tom(), harV2 = v2Giltig;
+    // Samma regel som den gamla koden: finns en giltig v2 gäller bara den, även för id som saknas där (= okänd).
+    // v1 används bara när det inte finns någon giltig v2. Id i v1 som v2 inte har räknas som konflikter.
+    if (harV2) {
+      Object.keys(v2).forEach(function (id) {
+        var s = KORT[v2[id]];
+        if (!giltigtId(id) || !s) { rapport.ogiltiga++; return; }
+        ut[id] = s; rapport.v2++;
+      });
+      v1.forEach(function (id) { if (giltigtId(id) && ut[id] !== "found") rapport.konflikter.push({ id: id, v1: "found", v2: ut[id] || "unknown" }); });
+    } else {
+      v1.forEach(function (id) { if (giltigtId(id)) { ut[id] = "found"; rapport.v1++; } else rapport.ogiltiga++; });
+    }
     Object.keys(ut).forEach(function (id) { rapport[ut[id]]++; });
     rapport.poster = ut;
     return rapport;
