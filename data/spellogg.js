@@ -19,7 +19,16 @@ window.SPELLOGG = {
     plattform: "PS5",
     utgava: "Ultimate Edition",
     kallfil: "GTA6-avlasning-komplett-2026-12-01.txt",
-    senaste: "kvall"
+    senaste: "kvall",
+    sidversion: "2.0.0"
+  },
+
+  /* Kravens vikt i spelets procent (procentenheter, summa 100). Spelet visar inte vikterna: de kommer från
+     GTABase och PowerPyx 100 %-guider (via researchpaketet 2026-12-02). Kontroll: vikt × min(har/av, 1) summerat
+     blir 71,4992 %, och spelet visar 71,5 %. Används bara för "störst potential", aldrig för att ändra spelets siffra. */
+  vikter: {
+    kalla: "slutsats",
+    not: "Vikterna kommer från två guider och stämmer med din avläsning (71,4992 % mot spelets 71,5 %). Spelet visar dem inte."
   },
 
   versioner: [
@@ -93,43 +102,43 @@ window.SPELLOGG = {
 
   /* Stats > General > 100% Completion. enhet: "" = antal, "$" = dollar, "%" = procent. */
   kategorier: [
-    { id: "story", grupp: "Story & Tasks", namn: "Story Completion", har: 100, av: 100, enhet: "%", kalla: "avläst" },
-    { id: "optional", grupp: "Story & Tasks", namn: "Optional Tasks Completed", har: 100, av: 100, enhet: "", kalla: "avläst" },
-    { id: "gang", grupp: "Story & Tasks", namn: "Gang Operations Cleared", har: 12, av: 39, enhet: "", kalla: "avläst" },
-    { id: "bankjobs", grupp: "Story & Tasks", namn: "Bank Jobs Fully Completed", har: 1, av: 22, enhet: "", kalla: "avläst" },
-    { id: "payday", grupp: "Story & Tasks", namn: "Payday Loan Jobs Fully Completed", har: 1, av: 7, enhet: "", kalla: "avläst" },
-    { id: "smash", grupp: "Story & Tasks", namn: "Smash 'n' Grabs Fully Completed", har: 8, av: 34, enhet: "", kalla: "avläst" },
-    { id: "stickups", grupp: "Story & Tasks", namn: "Stick Ups Fully Completed", har: 10, av: 50, enhet: "", kalla: "avläst" },
-    { id: "narcotics", grupp: "Story & Tasks", namn: "Narcotics Fenced", har: 100000, av: 100000, enhet: "$", kalla: "avläst" },
-    { id: "jewelry", grupp: "Story & Tasks", namn: "Jewelry Fenced", har: 48630, av: 100000, enhet: "$", kalla: "avläst" },
-    { id: "bills", grupp: "Story & Tasks", namn: "Marked Bills Fenced", har: 135240, av: 250000, enhet: "$", kalla: "avläst" },
-    { id: "vaults", grupp: "Story & Tasks", namn: "Vaults Hit", har: 0, av: 8, enhet: "", kalla: "avläst" },
-    { id: "vehfenced", grupp: "Story & Tasks", namn: "Vehicles Fenced", har: 200000, av: 200000, enhet: "$", kalla: "avläst" },
+    { id: "story", grupp: "Story & Tasks", namn: "Story Completion", har: 100, av: 100, enhet: "%", kalla: "avläst", vikt: 50 },
+    { id: "optional", grupp: "Story & Tasks", namn: "Optional Tasks Completed", har: 100, av: 100, enhet: "", kalla: "avläst", vikt: 6 },
+    { id: "gang", grupp: "Story & Tasks", namn: "Gang Operations Cleared", har: 12, av: 39, enhet: "", kalla: "avläst", vikt: 3 },
+    { id: "bankjobs", grupp: "Story & Tasks", namn: "Bank Jobs Fully Completed", har: 1, av: 22, enhet: "", kalla: "avläst", vikt: 2 },
+    { id: "payday", grupp: "Story & Tasks", namn: "Payday Loan Jobs Fully Completed", har: 1, av: 7, enhet: "", kalla: "avläst", vikt: 2 },
+    { id: "smash", grupp: "Story & Tasks", namn: "Smash 'n' Grabs Fully Completed", har: 8, av: 34, enhet: "", kalla: "avläst", vikt: 2 },
+    { id: "stickups", grupp: "Story & Tasks", namn: "Stick Ups Fully Completed", har: 10, av: 50, enhet: "", kalla: "avläst", vikt: 2 },
+    { id: "narcotics", grupp: "Story & Tasks", namn: "Narcotics Fenced", har: 100000, av: 100000, enhet: "$", kalla: "avläst", vikt: 2 },
+    { id: "jewelry", grupp: "Story & Tasks", namn: "Jewelry Fenced", har: 48630, av: 100000, enhet: "$", kalla: "avläst", vikt: 2 },
+    { id: "bills", grupp: "Story & Tasks", namn: "Marked Bills Fenced", har: 135240, av: 250000, enhet: "$", kalla: "avläst", vikt: 2 },
+    { id: "vaults", grupp: "Story & Tasks", namn: "Vaults Hit", har: 0, av: 8, enhet: "", kalla: "avläst", vikt: 2 },
+    { id: "vehfenced", grupp: "Story & Tasks", namn: "Vehicles Fenced", har: 200000, av: 200000, enhet: "$", kalla: "avläst", vikt: 2 },
 
-    { id: "kenton", grupp: "Exploration & Activities", namn: "Kenton Sets Completed", har: 5, av: 5, enhet: "", kalla: "avläst" },
-    { id: "cards", grupp: "Exploration & Activities", namn: "Collectible Card Sets Found", har: 0, av: 15, enhet: "", kalla: "avläst" },
-    { id: "waink", grupp: "Exploration & Activities", namn: "WAiNK Locations Scanned", har: 6, av: 100, enhet: "", kalla: "avläst" },
-    { id: "underwater", grupp: "Exploration & Activities", namn: "Underwater Discoveries Found", har: 6, av: 33, enhet: "", kalla: "avläst" },
-    { id: "magazines", grupp: "Exploration & Activities", namn: "Magazines, Books & Comics Found", har: 11, av: 30, enhet: "", kalla: "avvikelse" },
-    { id: "meditation", grupp: "Exploration & Activities", namn: "Meditation Spots Completed", har: 9, av: 15, enhet: "", kalla: "avvikelse" },
-    { id: "flamingos", grupp: "Exploration & Activities", namn: "Cocaine Flamingos Destroyed", har: 0, av: 100, enhet: "", kalla: "avläst" },
-    { id: "playlists", grupp: "Exploration & Activities", namn: "Unique Playlists Completed", har: 0, av: 2, enhet: "", kalla: "avvikelse" },
-    { id: "styles", grupp: "Exploration & Activities", namn: "Discovered Styles", har: 6, av: 70, enhet: "", kalla: "avläst" },
-    { id: "races", grupp: "Exploration & Activities", namn: "Unique Races Won", har: 2, av: 30, enhet: "", kalla: "avläst" },
-    { id: "racegold", grupp: "Exploration & Activities", namn: "Race Challenge Gold Medals", har: 0, av: 10, enhet: "", kalla: "avläst" },
-    { id: "shootgold", grupp: "Exploration & Activities", namn: "Shooting Range Gold Medals", har: 0, av: 42, enhet: "", kalla: "avläst" },
-    { id: "videogames", grupp: "Exploration & Activities", namn: "Video Games Played", har: 2, av: 4, enhet: "", kalla: "avläst" },
-    { id: "pool", grupp: "Exploration & Activities", namn: "Pool Opponents Defeated", har: 0, av: 5, enhet: "", kalla: "avvikelse" },
-    { id: "minigolf", grupp: "Exploration & Activities", namn: "Mini Golf Locations Played", har: 2, av: 2, enhet: "", kalla: "avläst" },
-    { id: "hoops", grupp: "Exploration & Activities", namn: "Basketball Hoops", har: 1, av: 90, enhet: "", kalla: "avvikelse" },
-    { id: "drones", grupp: "Exploration & Activities", namn: "Drone Time Trials Completed", har: 0, av: 42, enhet: "", kalla: "avläst" },
-    { id: "stunts", grupp: "Exploration & Activities", namn: "Stunts Completed", har: 3, av: 300, enhet: "", kalla: "avläst" },
-    { id: "challenges", grupp: "Exploration & Activities", namn: "Challenges Completed", har: 20, av: 70, enhet: "", kalla: "avläst" },
-    { id: "bret", grupp: "Exploration & Activities", namn: "Bret's Target Decks", har: 7, av: 15, enhet: "", kalla: "avläst" },
+    { id: "kenton", grupp: "Exploration & Activities", namn: "Kenton Sets Completed", har: 5, av: 5, enhet: "", kalla: "avläst", vikt: 1 },
+    { id: "cards", grupp: "Exploration & Activities", namn: "Collectible Card Sets Found", har: 0, av: 15, enhet: "", kalla: "avläst", vikt: 1 },
+    { id: "waink", grupp: "Exploration & Activities", namn: "WAiNK Locations Scanned", har: 6, av: 100, enhet: "", kalla: "avläst", vikt: 1 },
+    { id: "underwater", grupp: "Exploration & Activities", namn: "Underwater Discoveries Found", har: 6, av: 33, enhet: "", kalla: "avläst", vikt: 1 },
+    { id: "magazines", grupp: "Exploration & Activities", namn: "Magazines, Books & Comics Found", har: 11, av: 30, enhet: "", kalla: "avvikelse", vikt: 1 },
+    { id: "meditation", grupp: "Exploration & Activities", namn: "Meditation Spots Completed", har: 9, av: 15, enhet: "", kalla: "avvikelse", vikt: 1 },
+    { id: "flamingos", grupp: "Exploration & Activities", namn: "Cocaine Flamingos Destroyed", har: 0, av: 100, enhet: "", kalla: "avläst", vikt: 1 },
+    { id: "playlists", grupp: "Exploration & Activities", namn: "Unique Playlists Completed", har: 0, av: 2, enhet: "", kalla: "avvikelse", vikt: 1 },
+    { id: "styles", grupp: "Exploration & Activities", namn: "Discovered Styles", har: 6, av: 70, enhet: "", kalla: "avläst", vikt: 1 },
+    { id: "races", grupp: "Exploration & Activities", namn: "Unique Races Won", har: 2, av: 30, enhet: "", kalla: "avläst", vikt: 1 },
+    { id: "racegold", grupp: "Exploration & Activities", namn: "Race Challenge Gold Medals", har: 0, av: 10, enhet: "", kalla: "avläst", vikt: 1 },
+    { id: "shootgold", grupp: "Exploration & Activities", namn: "Shooting Range Gold Medals", har: 0, av: 42, enhet: "", kalla: "avläst", vikt: 1 },
+    { id: "videogames", grupp: "Exploration & Activities", namn: "Video Games Played", har: 2, av: 4, enhet: "", kalla: "avläst", vikt: 1 },
+    { id: "pool", grupp: "Exploration & Activities", namn: "Pool Opponents Defeated", har: 0, av: 5, enhet: "", kalla: "avvikelse", vikt: 1 },
+    { id: "minigolf", grupp: "Exploration & Activities", namn: "Mini Golf Locations Played", har: 2, av: 2, enhet: "", kalla: "avläst", vikt: 1 },
+    { id: "hoops", grupp: "Exploration & Activities", namn: "Basketball Hoops", har: 1, av: 90, enhet: "", kalla: "avvikelse", vikt: 1 },
+    { id: "drones", grupp: "Exploration & Activities", namn: "Drone Time Trials Completed", har: 0, av: 42, enhet: "", kalla: "avläst", vikt: 1 },
+    { id: "stunts", grupp: "Exploration & Activities", namn: "Stunts Completed", har: 3, av: 300, enhet: "", kalla: "avläst", vikt: 1 },
+    { id: "challenges", grupp: "Exploration & Activities", namn: "Challenges Completed", har: 20, av: 70, enhet: "", kalla: "avläst", vikt: 1 },
+    { id: "bret", grupp: "Exploration & Activities", namn: "Bret's Target Decks", har: 7, av: 15, enhet: "", kalla: "avläst", vikt: 1 },
 
-    { id: "basemodels", grupp: "Discovery", namn: "Base Model Vehicles", har: 182, av: 200, enhet: "", kalla: "avvikelse" },
-    { id: "weapons", grupp: "Discovery", namn: "Standard Issue Weapons", har: 50, av: 50, enhet: "", kalla: "avläst" },
-    { id: "animals", grupp: "Discovery", namn: "Animals", har: 73, av: 100, enhet: "", kalla: "avläst" }
+    { id: "basemodels", grupp: "Discovery", namn: "Base Model Vehicles", har: 182, av: 200, enhet: "", kalla: "avvikelse", vikt: 1 },
+    { id: "weapons", grupp: "Discovery", namn: "Standard Issue Weapons", har: 50, av: 50, enhet: "", kalla: "avläst", vikt: 1 },
+    { id: "animals", grupp: "Discovery", namn: "Animals", har: 73, av: 100, enhet: "", kalla: "avläst", vikt: 1 }
   ],
 
   /* Siffror som inte räknas i 100 %-listan men används i kort och på kartan. */
@@ -254,38 +263,40 @@ window.SPELLOGG = {
     { bild: "img/v11.jpg", namn: "'67 Dominator Buggy", typ: "Terrängbyggd muskelbil", mods: "Grå med gul rand och nummer 6, gula fälgar", gtaTown: { namn: "'67 Vapid Dominator Buggy", slug: "vapid-dominator-buggy-67" } },
     { bild: "img/v12.jpg", namn: "'90 Elegy", typ: "Driftbil", mods: "Lila och rosa animedekor, vinge", gtaTown: { namn: "'90 Annis Elegy", slug: "annis-elegy-90" } },
     { bild: "img/v13.jpg", namn: "Tempesta", typ: "Supersportbil", mods: "Neongrön och svart racingdekor, vinge", gtaTown: { namn: "Pegassi Tempesta", slug: "pegassi-tempesta" } },
-    { bild: "img/v14.jpg", namn: "'82 Ruiner", typ: "Sportkupé", mods: "Turkos med rosa fälgar och rosa rutor", gtaTown: null },
+    { bild: "img/v14.jpg", namn: "'82 Ruiner", typ: "Sportkupé", mods: "Turkos med rosa fälgar och rosa rutor", gtaTown: { namn: "'82 Imponte Ruiner", slug: "imponte-ruiner-82" } },
     { bild: "img/v15.jpg", namn: "SFB 1000", typ: "Sportmotorcykel", mods: "Lila metallic", gtaTown: { namn: "Nagasaki SFB 1000", slug: "nagasaki-sfb-1000" } },
     { bild: "img/v16.jpg", namn: "Speedo", typ: "Skåpbil", mods: "Olivgrön", gtaTown: { namn: "Vapid Speedo", slug: "vapid-speedo" } }
   ],
   garageNot: "Märket \"Mest använda fordonet\" kommer från den äldre statistikrapporten, inte från avläsningsfilen.",
 
   /* Jaktlistan: fordon Linus letar efter. status: "ver" verifierat, "rep" spelarrapport, "rum" rykte, "unv" overifierat. */
+  /* Jaktlistan. gtaTown = GTA Towns fordonskort (bild + fakta), slug kontrollerad på gtatown.com/garage/vehicles 2026-12-02.
+     not = vad kortet visar om det inte är exakt samma fordon. null = finns inte på GTA Town. */
   jakt: {
     fordon: [
-      { namn: "Karin Contender med gröna LED-whip lights", status: "unv", hittad: false },
+      { namn: "Karin Contender med gröna LED-whip lights", status: "unv", hittad: false, gtaTown: { namn: "Karin Contender", slug: "karin-contender", not: "grundmodellen, utan whip lights" } },
       { namn: "Vapid Caracara 4x4", status: "unv", hittad: false, gtaTown: { namn: "Vapid Caracara 4x4", slug: "vapid-caracara-4x4" } },
-      { namn: "Smuggler-varianter", status: "unv", hittad: false },
-      { namn: "Truth & Justice-varianter", status: "unv", hittad: false },
-      { namn: "Cultivator Sandking", status: "unv", hittad: false },
+      { namn: "Smuggler-varianter", status: "unv", hittad: false, gtaTown: { namn: "Smuggler Caracara", slug: "smuggler-caracara", not: "en av varianterna" } },
+      { namn: "Truth & Justice-varianter", status: "unv", hittad: false, gtaTown: { namn: "Truth & Justice Caracara", slug: "truth-justice-caracara", not: "en av varianterna. GTA Town har ingen bild på den här än" } },
+      { namn: "Cultivator Sandking", status: "unv", hittad: false, gtaTown: { namn: "Cultivator Sandking", slug: "cultivator-sandking", not: "GTA Town har ingen bild på den här än" } },
       { namn: "Vapid Marshall", status: "unv", hittad: false, gtaTown: { namn: "Vapid Marshall", slug: "vapid-marshall" } },
-      { namn: "Marshall Driveshaft", status: "unv", hittad: false },
-      { namn: "Marshall Beer Monster", status: "unv", hittad: false },
-      { namn: "Marshall Venomous", status: "unv", hittad: false },
-      { namn: "Western Searing Zombie Bobber", status: "unv", hittad: false },
-      { namn: "Vanessa's Pfister Growler", status: "unv", hittad: false, gtaTown: { namn: "Pfister Growler", slug: "pfister-growler" } },
-      { namn: "Canis Kamacho", status: "unv", hittad: false },
-      { namn: "Grotti Carbonizzare S", status: "unv", hittad: false, gtaTown: { namn: "Grotti Carbonizzare", slug: "grotti-carbonizzare" } }
+      { namn: "Marshall Driveshaft", status: "unv", hittad: false, gtaTown: { namn: "DriveShaft Marshall", slug: "driveshaft-marshall" } },
+      { namn: "Marshall Beer Monster", status: "unv", hittad: false, gtaTown: { namn: "Beer Monster Marshall", slug: "beer-monster-marshall", not: "GTA Town har ingen bild på den här än" } },
+      { namn: "Marshall Venomous", status: "unv", hittad: false, gtaTown: { namn: "Venomous Marshall", slug: "venomous-marshall", not: "GTA Town har ingen bild på den här än" } },
+      { namn: "Western Searing Zombie Bobber", status: "unv", hittad: false, gtaTown: { namn: "Searing Zombie Bobber", slug: "searing-zombie-bobber" } },
+      { namn: "Vanessa's Pfister Growler", status: "unv", hittad: false, gtaTown: { namn: "Vanessa's Growler", slug: "vanessas-growler" } },
+      { namn: "Canis Kamacho", status: "unv", hittad: false, gtaTown: { namn: "Canis Kamacho", slug: "canis-kamacho" } },
+      { namn: "Grotti Carbonizzare S", status: "unv", hittad: false, gtaTown: { namn: "Grotti Carbonizzare", slug: "grotti-carbonizzare", not: "grundmodellen, S-versionen finns inte som eget kort" } }
     ],
     flygplan: [
-      { namn: "Mammoth Dodo", status: "unv", hittad: false, wiki: "Dodo" },
-      { namn: "Lapwing Mallard", status: "unv", hittad: false, wiki: "Mallard" },
-      { namn: "Lapwing Streamer 216-C", status: "unv", hittad: false, wiki: "Streamer216" },
-      { namn: "Buckingham Luxor", status: "unv", hittad: false },
-      { namn: "Buckingham Shamal", status: "unv", hittad: false, wiki: "Shamal" },
-      { namn: "Buckingham Cellerica Shamal", status: "unv", hittad: false },
-      { namn: "Lapwing Nimbus", status: "unv", hittad: false, wiki: "Nimbus" },
-      { namn: "P-996 Lazer", status: "unv", hittad: false, wiki: "P-996 LAZER" }
+      { namn: "Mammoth Dodo", status: "unv", hittad: false, wiki: "Dodo", gtaTown: { namn: "Mammoth Dodo", slug: "mammoth-dodo" } },
+      { namn: "Lapwing Mallard", status: "unv", hittad: false, wiki: "Mallard", gtaTown: { namn: "Lapwing Mallard", slug: "lapwing-mallard" } },
+      { namn: "Lapwing Streamer 216-C", status: "unv", hittad: false, wiki: "Streamer216", gtaTown: { namn: "Lapwing Streamer 216-C", slug: "lapwing-streamer-216-c", not: "GTA Town har ingen bild på den här än" } },
+      { namn: "Buckingham Luxor", status: "unv", hittad: false, gtaTown: null },
+      { namn: "Buckingham Shamal", status: "unv", hittad: false, wiki: "Shamal", gtaTown: { namn: "Buckingham Shamal", slug: "buckingham-shamal" } },
+      { namn: "Buckingham Cellerica Shamal", status: "unv", hittad: false, gtaTown: { namn: "Cellerica Shamal", slug: "cellerica-shamal", not: "GTA Town har ingen bild på den här än" } },
+      { namn: "Lapwing Nimbus", status: "unv", hittad: false, wiki: "Nimbus", gtaTown: { namn: "Lapwing Nimbus", slug: "lapwing-nimbus" } },
+      { namn: "P-996 Lazer", status: "unv", hittad: false, wiki: "P-996 LAZER", gtaTown: { namn: "Hauners P-996 LAZER", slug: "hauners-p-996-lazer" } }
     ]
   },
 
@@ -297,27 +308,47 @@ window.SPELLOGG = {
 
   /* Kartans flikar. kind/typ = fält i Open GTA 6 Maps locations.json. ref = spelets siffra som visas bredvid räknaren. */
   kartflikar: [
-    { lank: "vehicle", namn: "Custom-bilar", kind: "vehicle", typ: "Standout vehicle", ref: "standout",
+    { lank: "vehicle", gtatown: "standout-cars", namn: "Custom-bilar", kind: "vehicle", typ: "Standout vehicle", ref: "standout",
       skillnad: "Källan har fler punkter än spelet räknar. Varför framgår inte av källan." },
-    { lank: "klockor", namn: "Klockor", kind: "other", typ: "Luxury Watch", ref: "watches",
+    { lank: "klockor", gtatown: "watches", namn: "Klockor", kind: "other", typ: "Luxury Watch", ref: "watches",
       skillnad: "Källan har fler punkter än spelet räknar. Varför framgår inte av källan." },
-    { lank: "cards", namn: "Cards", kind: "card", typ: null, ref: "cards",
+    { lank: "cards", gtatown: "cards", namn: "Cards", kind: "card", typ: null, ref: "cards",
       skillnad: "Spelet räknar set, kartan visar enskilda kort." },
     { lank: "meditation", namn: "Meditation Spots", kind: "meditation", typ: null, ref: "meditation",
       skillnad: "Källan har färre platser än spelet räknar. Den är inte komplett." },
-    { lank: "underwater", namn: "Underwater", kind: "underwater", typ: null, ref: "underwater",
+    { lank: "underwater", gtatown: "underwater-finds", namn: "Underwater", kind: "underwater", typ: null, ref: "underwater",
       skillnad: "Källan har inga punkter i kategorin än." },
-    { lank: "hunting", namn: "Djur", kind: "hunting", typ: null, ref: "animals",
+    { lank: "hunting", gtatown: "hunting", namn: "Djur", kind: "hunting", typ: null, ref: "animals",
       skillnad: "Källan visar jaktplatser och unika djur, spelet räknar alla arter. Bret's target decks saknas i källan än." },
-    { lank: "treasure", namn: "Skattvrak", kind: "treasure", typ: null, ref: "wrecksales", grupperaPerVrak: true,
+    { lank: "treasure", gtatown: "treasure", namn: "Skattvrak", kind: "treasure", typ: null, ref: "wrecksales", grupperaPerVrak: true,
       skillnad: "Kartan visar en punkt per vrak. Spelets siffra är sålda fynd från de två vrak som har osålt." },
     { lank: "bank", namn: "Banker", kind: "bank", typ: null, ref: "vaults",
       skillnad: "Källan visar banker och ATM, spelet räknar valv." },
-    { lank: "fishing", namn: "Fiske", kind: "fishing", typ: null, ref: "fishspecies",
+    { lank: "fishing", gtatown: "fishing", namn: "Fiske", kind: "fishing", typ: null, ref: "fishspecies",
       skillnad: "Källan visar fiskeplatser, spelet räknar fångade arter." },
-    { lank: "wyman", namn: "Wyman Car", kind: "other", typ: "Wyman Car", ref: "wyman",
+    { lank: "wyman", gtatown: "wyman-parts", namn: "Wyman Car", kind: "other", typ: "Wyman Car", ref: "wyman",
       skillnad: "Källan visar delarna till bilarna, flera per bil. Spelet räknar färdiga bilar." },
-    { lank: "weapon", namn: "Vapen", kind: "weapon", typ: "Unique Weapon", ref: "weaponvariants",
-      skillnad: "Källan har färre punkter än spelet räknar. Den är inte komplett." }
+    { lank: "weapon", gtatown: "unique-weapons", namn: "Vapen", kind: "weapon", typ: "Unique Weapon", ref: "weaponvariants",
+      skillnad: "Källan har färre punkter än spelet räknar. Den är inte komplett." },
+    /* Fler kategorier från Open GTA 6 Map (2026-12-02). Saknar skillnad = standardtexten om fler eller färre punkter. */
+    { lank: "flamingo", namn: "Cocaine Flamingos", kind: "flamingo", typ: null, ref: "flamingos" },
+    { lank: "hoop", namn: "Basketball Hoops", kind: "hoop", typ: null, ref: "hoops" },
+    { lank: "waink", namn: "WAiNK", kind: "waink", typ: null, ref: "waink" },
+    { lank: "magazine", namn: "Magazines, Books & Comics", kind: "magazine", typ: null, ref: "magazines" },
+    { lank: "gang", namn: "Gang Operations", kind: "gang", typ: null, ref: "gang" },
+    { lank: "smash", namn: "Smash 'n' Grabs", kind: "smash", typ: null, ref: "smash" },
+    { lank: "payday", namn: "Payday Loans", kind: "payday", typ: null, ref: "payday" },
+    { lank: "store", namn: "Stick Ups", kind: "store", typ: null, ref: "stickups",
+      skillnad: "Källan visar butiker som går att råna. Spelet räknar fullständigt klara rån." },
+    { lank: "race", namn: "Races", kind: "race", typ: null, ref: "races" },
+    { lank: "drone", namn: "Drone Time Trials", kind: "drone", typ: null, ref: "drones" },
+    { lank: "range", namn: "Shooting Ranges", kind: "range", typ: null, ref: "shootgold",
+      skillnad: "Källan visar skjutbanorna. Spelet räknar guldmedaljer i utmaningarna." },
+    { lank: "stunt", namn: "Stunt Jumps", kind: "stunt", typ: null, ref: "stunts",
+      skillnad: "Källan visar stunthopp. Spelets 300 gäller fyra stunttyper tillsammans." },
+    { lank: "playlist", namn: "Unique Playlists", kind: "playlist", typ: null, ref: "playlists",
+      skillnad: "Källan visar platser för spellistorna. Spelet räknar fullföljda spellistor." },
+    { lank: "arcade", namn: "Arkad, biljard, minigolf", kind: "arcade", typ: null, ref: "videogames",
+      skillnad: "Källan samlar arkadspel, biljard och minigolf. Siffran är Video Games Played." }
   ]
 };

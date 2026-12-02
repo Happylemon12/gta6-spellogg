@@ -1,4 +1,4 @@
-/* GTA 6 Spellogg: flikar och rendering av Gör näst, Framsteg och Garage.
+/* GTA 6 Spellogg 2.0 (LEONIDA): flikar och rendering av Översikt, 100 %, Fordon och Mer. Kartan finns i karta.js.
    Alla siffror hämtas ur window.SPELLOGG (data/spellogg.js). Inga siffror skrivs här. */
 (function () {
   "use strict";
@@ -9,153 +9,317 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   };
+  var minne = function (k, v) {
+    try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { /* utan lagring */ }
+    return null;
+  };
   // Samma talformat som i spelet: 3,565,645
   var tal = function (n) { return Number(n).toLocaleString("en-US"); };
-  var varde = function (k, n) {
-    if (k.enhet === "$") return "$" + tal(n);
-    return tal(n);
-  };
+  var varde = function (k, n) { return k.enhet === "$" ? "$" + tal(n) : k.enhet === "%" ? n + " %" : tal(n); };
   var andel = function (k) { return k.av ? Math.min(1, k.har / k.av) : 0; };
-  var procent = function (k) {
-    return (andel(k) * 100).toLocaleString("en-US", { maximumFractionDigits: 1 }) + " %";
-  };
+  var procent = function (k) { return (andel(k) * 100).toLocaleString("sv-SE", { maximumFractionDigits: 1 }) + " %"; };
+  var pe = function (x) { return x.toLocaleString("sv-SE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
   var KALLA = { "avläst": "avlast", "slutsats": "slutsats", "avvikelse": "avvikelse", "egen": "egen" };
-  var chip = function (kalla) {
-    return '<span class="chip k-' + (KALLA[kalla] || "egen") + '">' + esc(kalla) + "</span>";
-  };
-  var stapel = function (k, klass) {
-    return '<div class="stapel' + (klass ? " " + klass : "") + (andel(k) >= 1 ? " klar" : "") + '" role="img" aria-label="' + esc(procent(k)) +
-      '"><div style="width:' + (andel(k) * 100).toFixed(2) + '%"></div></div>';
-  };
+  var chip = function (kalla) { return '<span class="chip k-' + (KALLA[kalla] || "egen") + '">' + esc(kalla) + "</span>"; };
+  var bar = function (a) { return '<span class="bar' + (a >= 1 ? " klar" : "") + '"><i style="width:' + (Math.min(1, a) * 100).toFixed(1) + '%"></i></span>'; };
   var allt = S.kategorier.concat(S.ovrigt);
   var hitta = function (id) { return allt.filter(function (k) { return k.id === id; })[0]; };
-  var VF = { pengar: "Pengar", fordon: "Sällsynt fordon", utmaning: "Lätt utmaning", samlar: "Samlarobjekt" };
+  // Återstående vikt i spelets procent (procentenheter). Bara en prioritering, ändrar aldrig spelets siffra.
+  var kvarPE = function (k) { return (k.vikt || 0) * (1 - andel(k)); };
   var VER = {};
   S.versioner.forEach(function (v) { VER[v.id] = v; });
-  // "2026-12-01 kväll, ca kl. 19:20–19:55" eller "2026-12-01 morgon, klockslag saknas"
   var nar = function (v) { return v.datum + " " + v.del + ", " + (v.tid || "klockslag saknas"); };
+  var klar = S.kategorier.filter(function (k) { return andel(k) >= 1; });
+  var paborjad = S.kategorier.filter(function (k) { var a = andel(k); return a > 0 && a < 1; });
+  var ejPaborjad = S.kategorier.filter(function (k) { return andel(k) === 0; });
+  var kvar = S.kategorier.filter(function (k) { return andel(k) < 1; });
+  var potential = kvar.slice().sort(function (a, b) { return kvarPE(b) - kvarPE(a) || a.namn.localeCompare(b.namn); });
+  var kartaFor = function (id) { return S.kartflikar.filter(function (f) { return f.ref === id; }); };
 
-  /* ---------- Gör näst ---------- */
-  function ruta(etikett, vardeTxt, under, kalla) {
-    return '<div class="ruta"><span>' + esc(etikett) + "</span><b>" + esc(vardeTxt) + "</b>" +
-      (under ? "<i>" + esc(under) + "</i>" : "") + (kalla ? '<div class="chips">' + chip(kalla) + "</div>" : "") + "</div>";
+  function ring(a, storlek, text) {
+    var r = 50, o = 2 * Math.PI * r;
+    return '<svg class="ring" width="' + storlek + '" height="' + storlek + '" viewBox="0 0 120 120" role="img" aria-label="' + esc(text) + '">' +
+      '<circle class="rb" cx="60" cy="60" r="' + r + '" stroke-width="12"/>' +
+      '<circle class="rf" cx="60" cy="60" r="' + r + '" stroke-width="12" stroke-dasharray="' + (o * a).toFixed(1) + " " + o.toFixed(1) + '" transform="rotate(-90 60 60)"/>' +
+      '<text x="60" y="68" text-anchor="middle" font-size="25">' + esc(text) + "</text></svg>";
   }
-  function renderGor() {
-    $("gorRutor").innerHTML =
-      ruta(S.total.namn, S.total.procent.toFixed(1) + " %", "", S.total.kalla) +
-      ruta("Speltid", S.speltid.totalt, "", S.speltid.kalla) +
-      ruta(S.pengar.totalEarned.namn, "$" + tal(S.pengar.totalEarned.belopp), "", S.pengar.totalEarned.kalla);
-    var flikar = {};
-    S.kartflikar.forEach(function (f) { flikar[f.lank] = f; });
-    $("gorKort").innerHTML = S.gorNast.map(function (g) {
+  var procentTxt = S.total.procent.toLocaleString("sv-SE", { minimumFractionDigits: 1 }) + " %";
+  var avlast = "Avläst i spelet " + S.meta.avlast;
+
+  /* ---------- Översikt ---------- */
+  function renderOversikt() {
+    $("ovRing").innerHTML = '<div class="rad1">' + ring(S.total.procent / 100, 112, procentTxt) +
+      "<div><h2>Road to 100 %</h2><p class=\"kalla\">" + esc(avlast) + " · build " + esc(S.meta.build) + "</p></div></div>" +
+      '<div class="tre"><div><b>' + klar.length + "</b><span>klara</span></div><div><b>" + paborjad.length + "</b><span>påbörjade</span></div><div><b>" +
+      ejPaborjad.length + "</b><span>ej påbörjade</span></div></div>" +
+      '<dl class="ov-fakta"><dt>Speltid</dt><dd>' + esc(S.speltid.totalt) + "</dd><dt>" + esc(S.pengar.totalEarned.namn) + "</dt><dd>$" +
+      tal(S.pengar.totalEarned.belopp) + "</dd><dt>Fordon i garaget med bild</dt><dd>" + S.garage.length + "</dd></dl>";
+    $("ovRek").innerHTML = potential.slice(0, 3).map(function (k) {
+      return '<a href="#hundra?krav=' + encodeURIComponent(k.id) + '"><span>' + esc(k.namn) + "<small>" + esc(varde(k, k.har)) + " / " + esc(varde(k, k.av)) +
+        "</small></span><span class=\"pp\">+" + pe(kvarPE(k)) + " p.e.</span></a>";
+    }).join("");
+    $("ovAlla").textContent = "Alla " + S.kategorier.length + " krav, " + kvar.length + " kvar";
+    var VF = { pengar: "Pengar", fordon: "Fordon", utmaning: "Lätt", samlar: "Samla" };
+    $("ovPlan").innerHTML = S.gorNast.map(function (g) {
       var k = hitta(g.ref);
-      var f = g.karta && flikar[g.karta];
-      return '<article class="gk vf-' + esc(g.varfor) + '">' +
-        '<div class="gk-top"><span class="vf">' + esc(VF[g.varfor]) + '</span><span class="gk-num">' +
-        varde(k, k.har) + " / " + varde(k, k.av) + "</span></div>" +
-        "<h3>" + esc(g.rubrik) + "</h3><p>" + esc(g.text) + "</p>" + stapel(k) +
-        '<div class="fot"><div class="chips">' + chip(k.kalla) + (k.notKort ? '<span class="not-kort">' + esc(k.notKort) + "</span>" : "") + "</div>" +
-        (f ? '<a class="knapp" href="#karta?lager=' + encodeURIComponent(f.lank) + '">Visa på kartan</a>'
-           : '<span class="not">Finns inte på kartan</span>') +
-        "</div></article>";
+      var mal = g.karta ? "#karta?lager=" + encodeURIComponent(g.karta) : "#hundra?krav=" + encodeURIComponent(g.ref);
+      return '<a href="' + mal + '"><span>' + esc(g.rubrik) + "<small>" + (k ? esc(varde(k, k.har)) + " / " + esc(varde(k, k.av)) : "") + "</small></span><span class=\"vf\">" + esc(VF[g.varfor] || "") + "</span></a>";
     }).join("");
   }
 
-  /* ---------- Framsteg ---------- */
-  // Skiljer sig det senaste värdet från baslinjen? null = finns inte i baslinjen, alltså inte jämfört.
-  function skiljer(k) {
-    var b = S.baslinje.varden[k.id];
-    if (!b) return null;
-    return b[0] !== k.har || b[1] !== k.av;
-  }
-  // Värden som inte lästes i den senaste versionen märks med datum och tid för när de lästes.
-  function versionChip(version) {
-    return version === S.meta.senaste ? "" : '<span class="chip k-morgon">senast avläst ' + esc(nar(VER[version])) + "</span>";
-  }
-  function rad(k) {
-    var x = k.enhet === "%" ? k.har.toFixed(1) + " %" : varde(k, k.har) + " av " + varde(k, k.av);
-    var b = S.baslinje.varden[k.id];
-    return '<div class="rad"><span class="n">' + esc(k.namn) + (k.kalla !== "avläst" ? chip(k.kalla) : "") + versionChip(k.version || S.meta.senaste) +
-      '</span><span class="x">' + esc(x) + '</span><span class="p">' + procent(k) + "</span>" + stapel(k) +
-      (skiljer(k) ? '<span class="under">I baslinjen: ' + varde(k, b[0]) + " av " + varde(k, b[1]) + "</span>" : "") + "</div>";
-  }
-  function renderFramsteg() {
-    var t = S.total;
-    $("frTotal").innerHTML = '<b id="frTal">' + t.procent.toFixed(1) + " %</b><span>" + esc(t.namn) + "</span>" +
-      stapel({ har: t.procent, av: 100 }) + '<div class="chips" style="justify-content:center">' + chip(t.kalla) + "</div>";
-    var sp = S.speltid;
-    $("frTid").innerHTML = ruta("Speltid", sp.totalt, "Tillsammans " + sp.tillsammans, sp.kalla) +
-      ruta("Som Jason", sp.jason, "", sp.kalla) + ruta("Som Lucia", sp.lucia, "", sp.kalla);
-    var p = S.pengar;
-    $("frPengar").innerHTML = ruta(p.totalEarned.namn, "$" + tal(p.totalEarned.belopp), "", p.totalEarned.kalla) +
-      ruta("Kartvyn", p.kartvyn.map(function (v) { return "$" + tal(v.belopp); }).join(" · "),
-        p.kartvyn.map(function (v) { return v.ikon; }).join(" · "), p.kartvyn[0].kalla) +
-      ruta("BuckMe-ränta", "$" + tal(p.buckmeRanta.belopp), p.buckmeRanta.namn, p.buckmeRanta.kalla);
-    $("frPengarNot").textContent = p.kartvynNot;
-
-    // Versioner: jämför baslinjen med de senaste värdena. Inget kallas oförändrat utan den här jämförelsen.
-    var nu = VER[S.meta.senaste], bas = VER[S.baslinje.version];
-    var ids = Object.keys(S.baslinje.varden), lika = 0;
-    ids.forEach(function (id) { if (!skiljer(hitta(id))) lika++; });
-    $("frVersion").innerHTML = "<b>Visar:</b> " + esc(nu.namn) + ", " + esc(nar(nu)) + ". " +
-      "<b>Jämfört med:</b> " + esc(bas.namn) + ", " + esc(nar(bas)) + " (" + esc(bas.kalla) + "): " +
-      lika + " av " + ids.length + " jämförda värden är lika" + (lika < ids.length ? ", " + (ids.length - lika) + " skiljer sig och är märkta" : "") +
-      ". " + S.total.namn + " " + (S.baslinje.total === S.total.procent ? "är lika i båda" : "var " + S.baslinje.total.toFixed(1) + " % i baslinjen") +
-      ". Övriga värden finns bara i en version och är inte jämförda. " + esc(bas.not);
-
-    // Ekonomi: finns bara i baslinjen.
-    var e = S.ekonomi, storst = Math.max.apply(null, e.utgifter.map(function (u) { return u.belopp; }));
-    $("frEko").innerHTML = '<div class="eko-top"><h3>Ekonomi</h3>' + versionChip(e.version) + "</div>" +
-      '<div class="eko-sum"><span>' + esc(e.totalSpent.namn) + "</span><b>$" + tal(e.totalSpent.belopp) + "</b></div>" +
-      e.utgifter.map(function (u) {
-        return '<div class="eko-rad"><span>' + esc(u.namn) + "</span><b>$" + tal(u.belopp) + '</b><div class="stapel pengar"><div style="width:' +
-          (u.belopp / storst * 100).toFixed(2) + '%"></div></div></div>';
-      }).join("");
-
-    // 1. Spelets 100 %-krav
-    var sorterat = S.kategorier.slice().sort(function (a, b) {
-      return andel(a) - andel(b) || b.av - a.av || a.namn.localeCompare(b.namn);
+  /* ---------- 100 % ---------- */
+  var H = { filter: "kvar", sort: "vikt", oppen: null };
+  function renderHundraSid() {
+    $("huSum").innerHTML = '<div class="rad1">' + ring(S.total.procent / 100, 96, procentTxt) + "<div><h2>" + S.kategorier.length + " krav</h2>" +
+      '<p class="kalla">' + klar.length + " klara · " + paborjad.length + " påbörjade · " + ejPaborjad.length + " ej påbörjade</p></div></div>" +
+      '<p class="kalla" style="margin-top:10px">' + esc(avlast) + ". Kartbockar ändrar aldrig de här siffrorna; bara en ny avläsning gör det.</p>";
+    $("huPot").innerHTML = potential.slice(0, 7).map(function (k) {
+      return '<li><a href="#hundra?krav=' + encodeURIComponent(k.id) + '">' + esc(k.namn) + "</a><b>" + pe(kvarPE(k)) + "</b></li>";
+    }).join("");
+    $("huVikt").innerHTML = "Procentenheter kvar enligt kravens vikt. Säger inget om tid. " + chip(S.vikter.kalla) + " " + esc(S.vikter.not);
+    var antal = { kvar: kvar.length, alla: S.kategorier.length, klara: klar.length };
+    var namn = { kvar: "Återstår", alla: "Alla", klara: "Klara" };
+    Array.prototype.forEach.call($("huFilter").children, function (b) {
+      var f = b.getAttribute("data-f");
+      b.textContent = namn[f] + " " + antal[f];
     });
-    var kvar = sorterat.filter(function (k) { return andel(k) < 1; });
-    var klart = sorterat.filter(function (k) { return andel(k) >= 1; });
-    $("frRader").innerHTML = kvar.map(rad).join("");
-    $("frKlart").innerHTML = klart.map(rad).join("");
-    $("frKlartSum").textContent = "Klart (" + klart.length + ")";
-    $("frUtanfor").innerHTML = S.ovrigt.filter(function (k) { return k.utanforListan; }).map(rad).join("");
+  }
+  function kravDetalj(k) {
+    var delar = [];
+    var rest = k.av - k.har;
+    if (rest > 0) delar.push("<p>" + esc(varde(k, rest)) + " kvar. Vikt " + k.vikt + " p.e. i spelets procent, " + pe(kvarPE(k)) + " p.e. återstår.</p>");
+    else delar.push("<p>Klart. Vikt " + k.vikt + " p.e.</p>");
+    if (k.kalla !== "avläst") delar.push("<p>" + chip(k.kalla) + " " + (k.kalla === "avvikelse" ? "Två skärmar i spelet visar olika siffror, se Mer › Katalog." : "") + "</p>");
+    S.katalog.filter(function (c) { return c.krav === k.id; }).forEach(function (c) {
+      delar.push("<p>Hela samlingen i spelet: " + tal(c.har) + " av " + tal(c.av) + (c.not ? " (" + esc(c.not) + ")" : "") + ".</p>");
+    });
+    if (k.notKort) delar.push("<p>" + esc(k.notKort) + "</p>");
+    kartaFor(k.id).forEach(function (f) {
+      delar.push('<a class="knapp pri" href="#karta?lager=' + encodeURIComponent(f.lank) + '">Visa ' + esc(f.namn) + " på kartan</a>");
+    });
+    if (!kartaFor(k.id).length && rest > 0) delar.push('<span class="kalla">Inga kartpunkter för det här kravet än. Följ listan i spelets Progress-meny.</span>');
+    return '<div class="detalj">' + delar.join("") + "</div>";
+  }
+  function renderHundraLista() {
+    var urval = S.kategorier.filter(function (k) {
+      return H.filter === "alla" || (H.filter === "kvar" ? andel(k) < 1 : andel(k) >= 1);
+    });
+    var sort = {
+      vikt: function (a, b) { return kvarPE(b) - kvarPE(a) || andel(a) - andel(b); },
+      nara: function (a, b) { return andel(b) - andel(a); },
+      spel: function () { return 0; }
+    }[H.sort];
+    var grupper = [];
+    S.kategorier.forEach(function (k) { if (grupper.indexOf(k.grupp) < 0) grupper.push(k.grupp); });
+    $("huLista").innerHTML = grupper.map(function (g) {
+      var rader = urval.filter(function (k) { return k.grupp === g; }).sort(sort);
+      if (!rader.length) return "";
+      var vikt = S.kategorier.filter(function (k) { return k.grupp === g; }).reduce(function (s, k) { return s + k.vikt; }, 0);
+      return '<div class="grupp"><span>' + esc(g) + "</span><span>" + vikt + " p.e. totalt</span></div>" + rader.map(function (k) {
+        var oppen = H.oppen === k.id, a = andel(k);
+        return '<div class="krav' + (a >= 1 ? " klar" : "") + '"' + (oppen ? " data-oppen" : "") + ' id="krav-' + esc(k.id) + '">' +
+          '<button type="button" data-krav="' + esc(k.id) + '" aria-expanded="' + oppen + '"><span class="n">' + esc(k.namn) + "</span>" + bar(a) +
+          '<span class="t">' + esc(varde(k, k.har)) + " / " + esc(varde(k, k.av)) + '</span><span class="v">' + (a >= 1 ? "klar" : "+" + pe(kvarPE(k))) + "</span></button>" +
+          (oppen ? kravDetalj(k) : "") + "</div>";
+      }).join("");
+    }).join("") || '<p class="kalla">Inga krav i det här urvalet.</p>';
+  }
+  $("huFilter").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-f]");
+    if (!b) return;
+    H.filter = b.getAttribute("data-f");
+    Array.prototype.forEach.call(this.children, function (x) { x.setAttribute("aria-pressed", x === b); });
+    renderHundraLista();
+  });
+  $("huSort").addEventListener("change", function () { H.sort = this.value; renderHundraLista(); });
+  $("huLista").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-krav]");
+    if (!b) return;
+    var id = b.getAttribute("data-krav");
+    H.oppen = H.oppen === id ? null : id;
+    renderHundraLista();
+  });
+  function oppnaKrav(id) {
+    var k = hitta(id);
+    if (!k || !k.grupp) return;
+    H.oppen = id;
+    if (H.filter === "klara" && andel(k) < 1 || H.filter === "kvar" && andel(k) >= 1) {
+      H.filter = "alla";
+      Array.prototype.forEach.call($("huFilter").children, function (x) { x.setAttribute("aria-pressed", x.getAttribute("data-f") === "alla"); });
+    }
+    renderHundraLista();
+    var el = $("krav-" + id);
+    if (el) setTimeout(function () { el.scrollIntoView({ block: "center" }); }, 0);
+  }
 
-    // 2. Hela katalogen
-    $("frKatalog").innerHTML = S.katalog.map(function (k) {
+  /* ---------- Fordon ---------- */
+  var F = { lista: "garage", vald: null };
+  var BIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16v-4l2.5-5h13L21 12v4M3 16h18M7 16v2M17 16v2"/></svg>';
+  var STATUS = { ver: "Verifierat", rep: "Spelarrapport", rum: "Rykte", unv: "Overifierat" };
+  var jakt = function () { return S.jakt.fordon.map(function (j) { j.slag = "Fordon"; return j; }).concat(S.jakt.flygplan.map(function (j) { j.slag = "Flyg"; return j; })); };
+  // Samma modell kan stå både i garaget och på jaktlistan (Karin Contender), så nyckeln bär listans namn: "garage:slug" eller "jakt:slug".
+  var slugFor = function (f, i) { return (f.gtaTown && f.gtaTown.slug) || f.slug || ("nr" + i); };
+  var nyckel = function (f, i, typ) { return typ + ":" + slugFor(f, i); };
+  function bilKort(f, i, typ) {
+    var id = nyckel(f, i, typ);
+    var bild = f.bild ? '<img src="' + esc(f.bild) + '" alt="' + esc(f.namn) + '" loading="lazy"' + (f.bildFokus ? ' style="object-position:' + esc(f.bildFokus) + '"' : "") + ">"
+      : '<span class="ingen">' + BIL + "<span>Ingen egen bild än</span></span>";
+    var under = typ === "garage" ? esc(f.typ) + (f.marke ? " · " + esc(f.marke) : "")
+      : esc(f.slag) + (f.wiki ? " · " + esc(f.wiki) : "");
+    var st = typ === "jakt" ? '<span class="st' + (f.hittad ? " hittad" : "") + '">' + esc(f.hittad ? "Hittad" : STATUS[f.status] || "") + "</span>" : "";
+    return '<button type="button" class="bil" data-bil="' + esc(id) + '" aria-pressed="' + (F.vald === id) + '">' + bild +
+      '<span class="tx"><h3>' + esc(f.namn) + "</h3><small>" + under + "</small>" + st + "</span></button>";
+  }
+  function renderFordon() {
+    var listor = [["garage", "Mitt garage", S.garage.length], ["jakt", "Jaktlista", jakt().length], ["katalog", "Katalog", null]];
+    $("fFlikar").innerHTML = listor.map(function (l) {
+      return '<button type="button" data-lista="' + l[0] + '" aria-pressed="' + (F.lista === l[0]) + '">' + l[1] + (l[2] !== null ? " " + l[2] : "") + "</button>";
+    }).join("");
+    var yta = $("fYta");
+    if (F.lista === "garage") {
+      yta.innerHTML = '<div class="fk">' + S.garage.map(function (f, i) { return bilKort(f, i, "garage"); }).join("") + "</div>" +
+        '<p class="kalla" style="margin-top:12px">Egna bilder från statistikrapporten. ' + esc(S.garageNot) + "</p>";
+    } else if (F.lista === "jakt") {
+      yta.innerHTML = '<div class="fgrupp">Fordon</div><div class="fk">' + S.jakt.fordon.map(function (f, i) { f.slag = "Fordon"; return bilKort(f, i, "jakt"); }).join("") + "</div>" +
+        '<div class="fgrupp">Flyg</div><div class="fk">' + S.jakt.flygplan.map(function (f, i) { f.slag = "Flyg"; return bilKort(f, 100 + i, "jakt"); }).join("") + "</div>" +
+        '<p class="kalla" style="margin-top:12px">Saker jag letar efter, inte bekräftade fakta.</p>';
+    } else {
+      var kat = S.fordonskatalogen;
+      var rad = function (k) {
+        return '<div class="rad"><span class="n">' + esc(k.namn) + (k.kalla && k.kalla !== "avläst" ? chip(k.kalla) : "") + '</span><span class="x">' + tal(k.har) + " av " + tal(k.av) +
+          '</span><span class="p">' + procent(k) + "</span>" + bar(andel(k)) + "</div>";
+      };
+      yta.innerHTML = '<div class="m-grid"><section class="panel"><h2>Per klass</h2><p class="kalla">Upptäckta i katalogen: ' + tal(kat.har) + " av " + tal(kat.av) + ". " + esc(kat.not) + "</p>" +
+        '<div class="rader">' + S.fordonsklasser.map(rad).join("") + "</div></section>" +
+        '<section class="panel"><h2>Standout Vehicles</h2><div class="rader">' + S.standout.map(rad).join("") + '</div><p class="kalla" style="margin-top:8px">' + esc(S.standoutNot) + "</p></section></div>";
+    }
+    renderProfil();
+  }
+  // id är en listnyckel ("garage:slug", "jakt:slug") eller en ren slug från en länk (#fordon?modell=slug).
+  // En ren slug söks i garaget först, sedan på jaktlistan. Första träffen gäller.
+  function hittaFordon(id) {
+    var alla = [];
+    S.garage.forEach(function (f, i) { alla.push({ f: f, typ: "garage", id: nyckel(f, i, "garage"), slug: slugFor(f, i) }); });
+    S.jakt.fordon.forEach(function (f, i) { alla.push({ f: f, typ: "jakt", id: nyckel(f, i, "jakt"), slug: slugFor(f, i) }); });
+    S.jakt.flygplan.forEach(function (f, i) { alla.push({ f: f, typ: "jakt", id: nyckel(f, 100 + i, "jakt"), slug: slugFor(f, 100 + i) }); });
+    return alla.filter(function (x) { return x.id === id; })[0] || alla.filter(function (x) { return x.slug === id; })[0] || null;
+  }
+  var SOM_FIL = location.protocol === "file:";
+  function renderProfil() {
+    var p = $("fProfil"), v = F.vald && F.lista !== "katalog" && hittaFordon(F.vald);
+    $("fYta").parentNode.classList.toggle("utan", !v);
+    if (!v) { p.hidden = true; p.innerHTML = ""; return; }
+    var f = v.f, g = f.gtaTown;
+    var rader = [];
+    if (g) rader.push(["Modell", esc(g.namn) + (g.not ? " (" + esc(g.not) + ")" : "")]);
+    if (v.typ === "garage") {
+      rader.push(["Typ", esc(f.typ)], ["Mina moddar", esc(f.mods)]);
+      if (f.marke) rader.push(["Märke", esc(f.marke)]);
+      rader.push(["Garage", '<span class="ph">Inte avläst än</span>']);
+    } else {
+      rader.push(["Slag", esc(f.slag)], ["Status", esc(f.hittad ? "Hittad" : STATUS[f.status] || "")]);
+      if (f.wiki) rader.push(["gta.wiki", "listar " + esc(f.wiki) + " i GTA VI"]);
+    }
+    p.innerHTML = '<button type="button" class="ik stang" data-stang aria-label="Stäng profilen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
+      (f.bild ? '<img src="' + esc(f.bild) + '" alt="' + esc(f.namn) + '"' + (f.bildFokus ? ' style="object-position:' + esc(f.bildFokus) + '"' : "") + ">" : '<div class="ingen">Ingen egen bild än. Rockstars bilder lägger vi inte in.</div>') +
+      "<h2>" + esc(f.namn) + "</h2>" +
+      "<dl>" + rader.map(function (r) { return "<dt>" + r[0] + "</dt><dd>" + r[1] + "</dd>"; }).join("") + "</dl>" +
+      (g ? '<div class="widget">Fakta och staplar finns i GTA Towns kort. Det laddas först när du ber om det.' +
+        '<div class="kv-rad"><button type="button" class="knapp" data-widget="' + esc(g.slug) + '">Visa GTA Towns kort</button>' +
+        '<a href="' + esc(S.gtaTown.sida + encodeURIComponent(g.slug)) + '" target="_blank" rel="noopener">Öppna på gtatown.com</a></div><div data-ruta></div></div>'
+        : '<p class="kalla">Finns inte på GTA Town.</p>');
+    p.hidden = false;
+  }
+  $("fFlikar").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-lista]");
+    if (!b) return;
+    F.lista = b.getAttribute("data-lista");
+    F.vald = null;
+    renderFordon();
+  });
+  $("fYta").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-bil]");
+    if (!b) return;
+    var id = b.getAttribute("data-bil");
+    F.vald = F.vald === id ? null : id;
+    Array.prototype.forEach.call($("fYta").querySelectorAll("button[data-bil]"), function (x) { x.setAttribute("aria-pressed", x.getAttribute("data-bil") === F.vald); });
+    renderProfil();
+  });
+  $("fProfil").addEventListener("click", function (e) {
+    if (e.target.closest("[data-stang]")) {
+      F.vald = null;
+      Array.prototype.forEach.call($("fYta").querySelectorAll("button[data-bil]"), function (x) { x.setAttribute("aria-pressed", "false"); });
+      renderProfil();
+      return;
+    }
+    var w = e.target.closest("button[data-widget]");
+    if (!w) return;
+    var ruta = $("fProfil").querySelector("[data-ruta]");
+    if (SOM_FIL) { ruta.innerHTML = '<p class="kalla">Kortet visas när sidan öppnas på webben. GTA Town tillåter inte inbäddning från en fil.</p>'; return; }
+    var f = document.createElement("iframe");
+    f.src = S.gtaTown.kort + encodeURIComponent(w.getAttribute("data-widget"));
+    f.title = "GTA Towns fordonskort";
+    f.loading = "lazy";
+    ruta.innerHTML = "";
+    ruta.appendChild(f);
+    w.remove();
+  });
+
+  /* ---------- Mer ---------- */
+  function staplar(rader) {
+    var max = Math.max.apply(null, rader.map(function (r) { return r.varde; })) || 1;
+    return '<div class="rader">' + rader.map(function (r) {
+      return '<div class="rad"><span class="n">' + esc(r.namn) + (r.chip || "") + '</span><span class="x"></span><span class="p">' + esc(r.text) + "</span>" + bar(r.varde / max) + "</div>";
+    }).join("") + "</div>";
+  }
+  function versionChip(version) {
+    return version === S.meta.senaste ? "" : '<span class="chip k-morgon">avläst ' + esc(nar(VER[version])) + "</span>";
+  }
+  var sek = function (t) { var d = String(t).split(":").map(Number); return d[0] * 3600 + d[1] * 60 + (d[2] || 0); };
+  function renderMer() {
+    var p = S.pengar, e = S.ekonomi, sp = S.speltid;
+    $("mEko").innerHTML =
+      '<section class="panel"><h2>Pengar</h2><div class="stor">$' + tal(p.totalEarned.belopp) + "<small>" + esc(p.totalEarned.namn) + "</small></div>" +
+      staplar([
+        { namn: p.totalEarned.namn, varde: p.totalEarned.belopp, text: "$" + tal(p.totalEarned.belopp) },
+        { namn: e.totalSpent.namn, varde: e.totalSpent.belopp, text: "$" + tal(e.totalSpent.belopp), chip: versionChip(e.version) },
+        { namn: "BuckMe-ränta", varde: p.buckmeRanta.belopp, text: "$" + tal(p.buckmeRanta.belopp) }
+      ]) +
+      '<h2 style="margin-top:18px">Kartvyns tre belopp</h2>' + staplar(p.kartvyn.map(function (v) { return { namn: v.ikon, varde: v.belopp, text: "$" + tal(v.belopp) }; })) +
+      '<p class="kalla" style="margin-top:8px">' + esc(p.kartvynNot) + "</p></section>" +
+      '<section class="panel"><h2>Vad pengarna gick till</h2><div class="stor">$' + tal(e.totalSpent.belopp) + "<small>" + esc(e.totalSpent.namn) + "</small>" + versionChip(e.version) + "</div>" +
+      staplar(e.utgifter.map(function (u) { return { namn: u.namn, varde: u.belopp, text: "$" + tal(u.belopp) }; })) + "</section>" +
+      '<section class="panel"><h2>Speltid</h2><div class="stor">' + esc(sp.totalt) + "<small>totalt</small></div>" +
+      staplar([{ namn: "Jason", varde: sek(sp.jason), text: sp.jason }, { namn: "Lucia", varde: sek(sp.lucia), text: sp.lucia }]) +
+      '<p class="kalla" style="margin-top:8px">Tillsammans ' + esc(sp.tillsammans) + ".</p></section>";
+    $("mKatalog").innerHTML = S.katalog.map(function (k) {
       var krav = hitta(k.krav);
-      return '<div class="rad"><span class="n">' + esc(k.namn) + (k.kalla !== "avläst" ? chip(k.kalla) : "") +
-        '</span><span class="x">' + tal(k.har) + " av " + tal(k.av) + '</span><span class="p">' + procent(k) + "</span>" +
-        stapel(k, "katalog") +
+      return '<div class="rad"><span class="n">' + esc(k.namn) + (k.kalla !== "avläst" ? chip(k.kalla) : "") + '</span><span class="x">' + tal(k.har) + " av " + tal(k.av) +
+        '</span><span class="p">' + procent(k) + "</span>" + bar(andel(k)) +
         '<span class="under">100 %-kravet: ' + esc(krav.namn) + " " + tal(krav.har) + " av " + tal(krav.av) + (k.not ? ". " + esc(k.not) : "") + "</span></div>";
     }).join("");
-
-    $("frAvv").innerHTML = S.avvikelser.map(function (a) {
-      return "<div><b>" + esc(a.sak) + "</b><span>Stats-sidan: <em>" + esc(a.stats) + "</em></span><span>Andra vyn: <em>" +
-        esc(a.annan) + "</em></span></div>";
+    $("mAvv").innerHTML = S.avvikelser.map(function (a) {
+      return "<div><b>" + esc(a.sak) + "</b><span>Stats-sidan: <em>" + esc(a.stats) + "</em></span><span>Andra vyn: <em>" + esc(a.annan) + "</em></span></div>";
     }).join("");
-    $("frAvvSum").textContent = "Alla avvikelser (" + S.avvikelser.length + ")";
-    renderBockar(false);
+    $("mAvvSum").textContent = "Där två skärmar i spelet visar olika siffror (" + S.avvikelser.length + ")";
+    var nu = VER[S.meta.senaste], bas = VER[S.baslinje.version];
+    $("mVersion").innerHTML = '<p>Visar ' + esc(nu.namn) + ", " + esc(nar(nu)) + ". Build " + esc(S.meta.build) + ", " + esc(S.meta.plattform) + ", " + esc(S.meta.utgava) + ".</p>" +
+      '<p class="kalla" style="margin-top:6px">Jämförs med ' + esc(bas.namn) + " (" + esc(nar(bas)) + "). " + esc(bas.not) + "</p>" +
+      '<p class="kalla" style="margin-top:6px">Sidans version ' + esc(S.meta.sidversion) + ".</p>";
+    $("mNollKat").innerHTML = S.kartflikar.map(function (f) { return '<option value="' + esc(f.lank) + '">' + esc(f.namn) + "</option>"; }).join("");
   }
-  // 3. Mina bockar på kartan: lokala i webbläsaren, räknas mot punkterna i källan.
   function renderBockar(misslyckades) {
     if (!window.KARTA) return;
     var flikar = {};
     S.kartflikar.forEach(function (f) { flikar[f.lank] = f; });
-    $("frBockar").innerHTML = window.KARTA.bockar().map(function (b) {
-      var f = flikar[b.lank], ref = hitta(f.ref), x, bar = "", under = "";
-      var spelet = "spelet " + tal(ref.har) + " / " + tal(ref.av) + " (" + ref.namn + ")";
+    $("mBockar").innerHTML = window.KARTA.bockar().map(function (b) {
+      var f = flikar[b.lank], ref = hitta(f.ref), x, under = "";
+      var spelet = "spelet " + tal(ref.har) + " / " + tal(ref.av);
       if (b.total === null) x = misslyckades ? "källan gick inte att nå" : "hämtar…";
-      else if (!b.total) { x = "saknas i källan"; under = spelet + ". " + f.skillnad; }
-      else {
-        x = b.h + " hittade · " + b.e + " ej hittade · " + b.o + " okända";
-        bar = stapel({ har: b.h, av: b.total }, "bock");
-        under = b.total + " punkter på kartan, " + spelet + "." + (b.total !== ref.av ? " " + f.skillnad : "");
-      }
-      return '<a class="rad lank" href="#karta?lager=' + encodeURIComponent(b.lank) + '"><span class="n">' + esc(b.namn) +
-        '</span><span class="x">' + esc(x) + '</span><span class="p">' + (b.total ? b.h + " / " + b.total : "–") + "</span>" + bar +
+      else if (!b.total) { x = "saknas i källan"; under = spelet; }
+      else { x = b.h + " hittade · " + b.e + " ej hittade · " + b.o + " okända"; under = b.total + " punkter på kartan, " + spelet + "."; }
+      return '<a class="rad lank" href="#karta?lager=' + encodeURIComponent(b.lank) + '"><span class="n">' + esc(b.namn) + '</span><span class="x">' + esc(x) +
+        '</span><span class="p">' + (b.total ? b.h + " / " + b.total : "–") + "</span>" + (b.total ? bar(b.h / b.total) : "") +
         (under ? '<span class="under">' + esc(under) + "</span>" : "") + "</a>";
     }).join("");
   }
@@ -165,109 +329,66 @@
     if (bockarLaddade || !window.KARTA) return;
     window.KARTA.ladda().then(function () { bockarLaddade = true; renderBockar(false); }, function () { renderBockar(true); });
   }
-  // Lugn intro: Total Completion räknas upp en gång.
-  var raknat = false;
-  function raknaUpp() {
-    var el = $("frTal");
-    if (raknat || !el) return;
-    raknat = true;
-    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    var mal = S.total.procent, start = null, langd = 900;
-    function steg(ts) {
-      if (start === null) start = ts;
-      var f = Math.min(1, (ts - start) / langd);
-      el.textContent = (mal * (1 - Math.pow(1 - f, 3))).toFixed(1) + " %";
-      if (f < 1) requestAnimationFrame(steg);
-    }
-    requestAnimationFrame(steg);
+  function merDel(del) {
+    Array.prototype.forEach.call($("mFlikar").children, function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-m") === del); });
+    ["eko", "stat", "inst"].forEach(function (d) { $("m-" + d).hidden = d !== del; });
+    if (del === "stat") laddaBockar();
   }
+  $("mFlikar").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-m]");
+    if (b) merDel(b.getAttribute("data-m"));
+  });
+  // Backup och nollställning: själva logiken ligger i karta.js och journal.js.
+  $("mSpara").addEventListener("click", function () { if (window.KARTA) window.KARTA.sparaBackup(); });
+  $("mLas").addEventListener("click", function () { $("mFil").click(); });
+  $("mFil").addEventListener("change", function (e) {
+    if (e.target.files[0] && window.KARTA) window.KARTA.lasBackup(e.target.files[0], $("mFraga"));
+    e.target.value = "";
+  });
+  $("mNoll").addEventListener("click", function () { if (window.KARTA) window.KARTA.nollstall($("mNollKat").value, $("mNollFraga")); });
 
-  /* ---------- Garage ---------- */
-  // GTA Towns fordonskort ligger bakom "Visa fakta" och hämtas först när det öppnas. Källänken syns alltid.
-  // GTA Town tillåter bara inbäddning från webbsidor, inte när sidan är öppnad som fil.
-  var SOM_FIL = location.protocol === "file:";
-  function fakta(g) {
-    var lank = '<a href="' + S.gtaTown.sida + encodeURIComponent(g.slug) + '" target="_blank" rel="noopener">' + esc(g.namn) + ": GTA 6 stats</a> on gtatown.com";
-    return '<details class="fakta" data-slug="' + esc(g.slug) + '" data-namn="' + esc(g.namn) + '"><summary>Visa fakta</summary>' +
-      '<div class="fakta-in"></div></details><p class="kalla">' + lank + "</p>";
-  }
-  function oppnaFakta(d) {
-    var ruta = d.querySelector(".fakta-in");
-    if (!d.open || ruta.firstChild) return;
-    if (SOM_FIL) {
-      ruta.innerHTML = '<div class="vk-fil">Kortet visas när sidan öppnas på webben. Här är sidan öppnad som fil, och då tillåter GTA Town inte inbäddning. Länken nedan fungerar.</div>';
-      return;
-    }
-    var f = document.createElement("iframe");
-    f.src = S.gtaTown.kort + encodeURIComponent(d.getAttribute("data-slug"));
-    f.title = d.getAttribute("data-namn") + ": GTA 6 stats";
-    f.loading = "lazy";
-    ruta.appendChild(f);
-  }
-  var STATUS = { ver: "Verifierat", rep: "Spelarrapport", rum: "Rykte", unv: "Overifierat" };
-  function jaktRad(j) {
-    return '<div class="j' + (j.hittad ? " hittad" : "") + '"><div><b>' + esc(j.namn) + "</b>" +
-      (j.wiki ? "<small>gta.wiki listar " + esc(j.wiki) + " i GTA VI</small>" : "") +
-      '</div><span class="chip s-' + esc(j.status) + '">' + esc(j.hittad ? "Hittad" : STATUS[j.status]) + "</span>" +
-      (j.gtaTown ? '<div class="j-fakta">' + fakta(j.gtaTown) + "</div>" : "") + "</div>";
-  }
-  function klassRad(k) {
-    return '<div class="rad"><span class="n">' + esc(k.namn) + (k.kalla && k.kalla !== "avläst" ? chip(k.kalla) : "") +
-      '</span><span class="x">' + tal(k.har) + " av " + tal(k.av) + '</span><span class="p">' + procent(k) + "</span>" + stapel(k) + "</div>";
-  }
-  function renderGarage() {
-    $("gaRubrik").textContent = "Mina " + S.garage.length + " fordon";
-    $("gaGrid").innerHTML = S.garage.map(function (b, i) {
-      var g = b.gtaTown;
-      return '<article class="bil"><a class="bild" href="' + esc(b.bild) + '" target="_blank" rel="noopener"><img src="' + esc(b.bild) +
-        '" alt="' + esc(b.namn) + ": " + esc(b.mods) + '" loading="lazy"' + (b.bildFokus ? ' style="object-position:' + esc(b.bildFokus) + '"' : "") + '></a><div class="t">' +
-        '<span class="nr">#' + (i + 1) + "</span><h3>" + esc(b.namn) + '</h3><div class="ty">' +
-        (g ? esc(g.namn) + " · " : "") + esc(b.typ) + "</div><p>" + esc(b.mods) + "</p>" +
-        (b.marke ? '<span class="marke">' + esc(b.marke) + "</span>" : "") +
-        (g ? (g.not ? "<p>" + esc(g.not) + "</p>" : "") + fakta(g) : "<p>Hittades inte på GTA Town</p>") +
-        "</div></article>";
-    }).join("");
-    $("gaNot").textContent = S.garageNot;
-    $("jaFordon").innerHTML = S.jakt.fordon.map(jaktRad).join("");
-    $("jaFlyg").innerHTML = S.jakt.flygplan.map(jaktRad).join("");
-    // toggle bubblar inte, därför lyssnar vi i fångstfasen.
-    $("p-garage").addEventListener("toggle", function (e) {
-      if (e.target.classList && e.target.classList.contains("fakta")) oppnaFakta(e.target);
-    }, true);
-    var kat = S.fordonskatalogen;
-    $("gaKatalogNot").textContent = "Upptäckta i katalogen: " + tal(kat.har) + " av " + tal(kat.av) + " platser. " + kat.not;
-    $("gaKlasser").innerHTML = S.fordonsklasser.map(klassRad).join("");
-    $("gaStandout").innerHTML = S.standout.map(klassRad).join("");
-    $("gaStandoutNot").textContent = S.standoutNot;
-  }
-
-  /* ---------- Flikar: #gor, #framsteg, #garage, #karta?lager=meditation ---------- */
-  var SIDOR = ["gor", "framsteg", "garage", "karta"];
+  /* ---------- Flikar ----------
+     #oversikt, #hundra?krav=id, #karta?lager=id, #fordon?modell=slug, #mer?del=inst.
+     Gamla adresser fungerar: #gor och #logg → Översikt, #framsteg → 100 %, #garage → Fordon. */
+  var SIDOR = ["oversikt", "hundra", "karta", "fordon", "mer"];
+  var ALIAS = { gor: "oversikt", logg: "oversikt", framsteg: "hundra", garage: "fordon" };
+  var NYCKEL_SIDA = "gta6-spellogg-sida";
   function route() {
     var h = location.hash.replace(/^#/, "");
     var delar = h.split("?");
-    var sida = SIDOR.indexOf(delar[0]) >= 0 ? delar[0] : SIDOR[0];
-    var lager = null;
-    (delar[1] || "").split("&").forEach(function (p) {
-      var kv = p.split("=");
-      if (kv[0] === "lager" && kv[1]) lager = decodeURIComponent(kv[1]);
+    var sida = ALIAS[delar[0]] || delar[0];
+    // Utan adress: öppna där jag var senast (oftast kartan när jag spelar).
+    if (SIDOR.indexOf(sida) < 0) sida = SIDOR.indexOf(minne(NYCKEL_SIDA)) >= 0 ? minne(NYCKEL_SIDA) : "oversikt";
+    var p = {};
+    (delar[1] || "").split("&").forEach(function (x) {
+      var kv = x.split("=");
+      if (kv[0] && kv[1]) p[kv[0]] = decodeURIComponent(kv[1]);
     });
+    minne(NYCKEL_SIDA, sida);
     SIDOR.forEach(function (s) { $("p-" + s).hidden = s !== sida; });
+    document.body.classList.toggle("pa-karta", sida === "karta");
     Array.prototype.forEach.call(document.querySelectorAll(".flikar a"), function (a) {
       if (a.getAttribute("data-sida") === sida) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
     });
-    window.scrollTo(0, 0);
-    if (sida === "framsteg") { raknaUpp(); laddaBockar(); }
-    if (sida === "karta" && window.KARTA) window.KARTA.visa(lager);
+    if (sida !== "karta") window.scrollTo(0, 0);
+    if (sida === "hundra" && p.krav) oppnaKrav(p.krav);
+    if (sida === "fordon" && p.modell && hittaFordon(p.modell)) {
+      var v = hittaFordon(p.modell);
+      F.lista = v.typ; F.vald = v.id; renderFordon();
+    }
+    if (sida === "mer") merDel(p.del || "eko");
+    if (sida === "karta" && window.KARTA) window.KARTA.visa(p.lager || null);
   }
 
-  $("datum").textContent = "Avläst " + S.meta.avlast + " · " + S.meta.plattform + " · " + S.meta.utgava;
-  $("fot").textContent = "Statistik avläst i spelet " + S.meta.avlast + " (Build " + S.meta.build +
-    "). Fordonsbilderna är mina egna. Jaktlistan är saker jag letar efter, inte bekräftade fakta.";
-  renderGor();
-  renderFramsteg();
-  renderGarage();
+  $("navMeta").innerHTML = "<b>" + esc(avlast) + "</b><br>Build " + esc(S.meta.build) + " · " + esc(S.meta.plattform) + "<br>Version " + esc(S.meta.sidversion);
+  $("fot").textContent = "Statistik avläst i spelet " + S.meta.avlast + " (build " + S.meta.build + "). Fordonsbilderna är mina egna skärmbilder. " +
+    "Jaktlistan är saker jag letar efter, inte bekräftade fakta. Version " + S.meta.sidversion + ".";
+  renderOversikt();
+  renderHundraSid();
+  renderHundraLista();
+  renderFordon();
+  renderMer();
   window.addEventListener("hashchange", route);
   route();
 })();
