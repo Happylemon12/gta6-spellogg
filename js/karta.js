@@ -20,7 +20,7 @@
   var OGM = '<a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener">Open GTA 6 Map</a> (fbritoferreira)';
   // Kartunderlagen. hav = färgen utanför kartbitarna, så att ramen inte får en avvikande remsa.
   var KARTOR = {
-    yanis: { url: "tiles/yanis18/{z}/{z},{y},{x}.webp", hav: "#2c68a6", gransen: [[-832, 128], [-128, 635]], ljus: true,
+    yanis: { url: "tiles/yanis18/{z}/{z},{y},{x}.webp", hav: "#2c68a6", gransen: [[-832, 128], [-128, 635]], ljus: true, maxZoom: 6, egnaHus: true,
       kalla: '<a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">Yanis GTA VI Community Map v18</a> (Yanis och bidragsgivare, via gtadb.org), ' + LIC +
         ", förklaringsrutan borttagen. Punkter: " + OGM + ", " + LIC },
     natt: { url: BAS + "/tiles/night/{z}/{z},{y},{x}.webp", hav: "#040b1b", gransen: [[-1024, 0], [0, 1024]], ljus: false, kalla: OGM + ", " + LIC + ", ändrad" },
@@ -182,7 +182,9 @@
     raknare();
     lista();
     if (!syns(l)) { K.map.closePopup(); if (mk) { K.lager.removeLayer(mk); delete K.markorer[p.id]; } visaVald(f, p, null); return; }
-    if (!mk) { visaVald(f, p, null); return; }
+    // Punkten var bortfiltrerad och syns nu igen (till exempel Okänd → Hittad → Okänd under filtret Okända):
+    // rita om lagret så att markören finns, annars går punkten inte att öppna från listan.
+    if (!mk) { rita(); mk = K.markorer[p.id] || null; visaInfo(f, p, mk); return; }
     mk.setIcon(ikon(l));
     mk.setZIndexOffset(l === "h" ? -1000 : l === "e" ? 1000 : 0);
     mk.options.title = p.name + ": " + LAGE[l];
@@ -306,11 +308,17 @@
     // På skärmar med hög upplösning (som en Surface) hämtas kartbitarna en nivå skarpare och ritas i halv storlek.
     // Annars förstoras 256-pixelsbitarna och kartan ser suddig ut.
     var skarp = (window.devicePixelRatio || 1) >= 1.5;
+    // Yanis-bitarna slutar på nivå 5. Över zoom 6 blir de bara suddiga, så där stannar kartan (zoomar in igen om den stod djupare).
+    var mz = k.maxZoom || 7;
+    K.map.setMaxZoom(mz);
     K.tiles = L.tileLayer(k.url, {
       tileSize: skarp ? 128 : 256, zoomOffset: skarp ? 1 : 0, minNativeZoom: skarp ? -1 : 0, maxNativeZoom: skarp ? 4 : 5,
-      minZoom: -3, maxZoom: 7, noWrap: true, bounds: k.gransen, attribution: k.kalla
+      minZoom: -3, maxZoom: mz, noWrap: true, bounds: k.gransen, attribution: k.kalla
     }).addTo(K.map);
+    // Husformerna hör till Open GTA 6 Maps underlag. Yanis har egna, mer detaljerade hus, så där visas varken lagret eller valet.
+    $("kHus").parentNode.hidden = !!k.egnaHus;
     stilHus();
+    visaHus();
   }
 
   /* ---------- Hus: byggnaderna ur källans surface.json, ritade ljusa ovanpå kartbitarna ----------
@@ -340,10 +348,10 @@
       }).catch(function () { /* utan hus: kartbitarna räcker */ });
     K.map.on("zoomend", visaHus);
   }
-  // Husformerna syns när de är påslagna, från stadsnivå och inåt. Den detaljerade kartan har egna hus, så där är de av från start.
+  // Husformerna syns när de är påslagna, från stadsnivå och inåt, och bara på Open GTA 6 Maps underlag (natt och dag).
   function visaHus() {
     if (!K.hus) return;
-    var pa = K.husPa && K.map.getZoom() >= 0;
+    var pa = K.husPa && !(KARTOR[K.karta] || KARTOR.yanis).egnaHus && K.map.getZoom() >= 0;
     if (pa && !K.map.hasLayer(K.hus)) K.hus.addTo(K.map);
     if (!pa && K.map.hasLayer(K.hus)) K.map.removeLayer(K.hus);
   }
@@ -607,7 +615,7 @@
       K.karta = b.getAttribute("data-karta");
       minne(NYCKEL_KARTA, K.karta);
       tryck("kKarta", "data-karta", K.karta);
-      tiles(); stilHus();
+      tiles();
     });
     $("kVerkKnapp").addEventListener("click", function () { sheet("verk", true); });
     $("kVerkStang").addEventListener("click", function () { sheet("verk", false); });
@@ -673,12 +681,16 @@
     bockar: function () {
       return S.kartflikar.map(function (f) { var a = antal(f.lank); a.lank = f.lank; a.namn = f.namn; return a; });
     },
+    // Kartans läge, för kontroll: underlag, zoom, maxzoom, om huslagret ritas och om en markör finns för ett id.
+    status: function (id) {
+      return K.map ? { karta: K.karta, zoom: K.map.getZoom(), maxZoom: K.map.getMaxZoom(), hus: !!(K.hus && K.map.hasLayer(K.hus)), markor: id ? !!K.markorer[id] : null } : null;
+    },
     // Id för punkterna i den valda fliken, i källans ordning.
     punkter: function () { return ((K.flik && K.punkter[K.flik.lank]) || []).map(function (p) { return p.id; }); },
     // Samma som knapparna i inforutan: sätter läget ("h", "e" eller "o") och visar rutan. Returnerar läget.
     sattLage: function (id, l) {
       var mk = K.markorer[id], p = ((K.flik && K.punkter[K.flik.lank]) || []).filter(function (x) { return x.id === id; })[0];
-      if (!mk || !p || !LAGE[l]) return null;
+      if (!p || !LAGE[l]) return null;
       sattLage(K.flik, p, mk, l);
       return lage(id);
     },

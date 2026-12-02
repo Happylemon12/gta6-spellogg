@@ -157,9 +157,11 @@
   var BIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16v-4l2.5-5h13L21 12v4M3 16h18M7 16v2M17 16v2"/></svg>';
   var STATUS = { ver: "Verifierat", rep: "Spelarrapport", rum: "Rykte", unv: "Overifierat" };
   var jakt = function () { return S.jakt.fordon.map(function (j) { j.slag = "Fordon"; return j; }).concat(S.jakt.flygplan.map(function (j) { j.slag = "Flyg"; return j; })); };
-  var nyckel = function (f, i) { return (f.gtaTown && f.gtaTown.slug) || f.slug || ("nr" + i); };
+  // Samma modell kan stå både i garaget och på jaktlistan (Karin Contender), så nyckeln bär listans namn: "garage:slug" eller "jakt:slug".
+  var slugFor = function (f, i) { return (f.gtaTown && f.gtaTown.slug) || f.slug || ("nr" + i); };
+  var nyckel = function (f, i, typ) { return typ + ":" + slugFor(f, i); };
   function bilKort(f, i, typ) {
-    var id = nyckel(f, i);
+    var id = nyckel(f, i, typ);
     var bild = f.bild ? '<img src="' + esc(f.bild) + '" alt="' + esc(f.namn) + '" loading="lazy"' + (f.bildFokus ? ' style="object-position:' + esc(f.bildFokus) + '"' : "") + ">"
       : '<span class="ingen">' + BIL + "<span>Ingen egen bild än</span></span>";
     var under = typ === "garage" ? esc(f.typ) + (f.marke ? " · " + esc(f.marke) : "")
@@ -193,12 +195,14 @@
     }
     renderProfil();
   }
+  // id är en listnyckel ("garage:slug", "jakt:slug") eller en ren slug från en länk (#fordon?modell=slug).
+  // En ren slug söks i garaget först, sedan på jaktlistan. Första träffen gäller.
   function hittaFordon(id) {
-    var ut = null;
-    S.garage.forEach(function (f, i) { if (nyckel(f, i) === id) ut = { f: f, typ: "garage" }; });
-    S.jakt.fordon.forEach(function (f, i) { if (nyckel(f, i) === id) ut = { f: f, typ: "jakt" }; });
-    S.jakt.flygplan.forEach(function (f, i) { if (nyckel(f, 100 + i) === id) ut = { f: f, typ: "jakt" }; });
-    return ut;
+    var alla = [];
+    S.garage.forEach(function (f, i) { alla.push({ f: f, typ: "garage", id: nyckel(f, i, "garage"), slug: slugFor(f, i) }); });
+    S.jakt.fordon.forEach(function (f, i) { alla.push({ f: f, typ: "jakt", id: nyckel(f, i, "jakt"), slug: slugFor(f, i) }); });
+    S.jakt.flygplan.forEach(function (f, i) { alla.push({ f: f, typ: "jakt", id: nyckel(f, 100 + i, "jakt"), slug: slugFor(f, 100 + i) }); });
+    return alla.filter(function (x) { return x.id === id; })[0] || alla.filter(function (x) { return x.slug === id; })[0] || null;
   }
   var SOM_FIL = location.protocol === "file:";
   function renderProfil() {
@@ -371,7 +375,7 @@
     if (sida === "hundra" && p.krav) oppnaKrav(p.krav);
     if (sida === "fordon" && p.modell && hittaFordon(p.modell)) {
       var v = hittaFordon(p.modell);
-      F.lista = v.typ; F.vald = p.modell; renderFordon();
+      F.lista = v.typ; F.vald = v.id; renderFordon();
     }
     if (sida === "mer") merDel(p.del || "eko");
     if (sida === "karta" && window.KARTA) window.KARTA.visa(p.lager || null);
