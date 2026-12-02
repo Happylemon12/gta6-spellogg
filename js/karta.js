@@ -1,5 +1,7 @@
 /* GTA 6 Spellogg: kartan (startsidan, "Kartbordet").
-   Kartunderlag: Yanis GTA VI Community Map v18 (via gtadb.org, CC BY 4.0), kopierad till tiles/yanis18 eftersom
+   Kartunderlag: GTADB day (GTA VI Map Tiles, gtadb.org, CC BY 4.0, maps/tiles/6/day, commit 494b1e2), kopierad till
+   tiles/gtadb-day, zoom 0–6. Linus valde den 2026-12-02 trots att den troligen bygger på Rockstars spelkarta.
+   Yanis GTA VI Community Map v18 (via gtadb.org, CC BY 4.0) ligger kvar i tiles/yanis18. Båda kopieras eftersom
    gtadb.org ber att ingen hämtar direkt från sajten. Alternativ: Open GTA 6 Map natt/dag (fbritoferreira, CC BY 4.0),
    hämtas direkt från deras sida. Punkter, namn och husformer kommer alltid från Open GTA 6 Map.
    Båda använder samma koordinater: 1 enhet = 32 m i spelet, kartbit {z},{y},{x} på samma rutnät.
@@ -14,12 +16,15 @@
   var J = window.JOURNAL;
   var NYCKEL_FLIK = "gta6-spellogg-kartflik";
   var NYCKEL_NAMN = "gta6-spellogg-kartnamn2"; // ny nyckel: namnen är av från start på den detaljerade kartan. Den gamla ligger kvar orörd.
-  var NYCKEL_KARTA = "gta6-spellogg-kartunderlag";
+  var NYCKEL_KARTA = "gta6-spellogg-kartunderlag2"; // ny nyckel: GTADB day blir standard även för den som valt förut. Den gamla ligger kvar orörd.
   var NYCKEL_HUS = "gta6-spellogg-karthus";
   var LIC = '<a href="https://creativecommons.org/licenses/by/4.0/deed.sv" target="_blank" rel="noopener">CC BY 4.0</a>';
   var OGM = '<a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener">Open GTA 6 Map</a> (fbritoferreira)';
   // Kartunderlagen. hav = färgen utanför kartbitarna, så att ramen inte får en avvikande remsa.
+  var GTADB = '<a href="https://map.gtadb.org" target="_blank" rel="noopener">GTADB day, GTA VI Map Tiles</a> (gtadb.org och bidragsgivare), ';
   var KARTOR = {
+    gtadb: { url: "tiles/gtadb-day/{z}/{z},{y},{x}.jpg", hav: "#2f90b0", gransen: [[-828, 136], [-136, 672]], ljus: true, maxZoom: 7, maxNative: 6, egnaHus: true,
+      kalla: GTADB + LIC + ". Punkter: " + OGM + ", " + LIC },
     yanis: { url: "tiles/yanis18/{z}/{z},{y},{x}.webp", hav: "#2c68a6", gransen: [[-832, 128], [-128, 635]], ljus: true, maxZoom: 6, egnaHus: true,
       kalla: '<a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">Yanis GTA VI Community Map v18</a> (Yanis och bidragsgivare, via gtadb.org), ' + LIC +
         ", förklaringsrutan borttagen. Punkter: " + OGM + ", " + LIC },
@@ -43,7 +48,7 @@
   var flikMed = function (lank) { return S.kartflikar.filter(function (x) { return x.lank === lank; })[0]; };
 
   var K = { map: null, startad: false, data: null, laddar: null, distrikt: [], punkter: {}, markorer: {}, flik: null,
-            visa: "alla", karta: "yanis", husPa: false, valt: null, sok: "", tiles: null, lager: null, popup: null, lagring: true, flytt: null,
+            visa: "alla", karta: "gtadb", husPa: false, valt: null, sok: "", tiles: null, lager: null, popup: null, lagring: true, flytt: null,
             namn: true, namnData: null, namnLager: null, granser: null, hus: null, husData: null };
 
   /* ---------- Lägen: journalen ---------- */
@@ -300,7 +305,7 @@
   function msg(html) { var m = $("kMsg"); m.hidden = !html; m.innerHTML = html || ""; }
   function tiles() {
     if (K.tiles) K.tiles.remove();
-    var k = KARTOR[K.karta] || KARTOR.yanis;
+    var k = KARTOR[K.karta] || KARTOR.gtadb;
     $("kmap").style.background = k.hav;
     $("kBord").classList.toggle("ljus-karta", k.ljus);
     $("kAttr").innerHTML = "Karta: " + k.kalla + ". Platserna är spelarrapporter.";
@@ -309,13 +314,14 @@
     // Annars förstoras 256-pixelsbitarna och kartan ser suddig ut.
     var skarp = (window.devicePixelRatio || 1) >= 1.5;
     // Yanis-bitarna slutar på nivå 5. Över zoom 6 blir de bara suddiga, så där stannar kartan (zoomar in igen om den stod djupare).
-    var mz = k.maxZoom || 7;
+    // GTADB day har bitar till och med nivå 6.
+    var mz = k.maxZoom || 7, mn = k.maxNative || 5;
     K.map.setMaxZoom(mz);
     K.tiles = L.tileLayer(k.url, {
-      tileSize: skarp ? 128 : 256, zoomOffset: skarp ? 1 : 0, minNativeZoom: skarp ? -1 : 0, maxNativeZoom: skarp ? 4 : 5,
+      tileSize: skarp ? 128 : 256, zoomOffset: skarp ? 1 : 0, minNativeZoom: skarp ? -1 : 0, maxNativeZoom: skarp ? mn - 1 : mn,
       minZoom: -3, maxZoom: mz, noWrap: true, bounds: k.gransen, attribution: k.kalla
     }).addTo(K.map);
-    // Husformerna hör till Open GTA 6 Maps underlag. Yanis har egna, mer detaljerade hus, så där visas varken lagret eller valet.
+    // Husformerna hör till Open GTA 6 Maps underlag. GTADB day och Yanis har egna, mer detaljerade hus, så där visas varken lagret eller valet.
     $("kHus").parentNode.hidden = !!k.egnaHus;
     stilHus();
     visaHus();
@@ -351,7 +357,7 @@
   // Husformerna syns när de är påslagna, från stadsnivå och inåt, och bara på Open GTA 6 Maps underlag (natt och dag).
   function visaHus() {
     if (!K.hus) return;
-    var pa = K.husPa && !(KARTOR[K.karta] || KARTOR.yanis).egnaHus && K.map.getZoom() >= 0;
+    var pa = K.husPa && !(KARTOR[K.karta] || KARTOR.gtadb).egnaHus && K.map.getZoom() >= 0;
     if (pa && !K.map.hasLayer(K.hus)) K.hus.addTo(K.map);
     if (!pa && K.map.hasLayer(K.hus)) K.map.removeLayer(K.hus);
   }
@@ -571,7 +577,7 @@
   /* ---------- Start ---------- */
   function starta() {
     K.startad = true;
-    K.karta = KARTOR[minne(NYCKEL_KARTA)] ? minne(NYCKEL_KARTA) : "yanis";
+    K.karta = KARTOR[minne(NYCKEL_KARTA)] ? minne(NYCKEL_KARTA) : "gtadb";
     tryck("kKarta", "data-karta", K.karta);
     flikknappar();
     if (K.flytt && K.flytt.flyttad) {

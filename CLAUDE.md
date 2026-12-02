@@ -20,7 +20,7 @@ https://happylemon12.github.io/gta6-spellogg/ (repo Happylemon12/gta6-spellogg, 
 
 ## Struktur
 
-- Fem flikar (version 2.0.0, LEONIDA): Översikt (#oversikt), 100 % (#hundra?krav=id), Karta (#karta?lager=id), Fordon (#fordon?modell=slug),
+- Fem flikar (version 2.1.0, LEONIDA): Översikt (#oversikt), 100 % (#hundra?krav=id), Karta (#karta?lager=id), Fordon (#fordon?modell=slug),
   Mer (#mer?del=eko|stat|inst). Gamla adresser fungerar: #gor/#logg → Översikt, #framsteg → 100 %, #garage → Fordon.
 - 100 %: de 35 kraven i kategorier med vikt. Vikterna (summa 100) kommer från guider och ger 71,4992 % mot spelets 71,5 %; märks som slutsats.
 - Mer › Inställningar: backup (spara, läs in med förhandsvisning) och nollställning av en kartkategori. Logiken ligger i karta.js (KARTA.sparaBackup, lasBackup, nollstall).
@@ -37,9 +37,11 @@ https://happylemon12.github.io/gta6-spellogg/ (repo Happylemon12/gta6-spellogg, 
 
 - Statistik: C:\Users\linus\Desktop\GTA6-avlasning-komplett-2026-12-01.txt (avläst i spelet 2026-12-01). Nyare avläsningar ersätter den.
 - Kartpunkter, natt/dag-underlag och husformer: Open GTA 6 Map, https://github.com/fbritoferreira/gta6, CC BY 4.0. Hämtas från https://fbritoferreira.github.io/gta6/ vid körning, kopieras inte in.
-- Detaljerat underlag: Yanis GTA VI Community Map v18 (via gtadb.org), CC BY 4.0, kopierat med git till tiles/yanis18 (hämtas aldrig live). GTADB:s "day"-lager och 3D-kartor är Rockstars grafik och används inte.
-  Yanis är standardunderlag och stannar på zoom 6 (bitarna slutar på nivå 5). Natt och dag går till zoom 7.
-  Husformerna visas bara på natt- och dagunderlaget; på Yanis är både lagret och valet dolda.
+- Standardunderlag (vald av Linus 2026-12-02): GTADB day (GTA VI Map Tiles, gtadb.org, CC BY 4.0), kopierat med git till tiles/gtadb-day
+  (maps/tiles/6/day, commit 494b1e2, JPEG, nivå 0–6, hämtas aldrig live). Bygger troligen på Rockstars spelkarta (GTADB skapar den med --official);
+  Linus har valt att använda den ändå. Kartan går till zoom 7. GTADB:s 3D-kartor används inte.
+- Alternativt underlag: Yanis GTA VI Community Map v18 (via gtadb.org), CC BY 4.0, i tiles/yanis18. Stannar på zoom 6 (bitarna slutar på nivå 5). Natt och dag går till zoom 7.
+  Husformerna visas bara på natt- och dagunderlaget (Open GTA 6 Map); på GTADB och Yanis är både lagret och valet dolda.
 - Källhänvisning för båda syns under kartan.
 - Fordonskort: GTA Towns widget, iframe https://gtatown.com/embed/w/vehicle/<slug>, laddas först när Linus trycker. Krav: GTA Towns källänk ska synas.
 - GTA Towns JSON-export (vehicles.json) får bara användas med deras gratis licensnyckel, länken "Data: GTA Town" på varje fordon och uppdatering minst var 30:e dag.
