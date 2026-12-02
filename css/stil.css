@@ -179,6 +179,27 @@ a.rad.lank:hover{border-color:var(--orange)}
 .kinfo b{color:var(--ink)}
 .kkalla{margin-top:10px;font-size:14px;color:var(--mute)}
 .kkalla p+p{margin-top:4px;font-size:13px}
+/* Liten "mer"-ruta för långa förklaringar */
+details.mer{margin-top:4px}
+details.mer summary{font:500 14px var(--text);color:var(--teal);padding:4px 0;min-height:32px;display:inline-flex;align-items:center}
+details.mer p{margin-top:4px;font-size:13px;color:var(--mute)}
+
+/* Namn på kartan */
+.kn{pointer-events:none}
+.kn span{display:block;transform:translate(-50%,-50%);white-space:nowrap;color:#fff;
+  text-shadow:0 0 3px #05031a,0 0 3px #05031a,0 1px 4px #05031a,0 0 8px #05031acc}
+.kn-region span{font:400 16px var(--rubrik);letter-spacing:.06em;text-transform:uppercase;color:#ffe3a3}
+.leaflet-zoom-anim .kn-region span,.kn-region span{transition:none}
+.kn-stadsdel span{font:700 13px var(--text);letter-spacing:.04em;text-transform:uppercase;color:#d9f7f3}
+.kn-vag span{font:700 11px var(--text);min-width:24px;padding:2px 4px;border-radius:5px;text-align:center;background:#1c4fb8;border:1.5px solid #fff;
+  text-shadow:none;box-shadow:0 1px 3px #000a}
+.kn-plats{pointer-events:auto;cursor:pointer}
+.kn-plats span{display:inline-flex;align-items:center;gap:4px;font:600 12px var(--text);color:#fff;transform:translate(-6px,-50%);padding:1px 0}
+.kn-plats{display:block}
+.kn-plats .kn-prick{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:#ffd166;border:1.5px solid #05031a}
+.kn-plats span{margin-left:8px}
+.kn-hotel{background:#ff8fb8!important}.kn-civic{background:#7cc4ff!important}.kn-transport{background:#c9b6ff!important}
+.kn-nature{background:#7ae582!important}.kn-food{background:#ffb066!important}.kn-shop{background:#e6e1ff!important}.kn-leisure{background:#4ee0d0!important}
 .filval{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .leaflet-container{font:15px/1.45 var(--text)}
 .leaflet-container a{color:var(--teal)}

@@ -10,6 +10,7 @@
   var NYCKEL = "gta6-spellogg-bockar-v2";      // { id: "h" | "e" }, okänd sparas inte
   var NYCKEL_V1 = "gta6-spellogg-bockar-v1";   // äldre format: lista med hittade id
   var NYCKEL_FLIK = "gta6-spellogg-kartflik";
+  var NYCKEL_NAMN = "gta6-spellogg-kartnamn";
   var VY = [[-775, 195], [-215, 585]];
   var HAV = { natt: "#040b1b", dag: "#035a8e" }; // kartbitarnas havsfärg, så att ramen inte får en avvikande remsa
   var LAGE = { h: "Hittad", e: "Ej hittad", o: "Okänd" };
@@ -28,7 +29,8 @@
   var flikMed = function (lank) { return S.kartflikar.filter(function (x) { return x.lank === lank; })[0]; };
 
   var K = { map: null, startad: false, data: null, laddar: null, distrikt: [], punkter: {}, markorer: {}, flik: null,
-            dolj: false, dag: false, tiles: null, lager: null, popup: null, lagen: {}, lagring: true };
+            dolj: false, dag: false, tiles: null, lager: null, popup: null, lagen: {}, lagring: true,
+            namn: true, namnData: null, namnLager: null, granser: null };
 
   /* ---------- Lägen: localStorage ---------- */
   function lasLagen() {
@@ -256,6 +258,135 @@
   }
   function helaLeonida() { K.map.invalidateSize(); K.map.fitBounds(VY, { animate: false }); }
 
+
+  /* ---------- Namn på kartan: regioner, stadsdelar, platser och vägnummer ----------
+     Allt hämtas från Open GTA 6 Map: labels.json (regioner), districts.json (gränser), places.json (namngivna platser)
+     och routes.json (vägskyltar). Inga namn skrivs in här. Stadsdelarnas läge räknas ut som mitten av källans
+     platser med det områdesnamnet, så de etiketterna är ungefärliga. Vilka namn som visas beror på zoomnivån. */
+  var SORT = { hotel: "Hotell", civic: "Polis, sjukhus och myndighet", transport: "Transport", building: "Byggnad eller landmärke",
+    leisure: "Fritid och sport", safehouse: "Safehouse", nature: "Natur", food: "Mat, bar eller klubb", shop: "Butik eller tjänst",
+    fence: "Fence eller Pay n Spray" };
+  var VIKT = { building: 0, hotel: 1, civic: 2, transport: 3, leisure: 4, safehouse: 5, nature: 6, food: 7, shop: 8, fence: 9 };
+  var ALLMAN = /^(Parking (Lot|Garage)|Bus Stop|Construction Site|Empty Lot|Park|Lake|Pond|Tennis Courts?|Basketball Courts?|Gas Station|Fence|Pay n Spray|Marina|Dock|Pier|Beach|Warehouse)s?\s*(\(.*\))?$/i;
+  var GATA = /\b(St|Rd|Dr|Blvd|Hwy|Ave|Cswy|Route|Interstate|Highway|Ln|Way)\b/;
+  function stadsdelar(platser, regioner) {
+    var g = {};
+    platser.forEach(function (p) {
+      var delar = String(p.area || "").split(",").map(function (t) { return t.trim(); }).filter(Boolean);
+      var n = delar[0];
+      if (!n || delar.length > 2 || regioner[n] || /County|Leonida/.test(n) || GATA.test(n)) return;
+      (g[n] = g[n] || []).push(p);
+    });
+    var median = function (a) { a = a.slice().sort(function (x, y) { return x - y; }); var m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; };
+    var sd = function (a) { var m = a.reduce(function (s, v) { return s + v; }, 0) / a.length; return Math.sqrt(a.reduce(function (s, v) { return s + (v - m) * (v - m); }, 0) / a.length); };
+    return Object.keys(g).filter(function (n) { return g[n].length >= 6; }).map(function (n) {
+      var xs = g[n].map(function (p) { return p.x; }), ys = g[n].map(function (p) { return p.y; });
+      return { name: n, x: median(xs), y: median(ys), n: g[n].length, spridd: Math.max(sd(xs), sd(ys)) };
+    }).filter(function (d) { return d.spridd <= 20; });
+  }
+  function laddaNamn() {
+    if (K.namnData) return K.namnData;
+    var json = function (fil) { return fetch(BAS + "/data/" + fil).then(function (r) { if (!r.ok) throw new Error(fil + " " + r.status); return r.json(); }).catch(function () { return []; }); };
+    K.namnData = Promise.all([json("labels.json"), json("places.json"), json("routes.json"), json("districts.json")]).then(function (r) {
+      var regioner = {};
+      (Array.isArray(r[0]) ? r[0] : []).forEach(function (l) { if (l && l.name) regioner[l.name] = l; });
+      var platser = (Array.isArray(r[1]) ? r[1] : []).filter(function (p) { return p && p.name && isFinite(p.x) && isFinite(p.y); });
+      // Egennamn före allmänna namn som "Parking Lot" och "Bus Stop", som bara visas längst in.
+      platser.forEach(function (p) { p.allman = ALLMAN.test(p.name); });
+      var vikt = function (p) { return (p.allman ? 100 : 0) + (VIKT[p.kind] === undefined ? 99 : VIKT[p.kind]); };
+      platser.sort(function (a, b) { return vikt(a) - vikt(b); });
+      return {
+        regioner: Object.keys(regioner).map(function (k) { return regioner[k]; }),
+        stadsdelar: stadsdelar(platser, regioner),
+        platser: platser,
+        vagar: (Array.isArray(r[2]) ? r[2] : []).filter(function (v) { return v && v.ref; }),
+        distrikt: (Array.isArray(r[3]) ? r[3] : []).filter(function (d) { return d && Array.isArray(d.rings); })
+      };
+    });
+    return K.namnData;
+  }
+  // Ungefärlig textbredd i pixlar, för att etiketter inte ska hamna ovanpå varandra.
+  var bredd = function (t, px) { return t.length * px * 0.56 + 10; };
+  function ritaNamn() {
+    if (!K.map || !K.namnLager) return;
+    K.namnLager.clearLayers();
+    if (!K.namn || !K.namnInfo) return;
+    var d = K.namnInfo, z = K.map.getZoom(), b = K.map.getBounds().pad(0.15), upptagen = [];
+    var fri = function (pt, w, h, vanster) {
+      var x1 = vanster ? pt.x - 6 : pt.x - w / 2;
+      var r = { x1: x1, x2: x1 + w, y1: pt.y - h / 2, y2: pt.y + h / 2 };
+      for (var i = 0; i < upptagen.length; i++) {
+        var o = upptagen[i];
+        if (r.x1 < o.x2 && r.x2 > o.x1 && r.y1 < o.y2 && r.y2 > o.y1) return false;
+      }
+      upptagen.push(r);
+      return true;
+    };
+    var lagg = function (x, y, html, cls, w, h, klick) {
+      var ll = L.latLng(-y, x);
+      if (!b.contains(ll)) return;
+      if (!fri(K.map.latLngToContainerPoint(ll), w, h, !!klick)) return;
+      var m = L.marker(ll, { pane: "namn", interactive: !!klick, keyboard: false,
+        icon: L.divIcon({ className: "kn " + cls, iconSize: null, html: html }) });
+      if (klick) m.on("click", klick);
+      K.namnLager.addLayer(m);
+    };
+    // Regionerna först, så att de får plats före allt annat.
+    if (z < 3) d.regioner.forEach(function (r) {
+      var px = z < 0.5 ? 13 : 16;
+      lagg(r.x, r.y, "<span>" + esc(r.name) + "</span>", "kn-region", bredd(r.name, px) + 8, px + 10);
+    });
+    if (z >= 1.5 && z < 5) d.stadsdelar.forEach(function (s) {
+      lagg(s.x, s.y, "<span>" + esc(s.name) + "</span>", "kn-stadsdel", bredd(s.name, 13) + 6, 22);
+    });
+    if (z >= 1.25 && z < 4.5) d.vagar.forEach(function (v) {
+      lagg(v.x, v.y, "<span>" + esc(v.ref.replace(/^I-/, "")) + "</span>", "kn-vag kn-vag-" + esc(v.kind || "vag"), 30, 24);
+    });
+    if (z >= 3.5) {
+      var max = z >= 5 ? 160 : z >= 4.25 ? 90 : 45, antalet = 0;
+      for (var i = 0; i < d.platser.length && antalet < max; i++) {
+        var p = d.platser[i];
+        if (p.allman && z < 5) continue;
+        var fore = upptagen.length;
+        lagg(p.x, p.y, '<i class="kn-prick kn-' + esc(p.kind) + '"></i><span>' + esc(p.name) + "</span>", "kn-plats",
+          bredd(p.name, 12) + 14, 20, platsInfo.bind(null, p));
+        if (upptagen.length > fore) antalet++;
+      }
+    }
+  }
+  function platsInfo(p) {
+    var om = p.area ? esc(p.area) : omrade(p);
+    K.popup.setLatLng([-p.y, p.x]).setContent('<div class="kp"><h4>' + esc(p.name) + "</h4>" +
+      '<div class="kt">' + esc(SORT[p.kind] || p.kind || "Plats") + "</div>" +
+      "<p>Område: " + om + "</p>" +
+      (p.real_life ? '<p class="kd">Förebild i verkligheten enligt källan: ' + esc(p.real_life) + "</p>" : "") +
+      '<p class="kd">Namn och plats från Open GTA 6 Map' + (p.confidence === "unverified" ? ", inte bekräftat" : ", spelarrapport") + ".</p></div>").openOn(K.map);
+  }
+  function startaNamn() {
+    K.map.createPane("granser").style.zIndex = 350;
+    K.map.createPane("namn").style.zIndex = 450;
+    K.namnLager = L.layerGroup().addTo(K.map);
+    laddaNamn().then(function (d) {
+      K.namnInfo = d;
+      // Regiongränser som tunna streckade linjer, så att man ser var Vice City slutar och Vice Beach börjar.
+      K.granser = L.layerGroup(d.distrikt.map(function (di) {
+        return L.polygon(di.rings.map(function (ring) { return ring.map(function (pt) { return [-pt[1], pt[0]]; }); }),
+          { pane: "granser", interactive: false, color: "#f6f2ff", weight: 1.5, opacity: 0.55, dashArray: "4 6", fill: false });
+      }));
+      if (K.namn) K.granser.addTo(K.map);
+      ritaNamn();
+    });
+    var vantar = null;
+    K.map.on("zoomend moveend", function () { clearTimeout(vantar); vantar = setTimeout(ritaNamn, 60); });
+  }
+  function vaxlaNamn(e) {
+    K.namn = !K.namn;
+    e.currentTarget.setAttribute("aria-pressed", K.namn);
+    minne(NYCKEL_NAMN, K.namn ? "1" : "0");
+    if (K.granser) { if (K.namn) K.granser.addTo(K.map); else K.granser.remove(); }
+    ritaNamn();
+  }
+
   /* ---------- Backup: spara och läsa in en fil ---------- */
   function sparaBackup() {
     var d = new Date(), tva = function (n) { return (n < 10 ? "0" : "") + n; };
@@ -322,6 +453,10 @@
     L.control.attribution({ prefix: '<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>' }).addTo(K.map);
     K.popup = L.popup({ maxWidth: 280, minWidth: 180, autoPanPadding: [12, 12], offset: [0, -8] });
     tiles();
+    K.namn = minne(NYCKEL_NAMN) !== "0";
+    $("kNamn").setAttribute("aria-pressed", K.namn);
+    $("kNamn").addEventListener("click", vaxlaNamn);
+    startaNamn();
     helaLeonida();
     $("kDolj").addEventListener("click", function (e) { K.dolj = !K.dolj; e.currentTarget.setAttribute("aria-pressed", K.dolj); if (K.data) rita(); });
     $("kDag").addEventListener("click", function (e) { K.dag = !K.dag; e.currentTarget.setAttribute("aria-pressed", K.dag); tiles(); });

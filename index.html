@@ -39,7 +39,7 @@
     <div class="rutor" id="frPengar" style="margin-top:10px"></div>
     <p class="not" id="frPengarNot"></p>
     <div class="eko" id="frEko"></div>
-    <p class="not" id="frVersion"></p>
+    <div class="not" id="frVersion"></div>
 
     <div class="sek slag s-krav">
       <span class="chip k-krav">spelets 100 %-krav</span>
@@ -99,6 +99,7 @@
     <div class="krad">
       <div class="kraknare" id="kRaknare"></div>
       <div class="kverktyg">
+        <button type="button" class="knapp tyst" id="kNamn" aria-pressed="true">Namn</button>
         <button type="button" class="knapp tyst" id="kDolj" aria-pressed="false">Dölj hittade</button>
         <button type="button" class="knapp tyst" id="kDag" aria-pressed="false">Dagkarta</button>
         <button type="button" class="knapp tyst" id="kHela">Hela Leonida</button>
@@ -114,7 +115,9 @@
     <p class="kinfo" id="kInfo"></p>
     <div class="kkalla">
       <p>Kartdata från <a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener">Open GTA 6 Map (fbritoferreira)</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.sv" target="_blank" rel="noopener">CC BY 4.0</a>, ändrad.</p>
-      <p>Kartbitar och platser hämtas direkt från deras sida varje gång. Ändrat här: ett urval av kategorier, skatter grupperade per vrak, beräknade områden, egna bockar och svenska texter. Platserna är spelarrapporter och kan vara fel. Kartan ritas med <a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>. Fansida utan koppling till Rockstar Games.</p>
+      <details class="mer"><summary>Mer om kartan</summary>
+        <p>Kartbitar, platser och namn hämtas direkt från deras sida varje gång. Ändrat här: ett urval av kategorier, skatter grupperade per vrak, beräknade områden, stadsdelsnamnens läge (ungefärligt, räknat ur källans platser), egna bockar och svenska texter. Platserna är spelarrapporter och kan vara fel. Kartan ritas med <a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>. Fansida utan koppling till Rockstar Games.</p>
+      </details>
     </div>
   </section>
 </main>

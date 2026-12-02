@@ -97,11 +97,13 @@
     var nu = VER[S.meta.senaste], bas = VER[S.baslinje.version];
     var ids = Object.keys(S.baslinje.varden), lika = 0;
     ids.forEach(function (id) { if (!skiljer(hitta(id))) lika++; });
-    $("frVersion").innerHTML = "<b>Visar:</b> " + esc(nu.namn) + ", " + esc(nar(nu)) + ". " +
+    // En kort rad syns. Hela jämförelsen ligger bakom "Jämförelse".
+    $("frVersion").innerHTML = "<p><b>Visar:</b> " + esc(nu.namn) + ", " + esc(nar(nu)) + ".</p>" +
+      '<details class="mer"><summary>Jämförelse</summary><p>' +
       "<b>Jämfört med:</b> " + esc(bas.namn) + ", " + esc(nar(bas)) + " (" + esc(bas.kalla) + "): " +
       lika + " av " + ids.length + " jämförda värden är lika" + (lika < ids.length ? ", " + (ids.length - lika) + " skiljer sig och är märkta" : "") +
       ". " + S.total.namn + " " + (S.baslinje.total === S.total.procent ? "är lika i båda" : "var " + S.baslinje.total.toFixed(1) + " % i baslinjen") +
-      ". Övriga värden finns bara i en version och är inte jämförda. " + esc(bas.not);
+      ". Övriga värden finns bara i en version och är inte jämförda. " + esc(bas.not) + "</p></details>";
 
     // Ekonomi: finns bara i baslinjen.
     var e = S.ekonomi, storst = Math.max.apply(null, e.utgifter.map(function (u) { return u.belopp; }));
