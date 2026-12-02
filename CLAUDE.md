@@ -16,7 +16,8 @@ https://happylemon12.github.io/gta6-spellogg/ (repo Happylemon12/gta6-spellogg, 
 - Blanda inte ihop GTA 5, GTA Online och GTA 6.
 - Mobil först: ingen sidledsscroll på 390, 768, 1280 eller 1920 px. Minimalt med text.
 - Stil "B Kontrollcenter" (vald 2026-12-02): blåsvart botten, turkos accent (--acc), rosa bara som markering, sidomeny på datorn och
-  bottenmeny på mobilen. Typsnitt Barlow Semi Condensed (rubriker) och Inter (text) från Google Fonts.
+  bottenmeny på mobilen. På Karta-fliken (dator/surfplatta) fyller kartan ytan: smal toppmeny, en flytande panel till vänster
+  (kategori, sök, lista; "Kategorier och lager" byter plats med listan, panelen kan fällas undan), räknare och knappar flytande till höger. Typsnitt Barlow Semi Condensed (rubriker) och Inter (text) från Google Fonts.
 
 ## Struktur
 

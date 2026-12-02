@@ -254,6 +254,7 @@
       b.classList.toggle("tom", x.total === 0);
     });
     $("kjRubrik").textContent = f.namn;
+    $("kBytNamn").textContent = f.namn;
   }
   function flikknappar() {
     var html = S.kartflikar.map(function (f) {
@@ -361,7 +362,12 @@
     if (pa && !K.map.hasLayer(K.hus)) K.hus.addTo(K.map);
     if (!pa && K.map.hasLayer(K.hus)) K.map.removeLayer(K.hus);
   }
-  function helaLeonida() { K.map.invalidateSize(); K.map.fitBounds(VY, { animate: false }); }
+  // På datorn ligger panelen över kartans vänstra del, så hela Leonida ritas i ytan till höger om den.
+  function helaLeonida() {
+    K.map.invalidateSize();
+    var p = $("kPanel"), bred = !mobil() && p && p.offsetWidth && !$("kBord").classList.contains("panel-dold") ? p.offsetLeft + p.offsetWidth : 0;
+    K.map.fitBounds(VY, { animate: false, paddingTopLeft: [bred, 0] });
+  }
 
 
   /* ---------- Namn på kartan: regioner, stadsdelar, platser och vägnummer ----------
@@ -590,7 +596,7 @@
     ["kKat", "kKatM"].forEach(function (id) {
       $(id).addEventListener("click", function (e) {
         var b = e.target.closest ? e.target.closest("button[data-lank]") : null;
-        if (b) { valjFlik(b.getAttribute("data-lank")); if (mobil()) sheet("verk", false); }
+        if (b) { valjFlik(b.getAttribute("data-lank")); sheet("verk", false); }
       });
     });
     // Platsjournalen: ett tryck på en rad zoomar dit och visar informationen, utan att ändra läget.
@@ -624,6 +630,10 @@
       tiles();
     });
     $("kVerkKnapp").addEventListener("click", function () { sheet("verk", true); });
+    // Dator: panelens rubrik byter till kategorier och lager, och panelen kan fällas undan så att hela kartan syns.
+    $("kByt").addEventListener("click", function () { sheet("verk", true); });
+    $("kDolj").addEventListener("click", function () { $("kBord").classList.add("panel-dold"); });
+    $("kVisa").addEventListener("click", function () { $("kBord").classList.remove("panel-dold"); });
     $("kVerkStang").addEventListener("click", function () { sheet("verk", false); });
     $("kHandtag").addEventListener("click", function () { sheet("lista", !$("kBord").classList.contains("lista-oppen")); });
     $("kVald").addEventListener("click", function (e) {
@@ -636,7 +646,8 @@
       return;
     }
     K.map = L.map("kmap", { crs: L.CRS.Simple, minZoom: -2, maxZoom: 7, zoomSnap: 0.25, zoomDelta: 0.5,
-      maxBounds: [[-1324, -300], [300, 1324]], maxBoundsViscosity: 0.8, attributionControl: false });
+      maxBounds: [[-1324, -300], [300, 1324]], maxBoundsViscosity: 0.8, attributionControl: false, zoomControl: false });
+    L.control.zoom({ position: "bottomright" }).addTo(K.map);
     L.control.attribution({ prefix: '<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>' }).addTo(K.map);
     K.popup = L.popup({ maxWidth: 280, minWidth: 180, autoPanPadding: [12, 12], offset: [0, -8] });
     startaHus();
