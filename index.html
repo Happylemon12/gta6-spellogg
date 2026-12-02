@@ -82,13 +82,14 @@
 
       <div class="kpanel" id="kPanel">
       <div class="kp-topp skarm">
-        <button type="button" class="kp-byt" id="kByt" aria-label="Byt kategori och lager"><small>Kategori</small><b id="kBytNamn"></b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <button type="button" class="kp-byt" id="kByt" aria-label="Tillbaka till kartlagren"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><small>Kartlager</small><b id="kBytNamn"></b></button>
         <button type="button" class="ik platt" id="kDolj" aria-label="Dölj panelen" title="Dölj panelen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button>
       </div>
-      <aside class="kverk" id="kVerk" aria-label="Kategorier och verktyg">
-        <div class="kv-topp"><b>Kategorier och lager</b><button type="button" class="ik" id="kVerkStang" aria-label="Stäng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-        <span class="lbl">Kategori</span>
-        <div class="kkat" id="kKat" role="tablist" aria-label="Kategori på kartan"></div>
+      <aside class="kverk" id="kVerk" aria-label="Kartlager och inställningar">
+        <div class="kv-topp"><b>Kartlager</b><button type="button" class="kv-rensa" id="kRensa">Rensa</button>
+          <button type="button" class="ik platt skarm" id="kDolj2" aria-label="Dölj panelen" title="Dölj panelen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button>
+          <button type="button" class="ik platt mobil" id="kVerkStang" aria-label="Stäng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <div class="klagret" id="kKat" aria-label="Kartlager"></div>
         <span class="lbl">Visa</span>
         <div class="seg" id="kFilter" role="group" aria-label="Visa punkter">
           <button type="button" data-visa="alla" aria-pressed="true">Alla</button>
