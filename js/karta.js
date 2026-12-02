@@ -112,6 +112,21 @@
   }
   /* Hur ovanlig en bil är: en slutsats ur kartdatan, inte spelets egen rankning. Antalet custom-bilar på kartan med samma modell:
      1 plats = mycket ovanlig, 2–3 = ovanlig, 4 eller fler = vanlig. Bilar utan matchad modell (eller bara en familj som "Seaplane") får ingen nivå. */
+  /* GTA Towns adress för fordonet: namnet som adress, med eller utan märket först och med årtalet sist ("Declasse Vamos (1974)"
+     → declasse-vamos-74). Bara exakta träffar i deras lista räknas; annars visas inget bilkort. */
+  var GTNAMN = (function () { var m = {}; ((window.GTATOWN_FORDON || {}).namn || []).forEach(function (n) { m[n] = 1; }); return m; })();
+  function gtAdress(namn) {
+    var tal = /\((?:19|20)?(\d\d)\)/.exec(namn) || /'(\d\d)\b/.exec(namn), ar = tal ? tal[1] : "";
+    var bas = namn.replace(/\s*\(.*?\)/g, "").replace(/'\d\d\s*/g, "").toLowerCase().replace(/'/g, "")
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    var w = bas.split("-");
+    for (var i = 0; i < w.length; i++) {
+      var a = w.slice(i).join("-");
+      if (ar && GTNAMN[a + "-" + ar]) return a + "-" + ar;
+      if (GTNAMN[a]) return a;
+    }
+    return "";
+  }
   var SALLSYNT = { 3: "Mycket ovanlig", 2: "Ovanlig", 1: "Vanlig" };
   function rankaSallsynthet(pts) {
     var antalModell = {};
@@ -127,6 +142,7 @@
     var p = { id: l.id, name: l.name, type: l.type || "", x: l.x, y: l.y, area: l.area || "", desc: l.description || "", delar: [], status: "",
              bild: l.screenshot || "", ftyp: null, fmodell: "", sallsynt: 0, sammaModell: 0 };
     if (t) { p.ftyp = t.g; p.fmodell = t.k; }
+    if (l.kind === "vehicle") p.gt = gtAdress(l.name);
     return p;
   }
   function byggPunkter(f) {
@@ -210,6 +226,9 @@
       '<div class="kval" role="group" aria-label="Välj läge">' + ["h", "e", "o"].map(function (x) {
         return '<button type="button" data-lage="' + x + '" data-pid="' + esc(p.id) + '" aria-pressed="' + (x === l) + '">' + LAGE[x] + "</button>";
       }).join("") + "</div>" +
+      (p.gt ? '<div class="kgt-kort">' + (K.gtOppen === p.id ? '<iframe class="kgt-ram" src="https://gtatown.com/embed/w/vehicle/' + encodeURIComponent(p.gt) +
+          '" title="Bilkort från GTA Town" loading="lazy"></iframe>' : '<button type="button" data-gtkort="' + esc(p.id) + '">Visa bilkort med bild</button>') +
+        '<a href="https://gtatown.com/garage/vehicles/' + esc(p.gt) + '" target="_blank" rel="noopener">Data: GTA Town</a></div>' : "") +
       (p.status ? "<p>" + esc(p.status) + "</p>" : "") +
       (p.delar.length ? "<ul>" + p.delar.map(function (d) { return "<li>" + esc(d) + "</li>"; }).join("") + "</ul>" : "") +
       (p.desc ? '<p class="kd">' + esc(p.desc) + "</p>" : "") +
@@ -774,6 +793,24 @@
       if (!b) return;
       var id = b.getAttribute("data-pid"), r = K.index[id];
       if (r) sattLage(r.f, r.p, K.markorer[id], b.getAttribute("data-lage"));
+    });
+    // Bilkortet från GTA Town laddas först när Linus trycker.
+    $("kBord").addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("button[data-gtkort]") : null;
+      if (!b) return;
+      var r = K.index[b.getAttribute("data-gtkort")];
+      if (!r) return;
+      K.gtOppen = r.p.id;
+      visaInfo(r.f, r.p, K.markorer[r.p.id]);
+      // Rutan blir högre med bilkortet: flytta kartan så att hela rutan syns.
+      setTimeout(function () {
+        var el = !mobil() && K.popup.isOpen() && K.popup.getElement();
+        if (!el) return;
+        var ru = el.getBoundingClientRect(), ka = K.map.getContainer().getBoundingClientRect();
+        var dy = ru.bottom - (ka.bottom - 24);
+        if (ru.top - dy < ka.top + 70) dy = ru.top - (ka.top + 70);
+        if (dy > 0) K.map.panBy([0, dy]);
+      }, 300);
     });
     K.map.on("moveend", function () { clearTimeout(K.listVant); K.listVant = setTimeout(lista, 150); });
     K.namn = minne(NYCKEL_NAMN) === "1";

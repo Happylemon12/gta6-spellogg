@@ -435,3 +435,9 @@ body.helskarm .kbord{top:0}
   body.helskarm .nav{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* Bilkort från GTA Town (iframe, laddas vid tryck) */
+.kgt-kort{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 2px}
+.kgt-kort button{min-height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--acc);background:#56dfd01a;color:var(--acc);font:600 12px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.kgt-kort a{font-size:11px;color:var(--mute)}
+.kgt-ram{display:block;width:100%;height:340px;border:0;border-radius:10px;background:#0c1018}

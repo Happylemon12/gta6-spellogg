@@ -54,6 +54,8 @@ https://happylemon12.github.io/gta6-spellogg/ (repo Happylemon12/gta6-spellogg, 
 - Sällsynthet på kartans fordon (Mycket ovanlig rosa, Ovanlig guld, Vanlig): slutsats ur Open GTA 6 Maps punkter, inte spelets rankning.
   Räknar hur många fordonspunkter som har samma modell: 1 = mycket ovanlig, 2–3 = ovanlig, 4+ = vanlig. Omatchade och bara familj (Seaplane, Helicopter) får ingen nivå.
 - Fordonskort: GTA Towns widget, iframe https://gtatown.com/embed/w/vehicle/<slug>, laddas först när Linus trycker. Krav: GTA Towns källänk ska synas.
+  På kartans fordon: knappen "Visa bilkort med bild" i inforutan. Adressnamnen står i data/gtatown-fordon.js (ur GTA Towns öppna sitemap, läst 2026-12-02);
+  bara exakta namnträffar får knappen. Bilden kommer från GTA Towns widget, aldrig kopierad.
 - GTA Towns JSON-export (vehicles.json) får bara användas med deras gratis licensnyckel, länken "Data: GTA Town" på varje fordon och uppdatering minst var 30:e dag.
   Lägg aldrig datasetet eller nyckeln i repot. Deras samlarobjekt och platser får inte licensieras och används inte.
 - GTA Town, GTA Base och Leonida Guide får studeras för inspiration men inte kopieras (kod, text, bilder, ikoner, markördata).
