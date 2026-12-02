@@ -408,9 +408,8 @@
             ((window.KARTIKONER || {})[p.ftyp.ikon] || "") + "</svg>" + (l === "h" ? "<b>" + BOCK + "</b>" : l === "e" ? "<b>" + KRYSS + "</b>" : "") + "</i>"
           : '<i class="km km-' + l + '">' + (l === "h" ? BOCK : "") + "</i>") +
         '<span class="kj-n">' + esc(p.name) + "</span>" +
-        '<span class="kj-u">' + esc(LAGE[l]) +
-          (p.ftyp ? ' · <span class="kj-typ' + (p.sallsynt > 1 ? " ks-" + p.sallsynt : "") + '">' + esc(p.ftyp.namn) + "</span>" : "") +
-          (p.sallsynt > 1 ? ' · <span class="ks-' + p.sallsynt + '">' + esc(SALLSYNT[p.sallsynt]) + "</span>" : "") +
+        '<span class="kj-u">' + (p.sallsynt > 1 ? '<span class="kj-r ks-' + p.sallsynt + '">' + esc(SALLSYNT[p.sallsynt]) + "</span> · " : "") + esc(LAGE[l]) +
+          (p.ftyp ? " · " + esc(p.ftyp.namn) : "") +
           (p.area ? " · " + esc(p.area) : "") + "</span></button></li>";
     }).join("");
     $("kjNot").textContent = !pts.length ? "Inga punkter i källan." : !urval.length ? (q ? "Inget matchar sökningen." : "Inga punkter med det läget.")
