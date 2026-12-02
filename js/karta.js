@@ -3,13 +3,12 @@
    En kategoriflik i taget. Varje punkt har ett av tre lägen: okänd (start), hittad eller ej hittad.
    Ett tryck på en markör öppnar bara inforutan. Läget ändras med knapparna i rutan, så att man aldrig bockar av något
    genom att bara titta på det.
-   Lägena sparas i webbläsaren (localStorage). Det här är det enda stället på sidan där något går att ändra. */
+   Lägena sparas i journalen (js/journal.js, localStorage). Det här är det enda stället på sidan där något går att ändra. */
 (function () {
   "use strict";
   var S = window.SPELLOGG;
   var BAS = "https://fbritoferreira.github.io/gta6";
-  var NYCKEL = "gta6-spellogg-bockar-v2";      // { id: "h" | "e" }, okänd sparas inte
-  var NYCKEL_V1 = "gta6-spellogg-bockar-v1";   // äldre format: lista med hittade id
+  var J = window.JOURNAL;
   var NYCKEL_FLIK = "gta6-spellogg-kartflik";
   var NYCKEL_NAMN = "gta6-spellogg-kartnamn";
   var VY = [[-775, 195], [-215, 585]];
@@ -29,31 +28,19 @@
   var flikMed = function (lank) { return S.kartflikar.filter(function (x) { return x.lank === lank; })[0]; };
 
   var K = { map: null, startad: false, data: null, laddar: null, distrikt: [], punkter: {}, markorer: {}, flik: null,
-            dolj: false, dag: false, tiles: null, lager: null, popup: null, lagen: {}, lagring: true,
+            dolj: false, dag: false, tiles: null, lager: null, popup: null, lagring: true, flytt: null,
             namn: true, namnData: null, namnLager: null, granser: null, hus: null, husData: null };
 
-  /* ---------- Lägen: localStorage ---------- */
+  /* ---------- Lägen: journalen ---------- */
   function lasLagen() {
-    K.lagen = {};
-    try {
-      var r = JSON.parse(localStorage.getItem(NYCKEL) || "null");
-      if (r && typeof r === "object" && !Array.isArray(r)) {
-        Object.keys(r).forEach(function (id) { if (r[id] === "h" || r[id] === "e") K.lagen[id] = r[id]; });
-      } else {
-        var gammal = JSON.parse(localStorage.getItem(NYCKEL_V1) || "[]");
-        (Array.isArray(gammal) ? gammal : []).forEach(function (id) { if (typeof id === "string") K.lagen[id] = "h"; });
-      }
-    } catch (e) { K.lagring = false; }
-  }
-  function sparaLagen() {
-    try { localStorage.setItem(NYCKEL, JSON.stringify(K.lagen)); K.lagring = true; }
-    catch (e) { K.lagring = false; }
+    K.flytt = J.ladda();
+    K.lagring = J.lagring();
   }
   function minne(nyckel, v) {
     try { if (v === undefined) return localStorage.getItem(nyckel); localStorage.setItem(nyckel, v); } catch (e) { /* utan lagring */ }
     return null;
   }
-  var lage = function (id) { return K.lagen[id] || "o"; };
+  var lage = function (id) { return J.lage(id); };
 
   /* ---------- Område: källans fält "area", annars beräknat ur districts.json ---------- */
   function iRing(x, y, ring) {
@@ -155,8 +142,8 @@
   }
   // Sätter läget för en punkt. Anropas bara från knapparna i inforutan.
   function sattLage(f, p, mk, l) {
-    if (l === "o") delete K.lagen[p.id]; else K.lagen[p.id] = l;
-    sparaLagen();
+    J.sattLage(p.id, l);
+    K.lagring = J.lagring();
     raknare();
     if (K.dolj && l === "h") { K.map.closePopup(); K.lager.removeLayer(mk); delete K.markorer[p.id]; return; }
     mk.setIcon(ikon(l));
@@ -216,7 +203,8 @@
         ", spelet " + spelet + " (" + esc(ref.namn) + ", " + esc(ref.kalla) + ")." +
         (a.total !== ref.av && f.skillnad ? " " + esc(f.skillnad) : "");
     }
-    $("kSpelet").innerHTML = rad + (K.lagring ? "" : " Webbläsaren tillåter inte lagring, så bockarna sparas inte.");
+    $("kSpelet").innerHTML = rad + (K.lagring ? "" : " Webbläsaren tillåter inte lagring, så bockarna sparas inte.") +
+      (J.trasig() ? " Den sparade journalen gick inte att läsa och har inte ändrats. Läs in en backup för att fortsätta spara." : "");
     Array.prototype.forEach.call($("kFlikar").children, function (b) {
       var x = antal(b.getAttribute("data-lank"));
       b.querySelector("small").textContent = x.total === null ? "" : (x.total ? x.h + "/" + x.total : "saknas");
@@ -431,7 +419,7 @@
   function nollstall() {
     var f = K.flik;
     if (!f) return;
-    var ids = (K.punkter[f.lank] || []).map(function (p) { return p.id; }).filter(function (id) { return K.lagen[id]; });
+    var ids = (K.punkter[f.lank] || []).map(function (p) { return p.id; }).filter(function (id) { return J.harLage(id); });
     if (!ids.length) { fraga("<span>Inget är markerat i " + esc(f.namn) + ".</span>" + '<button type="button" class="knapp tyst" data-val="avbryt">OK</button>'); }
     else fraga("<span>Gör alla " + ids.length + " markerade punkter i " + esc(f.namn) + " okända igen? Spara gärna en backup först.</span>" +
       '<button type="button" class="knapp" data-val="noll">Nollställ ' + esc(f.namn) + "</button>" +
@@ -439,7 +427,7 @@
     $("kFraga").onclick = function (e) {
       var b = e.target.closest ? e.target.closest("button[data-val]") : null;
       if (!b) return;
-      if (b.getAttribute("data-val") === "noll") { ids.forEach(function (id) { delete K.lagen[id]; }); sparaLagen(); if (K.data) rita(); }
+      if (b.getAttribute("data-val") === "noll") { J.nollstall(ids); if (K.data) rita(); }
       fraga("");
     };
   }
@@ -447,9 +435,8 @@
   /* ---------- Backup: spara och läsa in en fil ---------- */
   function sparaBackup() {
     var d = new Date(), tva = function (n) { return (n < 10 ? "0" : "") + n; };
-    var namn = "gta6-bockar-" + d.getFullYear() + "-" + tva(d.getMonth() + 1) + "-" + tva(d.getDate()) + ".json";
-    var blob = new Blob([JSON.stringify({ app: "gta6-spellogg", version: 2, sparad: d.toISOString(), lagen: K.lagen }, null, 1)],
-      { type: "application/json" });
+    var namn = "gta6-journal-" + d.getFullYear() + "-" + tva(d.getMonth() + 1) + "-" + tva(d.getDate()) + ".json";
+    var blob = new Blob([J.exportera()], { type: "application/json" });
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = namn;
@@ -459,31 +446,27 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
   }
   function fraga(html) { var q = $("kFraga"); q.hidden = !html; q.innerHTML = html || ""; }
-  function tolkaBackup(text) {
-    var o = JSON.parse(text), ut = {};
-    if (Array.isArray(o)) o = { hittade: o };
-    if (Array.isArray(o.hittade)) o.hittade.forEach(function (id) { if (typeof id === "string") ut[id] = "h"; });
-    else if (o.lagen && typeof o.lagen === "object") Object.keys(o.lagen).forEach(function (id) { if (o.lagen[id] === "h" || o.lagen[id] === "e") ut[id] = o.lagen[id]; });
-    else throw new Error("okänt format");
-    return ut;
-  }
   function lasBackup(fil) {
+    if (fil.size > 2 * 1024 * 1024) { fraga("<span>Filen är för stor för att vara en backup från den här sidan.</span>"); return; }
     var r = new FileReader();
     r.onerror = function () { fraga("<span>Filen gick inte att läsa.</span>"); };
     r.onload = function () {
-      var nya;
-      try { nya = tolkaBackup(r.result); } catch (e) { nya = null; }
-      if (!nya) { fraga("<span>Det där är ingen backupfil från den här sidan.</span>"); return; }
-      fraga("<span>Backupen har " + Object.keys(nya).length + " markerade punkter. Du har " + Object.keys(K.lagen).length + " här nu.</span>" +
-        '<button type="button" class="knapp" data-val="ihop">Slå ihop</button>' +
+      var ny, fel = "";
+      try { ny = J.tolka(r.result); } catch (e) { ny = null; fel = e && e.message ? " (" + e.message + ")" : ""; }
+      if (!ny) { fraga("<span>Det där är ingen giltig backup från den här sidan" + esc(fel) + ". Inget har ändrats.</span>"); return; }
+      // Förhandsvisning: inget skrivs förrän ett val är gjort.
+      var j = J.jamfor(ny);
+      fraga("<span>Backupen har " + j.total + " poster: " + j.nya + " nya, " + j.lika + " lika och " + j.andrade.length +
+        " som skiljer sig från dina. " + j.bara_har + " finns bara här. Spara gärna en backup av dina först.</span>" +
+        '<button type="button" class="knapp" data-val="ihop-mina">Slå ihop, behåll mina vid skillnad</button>' +
+        (j.andrade.length ? '<button type="button" class="knapp tyst" data-val="ihop-backup">Slå ihop, backupen vinner</button>' : "") +
         '<button type="button" class="knapp tyst" data-val="ersatt">Ersätt mina</button>' +
         '<button type="button" class="knapp tyst" data-val="avbryt">Avbryt</button>');
       $("kFraga").onclick = function (e) {
         var b = e.target.closest ? e.target.closest("button[data-val]") : null;
         if (!b) return;
         var val = b.getAttribute("data-val");
-        if (val === "ersatt") K.lagen = {};
-        if (val !== "avbryt") { Object.keys(nya).forEach(function (id) { K.lagen[id] = nya[id]; }); sparaLagen(); if (K.data) rita(); }
+        if (val !== "avbryt") { J.importera(ny, val); K.lagring = J.lagring(); if (K.data) rita(); }
         fraga("");
       };
     };
@@ -494,6 +477,13 @@
   function starta() {
     K.startad = true;
     flikknappar();
+    if (K.flytt && K.flytt.flyttad) {
+      var f = K.flytt.rapport;
+      fraga("<span>Dina gamla bockar är flyttade till den nya journalen: " + f.found + " hittade och " + f.not_found + " ej hittade" +
+        (f.konflikter.length ? ", " + f.konflikter.length + " där två gamla sparningar skilde sig (den nyare vann)" : "") +
+        ". De gamla sparningarna ligger kvar orörda.</span>" + '<button type="button" class="knapp tyst" data-val="ok">OK</button>');
+      $("kFraga").onclick = function (e) { if (e.target.closest && e.target.closest("button[data-val]")) fraga(""); };
+    }
     $("kFlikar").addEventListener("click", function (e) {
       var b = e.target.closest ? e.target.closest("button[data-lank]") : null;
       if (b) valjFlik(b.getAttribute("data-lank"));
