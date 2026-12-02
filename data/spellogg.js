@@ -19,7 +19,16 @@ window.SPELLOGG = {
     plattform: "PS5",
     utgava: "Ultimate Edition",
     kallfil: "GTA6-avlasning-komplett-2026-12-01.txt",
-    senaste: "kvall"
+    senaste: "kvall",
+    sidversion: "2.0.0"
+  },
+
+  /* Kravens vikt i spelets procent (procentenheter, summa 100). Spelet visar inte vikterna: de kommer från
+     GTABase och PowerPyx 100 %-guider (via researchpaketet 2026-12-02). Kontroll: vikt × min(har/av, 1) summerat
+     blir 71,4992 %, och spelet visar 71,5 %. Används bara för "störst potential", aldrig för att ändra spelets siffra. */
+  vikter: {
+    kalla: "slutsats",
+    not: "Vikterna kommer från två guider och stämmer med din avläsning (71,4992 % mot spelets 71,5 %). Spelet visar dem inte."
   },
 
   versioner: [
@@ -93,43 +102,43 @@ window.SPELLOGG = {
 
   /* Stats > General > 100% Completion. enhet: "" = antal, "$" = dollar, "%" = procent. */
   kategorier: [
-    { id: "story", grupp: "Story & Tasks", namn: "Story Completion", har: 100, av: 100, enhet: "%", kalla: "avläst" },
-    { id: "optional", grupp: "Story & Tasks", namn: "Optional Tasks Completed", har: 100, av: 100, enhet: "", kalla: "avläst" },
-    { id: "gang", grupp: "Story & Tasks", namn: "Gang Operations Cleared", har: 12, av: 39, enhet: "", kalla: "avläst" },
-    { id: "bankjobs", grupp: "Story & Tasks", namn: "Bank Jobs Fully Completed", har: 1, av: 22, enhet: "", kalla: "avläst" },
-    { id: "payday", grupp: "Story & Tasks", namn: "Payday Loan Jobs Fully Completed", har: 1, av: 7, enhet: "", kalla: "avläst" },
-    { id: "smash", grupp: "Story & Tasks", namn: "Smash 'n' Grabs Fully Completed", har: 8, av: 34, enhet: "", kalla: "avläst" },
-    { id: "stickups", grupp: "Story & Tasks", namn: "Stick Ups Fully Completed", har: 10, av: 50, enhet: "", kalla: "avläst" },
-    { id: "narcotics", grupp: "Story & Tasks", namn: "Narcotics Fenced", har: 100000, av: 100000, enhet: "$", kalla: "avläst" },
-    { id: "jewelry", grupp: "Story & Tasks", namn: "Jewelry Fenced", har: 48630, av: 100000, enhet: "$", kalla: "avläst" },
-    { id: "bills", grupp: "Story & Tasks", namn: "Marked Bills Fenced", har: 135240, av: 250000, enhet: "$", kalla: "avläst" },
-    { id: "vaults", grupp: "Story & Tasks", namn: "Vaults Hit", har: 0, av: 8, enhet: "", kalla: "avläst" },
-    { id: "vehfenced", grupp: "Story & Tasks", namn: "Vehicles Fenced", har: 200000, av: 200000, enhet: "$", kalla: "avläst" },
+    { id: "story", grupp: "Story & Tasks", namn: "Story Completion", har: 100, av: 100, enhet: "%", kalla: "avläst", vikt: 50 },
+    { id: "optional", grupp: "Story & Tasks", namn: "Optional Tasks Completed", har: 100, av: 100, enhet: "", kalla: "avläst", vikt: 6 },
+    { id: "gang", grupp: "Story & Tasks", namn: "Gang Operations Cleared", har: 12, av: 39, enhet: "", kalla: "avläst", vikt: 3 },
+    { id: "bankjobs", grupp: "Story & Tasks", namn: "Bank Jobs Fully Completed", har: 1, av: 22, enhet: "", kalla: "avläst", vikt: 2 },
+    { id: "payday", grupp: "Story & Tasks", namn: "Payday Loan Jobs Fully Completed", har: 1, av: 7, enhet: "", kalla: "avläst", vikt: 2 },
+    { id: "smash", grupp: "Story & Tasks", namn: "Smash 'n' Grabs Fully Completed", har: 8, av: 34, enhet: "", kalla: "avläst", vikt: 2 },
+    { id: "stickups", grupp: "Story & Tasks", namn: "Stick Ups Fully Completed", har: 10, av: 50, enhet: "", kalla: "avläst", vikt: 2 },
+    { id: "narcotics", grupp: "Story & Tasks", namn: "Narcotics Fenced", har: 100000, av: 100000, enhet: "$", kalla: "avläst", vikt: 2 },
+    { id: "jewelry", grupp: "Story & Tasks", namn: "Jewelry Fenced", har: 48630, av: 100000, enhet: "$", kalla: "avläst", vikt: 2 },
+    { id: "bills", grupp: "Story & Tasks", namn: "Marked Bills Fenced", har: 135240, av: 250000, enhet: "$", kalla: "avläst", vikt: 2 },
+    { id: "vaults", grupp: "Story & Tasks", namn: "Vaults Hit", har: 0, av: 8, enhet: "", kalla: "avläst", vikt: 2 },
+    { id: "vehfenced", grupp: "Story & Tasks", namn: "Vehicles Fenced", har: 200000, av: 200000, enhet: "$", kalla: "avläst", vikt: 2 },
 
-    { id: "kenton", grupp: "Exploration & Activities", namn: "Kenton Sets Completed", har: 5, av: 5, enhet: "", kalla: "avläst" },
-    { id: "cards", grupp: "Exploration & Activities", namn: "Collectible Card Sets Found", har: 0, av: 15, enhet: "", kalla: "avläst" },
-    { id: "waink", grupp: "Exploration & Activities", namn: "WAiNK Locations Scanned", har: 6, av: 100, enhet: "", kalla: "avläst" },
-    { id: "underwater", grupp: "Exploration & Activities", namn: "Underwater Discoveries Found", har: 6, av: 33, enhet: "", kalla: "avläst" },
-    { id: "magazines", grupp: "Exploration & Activities", namn: "Magazines, Books & Comics Found", har: 11, av: 30, enhet: "", kalla: "avvikelse" },
-    { id: "meditation", grupp: "Exploration & Activities", namn: "Meditation Spots Completed", har: 9, av: 15, enhet: "", kalla: "avvikelse" },
-    { id: "flamingos", grupp: "Exploration & Activities", namn: "Cocaine Flamingos Destroyed", har: 0, av: 100, enhet: "", kalla: "avläst" },
-    { id: "playlists", grupp: "Exploration & Activities", namn: "Unique Playlists Completed", har: 0, av: 2, enhet: "", kalla: "avvikelse" },
-    { id: "styles", grupp: "Exploration & Activities", namn: "Discovered Styles", har: 6, av: 70, enhet: "", kalla: "avläst" },
-    { id: "races", grupp: "Exploration & Activities", namn: "Unique Races Won", har: 2, av: 30, enhet: "", kalla: "avläst" },
-    { id: "racegold", grupp: "Exploration & Activities", namn: "Race Challenge Gold Medals", har: 0, av: 10, enhet: "", kalla: "avläst" },
-    { id: "shootgold", grupp: "Exploration & Activities", namn: "Shooting Range Gold Medals", har: 0, av: 42, enhet: "", kalla: "avläst" },
-    { id: "videogames", grupp: "Exploration & Activities", namn: "Video Games Played", har: 2, av: 4, enhet: "", kalla: "avläst" },
-    { id: "pool", grupp: "Exploration & Activities", namn: "Pool Opponents Defeated", har: 0, av: 5, enhet: "", kalla: "avvikelse" },
-    { id: "minigolf", grupp: "Exploration & Activities", namn: "Mini Golf Locations Played", har: 2, av: 2, enhet: "", kalla: "avläst" },
-    { id: "hoops", grupp: "Exploration & Activities", namn: "Basketball Hoops", har: 1, av: 90, enhet: "", kalla: "avvikelse" },
-    { id: "drones", grupp: "Exploration & Activities", namn: "Drone Time Trials Completed", har: 0, av: 42, enhet: "", kalla: "avläst" },
-    { id: "stunts", grupp: "Exploration & Activities", namn: "Stunts Completed", har: 3, av: 300, enhet: "", kalla: "avläst" },
-    { id: "challenges", grupp: "Exploration & Activities", namn: "Challenges Completed", har: 20, av: 70, enhet: "", kalla: "avläst" },
-    { id: "bret", grupp: "Exploration & Activities", namn: "Bret's Target Decks", har: 7, av: 15, enhet: "", kalla: "avläst" },
+    { id: "kenton", grupp: "Exploration & Activities", namn: "Kenton Sets Completed", har: 5, av: 5, enhet: "", kalla: "avläst", vikt: 1 },
+    { id: "cards", grupp: "Exploration & Activities", namn: "Collectible Card Sets Found", har: 0, av: 15, enhet: "", kalla: "avläst", vikt: 1 },
+    { id: "waink", grupp: "Exploration & Activities", namn: "WAiNK Locations Scanned", har: 6, av: 100, enhet: "", kalla: "avläst", vikt: 1 },
+    { id: "underwater", grupp: "Exploration & Activities", namn: "Underwater Discoveries Found", har: 6, av: 33, enhet: "", kalla: "avläst", vikt: 1 },
+    { id: "magazines", grupp: "Exploration & Activities", namn: "Magazines, Books & Comics Found", har: 11, av: 30, enhet: "", kalla: "avvikelse", vikt: 1 },
+    { id: "meditation", grupp: "Exploration & Activities", namn: "Meditation Spots Completed", har: 9, av: 15, enhet: "", kalla: "avvikelse", vikt: 1 },
+    { id: "flamingos", grupp: "Exploration & Activities", namn: "Cocaine Flamingos Destroyed", har: 0, av: 100, enhet: "", kalla: "avläst", vikt: 1 },
+    { id: "playlists", grupp: "Exploration & Activities", namn: "Unique Playlists Completed", har: 0, av: 2, enhet: "", kalla: "avvikelse", vikt: 1 },
+    { id: "styles", grupp: "Exploration & Activities", namn: "Discovered Styles", har: 6, av: 70, enhet: "", kalla: "avläst", vikt: 1 },
+    { id: "races", grupp: "Exploration & Activities", namn: "Unique Races Won", har: 2, av: 30, enhet: "", kalla: "avläst", vikt: 1 },
+    { id: "racegold", grupp: "Exploration & Activities", namn: "Race Challenge Gold Medals", har: 0, av: 10, enhet: "", kalla: "avläst", vikt: 1 },
+    { id: "shootgold", grupp: "Exploration & Activities", namn: "Shooting Range Gold Medals", har: 0, av: 42, enhet: "", kalla: "avläst", vikt: 1 },
+    { id: "videogames", grupp: "Exploration & Activities", namn: "Video Games Played", har: 2, av: 4, enhet: "", kalla: "avläst", vikt: 1 },
+    { id: "pool", grupp: "Exploration & Activities", namn: "Pool Opponents Defeated", har: 0, av: 5, enhet: "", kalla: "avvikelse", vikt: 1 },
+    { id: "minigolf", grupp: "Exploration & Activities", namn: "Mini Golf Locations Played", har: 2, av: 2, enhet: "", kalla: "avläst", vikt: 1 },
+    { id: "hoops", grupp: "Exploration & Activities", namn: "Basketball Hoops", har: 1, av: 90, enhet: "", kalla: "avvikelse", vikt: 1 },
+    { id: "drones", grupp: "Exploration & Activities", namn: "Drone Time Trials Completed", har: 0, av: 42, enhet: "", kalla: "avläst", vikt: 1 },
+    { id: "stunts", grupp: "Exploration & Activities", namn: "Stunts Completed", har: 3, av: 300, enhet: "", kalla: "avläst", vikt: 1 },
+    { id: "challenges", grupp: "Exploration & Activities", namn: "Challenges Completed", har: 20, av: 70, enhet: "", kalla: "avläst", vikt: 1 },
+    { id: "bret", grupp: "Exploration & Activities", namn: "Bret's Target Decks", har: 7, av: 15, enhet: "", kalla: "avläst", vikt: 1 },
 
-    { id: "basemodels", grupp: "Discovery", namn: "Base Model Vehicles", har: 182, av: 200, enhet: "", kalla: "avvikelse" },
-    { id: "weapons", grupp: "Discovery", namn: "Standard Issue Weapons", har: 50, av: 50, enhet: "", kalla: "avläst" },
-    { id: "animals", grupp: "Discovery", namn: "Animals", har: 73, av: 100, enhet: "", kalla: "avläst" }
+    { id: "basemodels", grupp: "Discovery", namn: "Base Model Vehicles", har: 182, av: 200, enhet: "", kalla: "avvikelse", vikt: 1 },
+    { id: "weapons", grupp: "Discovery", namn: "Standard Issue Weapons", har: 50, av: 50, enhet: "", kalla: "avläst", vikt: 1 },
+    { id: "animals", grupp: "Discovery", namn: "Animals", har: 73, av: 100, enhet: "", kalla: "avläst", vikt: 1 }
   ],
 
   /* Siffror som inte räknas i 100 %-listan men används i kort och på kartan. */
@@ -320,6 +329,26 @@ window.SPELLOGG = {
     { lank: "wyman", gtatown: "wyman-parts", namn: "Wyman Car", kind: "other", typ: "Wyman Car", ref: "wyman",
       skillnad: "Källan visar delarna till bilarna, flera per bil. Spelet räknar färdiga bilar." },
     { lank: "weapon", gtatown: "unique-weapons", namn: "Vapen", kind: "weapon", typ: "Unique Weapon", ref: "weaponvariants",
-      skillnad: "Källan har färre punkter än spelet räknar. Den är inte komplett." }
+      skillnad: "Källan har färre punkter än spelet räknar. Den är inte komplett." },
+    /* Fler kategorier från Open GTA 6 Map (2026-12-02). Saknar skillnad = standardtexten om fler eller färre punkter. */
+    { lank: "flamingo", namn: "Cocaine Flamingos", kind: "flamingo", typ: null, ref: "flamingos" },
+    { lank: "hoop", namn: "Basketball Hoops", kind: "hoop", typ: null, ref: "hoops" },
+    { lank: "waink", namn: "WAiNK", kind: "waink", typ: null, ref: "waink" },
+    { lank: "magazine", namn: "Magazines, Books & Comics", kind: "magazine", typ: null, ref: "magazines" },
+    { lank: "gang", namn: "Gang Operations", kind: "gang", typ: null, ref: "gang" },
+    { lank: "smash", namn: "Smash 'n' Grabs", kind: "smash", typ: null, ref: "smash" },
+    { lank: "payday", namn: "Payday Loans", kind: "payday", typ: null, ref: "payday" },
+    { lank: "store", namn: "Stick Ups", kind: "store", typ: null, ref: "stickups",
+      skillnad: "Källan visar butiker som går att råna. Spelet räknar fullständigt klara rån." },
+    { lank: "race", namn: "Races", kind: "race", typ: null, ref: "races" },
+    { lank: "drone", namn: "Drone Time Trials", kind: "drone", typ: null, ref: "drones" },
+    { lank: "range", namn: "Shooting Ranges", kind: "range", typ: null, ref: "shootgold",
+      skillnad: "Källan visar skjutbanorna. Spelet räknar guldmedaljer i utmaningarna." },
+    { lank: "stunt", namn: "Stunt Jumps", kind: "stunt", typ: null, ref: "stunts",
+      skillnad: "Källan visar stunthopp. Spelets 300 gäller fyra stunttyper tillsammans." },
+    { lank: "playlist", namn: "Unique Playlists", kind: "playlist", typ: null, ref: "playlists",
+      skillnad: "Källan visar platser för spellistorna. Spelet räknar fullföljda spellistor." },
+    { lank: "arcade", namn: "Arkad, biljard, minigolf", kind: "arcade", typ: null, ref: "videogames",
+      skillnad: "Källan samlar arkadspel, biljard och minigolf. Siffran är Video Games Played." }
   ]
 };

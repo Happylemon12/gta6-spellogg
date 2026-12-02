@@ -7,18 +7,23 @@ https://happylemon12.github.io/gta6-spellogg/ (repo Happylemon12/gta6-spellogg, 
 
 - Svensk text, men engelska originalnamn från spelet (Meditation Spots, Standout Vehicles, Karin Contender).
 - Inga spoilers från storyn.
-- Bara visning: inga inmatningsfält, +/- knappar, formulär eller uppladdningar. Linus skickar ny statistik, och då uppdateras data/spellogg.js.
-  - Enda undantaget (beslutat 2026-12-01): på Karta får punkter märkas hittad / ej hittad / okänd. Lägena sparas i webbläsaren och kan sparas och läsas in som backupfil. Filväljaren för backup är sidans enda inmatningselement.
+- Spelets siffror är avläsningar och ändras bara i data/spellogg.js när Linus skickar en ny avläsning. Inga +/- knappar eller formulär för dem.
+  - Det enda som går att ändra på sidan är kartjournalen: punkter märks hittad / ej hittad / okänd (okänd är inte samma sak som ej hittad).
+    En kartbock ändrar aldrig spelets siffror. Sökfält på kartan, filväljaren för backup och valet av kategori att nollställa är tillåtna.
 - Statistiken sparas som versioner med datum i data/spellogg.js (versioner, baslinje). Visa senaste värdet, märk värden som bara finns i en äldre version ("senast avläst i morse"), och skriv aldrig att något är oförändrat utan att sidan har jämfört.
 - Håll isär tre sorters framsteg: spelets 100 %-krav, hela katalogen och egna bockar på kartan.
 - Hitta aldrig på platser, fordonsnamn, siffror eller länkar. Märk varje värde som avläst (från spelet), slutsats eller avvikelse.
 - Blanda inte ihop GTA 5, GTA Online och GTA 6.
-- Mobil först: inget får kräva sidledsscroll på 390 px.
-- Vice City-stil: natthimmel, turkos huvudfärg, solnedgångsrosa och orange accent.
+- Mobil först: ingen sidledsscroll på 390, 768, 1280 eller 1920 px. Minimalt med text.
+- Stil "B Kontrollcenter" (vald 2026-12-02): blåsvart botten, turkos accent (--acc), rosa bara som markering, sidomeny på datorn och
+  bottenmeny på mobilen. Typsnitt Barlow Semi Condensed (rubriker) och Inter (text) från Google Fonts.
 
 ## Struktur
 
-- Fyra flikar: Gör näst (#gor), Framsteg (#framsteg), Garage (#garage), Karta (#karta).
+- Fem flikar (version 2.0.0, LEONIDA): Översikt (#oversikt), 100 % (#hundra?krav=id), Karta (#karta?lager=id), Fordon (#fordon?modell=slug),
+  Mer (#mer?del=eko|stat|inst). Gamla adresser fungerar: #gor/#logg → Översikt, #framsteg → 100 %, #garage → Fordon.
+- 100 %: de 35 kraven i kategorier med vikt. Vikterna (summa 100) kommer från guider och ger 71,4992 % mot spelets 71,5 %; märks som slutsats.
+- Mer › Inställningar: backup (spara, läs in med förhandsvisning) och nollställning av en kartkategori. Logiken ligger i karta.js (KARTA.sparaBackup, lasBackup, nollstall).
 - data/spellogg.js: all statistik i window.SPELLOGG. Enda stället siffror får stå.
 - js/journal.js: kartans journal (localStorage-nyckel gta6-spellogg-journal-v1, schema_version 1). Flyttar gamla
   gta6-spellogg-bockar-v1/-v2 en gång, raderar eller skriver aldrig över dem, och sparar deras råa innehåll i journal.legacy.
@@ -31,8 +36,12 @@ https://happylemon12.github.io/gta6-spellogg/ (repo Happylemon12/gta6-spellogg, 
 ## Källor och licenser
 
 - Statistik: C:\Users\linus\Desktop\GTA6-avlasning-komplett-2026-12-01.txt (avläst i spelet 2026-12-01). Nyare avläsningar ersätter den.
-- Karta: Open GTA 6 Map, https://github.com/fbritoferreira/gta6, CC BY 4.0. Hämta tiles och data från https://fbritoferreira.github.io/gta6/ vid körning, kopiera inte in dem. Källhänvisning under kartan: "Kartdata från Open GTA 6 Map (fbritoferreira), CC BY 4.0, ändrad" med länk till repot och licensen.
-- Fordonskort: GTA Towns widget, iframe https://gtatown.com/embed/w/vehicle/<slug> (420x540). Krav: GTA Towns källänk ska synas.
+- Kartpunkter, natt/dag-underlag och husformer: Open GTA 6 Map, https://github.com/fbritoferreira/gta6, CC BY 4.0. Hämtas från https://fbritoferreira.github.io/gta6/ vid körning, kopieras inte in.
+- Detaljerat underlag: Yanis GTA VI Community Map v18 (via gtadb.org), CC BY 4.0, kopierat med git till tiles/yanis18 (hämtas aldrig live). GTADB:s "day"-lager och 3D-kartor är Rockstars grafik och används inte.
+- Källhänvisning för båda syns under kartan.
+- Fordonskort: GTA Towns widget, iframe https://gtatown.com/embed/w/vehicle/<slug>, laddas först när Linus trycker. Krav: GTA Towns källänk ska synas.
+- GTA Towns JSON-export (vehicles.json) får bara användas med deras gratis licensnyckel, länken "Data: GTA Town" på varje fordon och uppdatering minst var 30:e dag.
+  Lägg aldrig datasetet eller nyckeln i repot. Deras samlarobjekt och platser får inte licensieras och används inte.
 - GTA Town, GTA Base och Leonida Guide får studeras för inspiration men inte kopieras (kod, text, bilder, ikoner, markördata).
 - Lägg aldrig in bilder från Rockstar på egen hand.
 
@@ -42,6 +51,7 @@ https://happylemon12.github.io/gta6-spellogg/ (repo Happylemon12/gta6-spellogg, 
 
 ## Kontrollera
 
-- Skärmbilder av alla fyra flikarna i 390, 768 och 1280 px.
+- Skärmbilder av alla fem flikarna i 390, 768, 1280 och 1920 px, och scrollWidth ≤ fönstrets bredd.
+- Gamla localStorage-nycklar raderas aldrig. Testa med syntetiska backuper, aldrig Linus riktiga journal.
 - Inga fel i konsolen.
 - Varje siffra på sidan finns i data/spellogg.js.

@@ -166,7 +166,7 @@
   function visaVald(f, p, mk) {
     var v = $("kVald");
     if (!p || !mobil()) { v.hidden = true; v.innerHTML = ""; return; }
-    v.innerHTML = '<button type="button" class="ikonknapp kv-stang" data-stang aria-label="Stäng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' + infoRuta(f, p);
+    v.innerHTML = '<button type="button" class="ik kv-stang" data-stang aria-label="Stäng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' + infoRuta(f, p);
     v.hidden = false;
     $("kJournal").classList.add("har-vald");
   }
@@ -236,12 +236,12 @@
     else h = "<b>" + a.h + " / " + a.total + "</b><span>hittade på kartan" + (spelet ? " · spelet " + spelet : "") + "</span>";
     $("kRaknare").innerHTML = h;
     // Varför kartans och spelets antal skiljer sig står i rutans verktygstips, inte som löptext.
-    $("kRaknare").title = a.total !== null && ref && a.total !== ref.av && f.skillnad ? f.skillnad : "";
+    $("kRaknare").title = a.total !== null && ref && a.total !== ref.av ? (f.skillnad || "Källan har " + (a.total < ref.av ? "färre" : "fler") + " punkter än spelet räknar.") : "";
     var varning = (K.lagring ? "" : "Webbläsaren tillåter inte lagring, så bockarna sparas inte. ") +
       (J.trasig() ? "Den sparade journalen gick inte att läsa och har inte ändrats. Läs in en backup för att fortsätta spara." : "");
     $("kSpelet").hidden = !varning;
     $("kSpelet").textContent = varning;
-    Array.prototype.forEach.call($("kKat").children, function (b) {
+    katKnappar().forEach(function (b) {
       var x = antal(b.getAttribute("data-lank"));
       b.querySelector("small").textContent = x.total === null ? "" : (x.total ? x.h + "/" + x.total : "saknas");
       b.classList.toggle("tom", x.total === 0);
@@ -249,11 +249,15 @@
     $("kjRubrik").textContent = f.namn;
   }
   function flikknappar() {
-    $("kKat").innerHTML = S.kartflikar.map(function (f) {
+    var html = S.kartflikar.map(function (f) {
       return '<button type="button" class="kflik" role="tab" data-lank="' + esc(f.lank) + '" aria-selected="false">' +
         "<span>" + esc(f.namn) + "</span><small></small></button>";
     }).join("");
+    $("kKat").innerHTML = html;
+    $("kKatM").innerHTML = html.replace(/ role="tab"/g, "");
   }
+  // Kategoriknapparna finns två gånger: i verktygspanelen och som rad överst på mobilen.
+  var katKnappar = function () { return Array.prototype.slice.call($("kKat").children).concat(Array.prototype.slice.call($("kKatM").children)); };
 
   /* ---------- Platsjournalen: punkterna i kategorin, närmast kartans mitt först ---------- */
   function lista() {
@@ -283,10 +287,11 @@
     minne(NYCKEL_FLIK, f.lank);
     K.valt = null;
     visaVald(null, null, null);
-    Array.prototype.forEach.call($("kKat").children, function (b) {
+    katKnappar().forEach(function (b) {
       var vald = b.getAttribute("data-lank") === f.lank;
       b.setAttribute("aria-selected", vald ? "true" : "false");
-      if (vald && mobil()) $("kKat").scrollLeft = Math.max(0, b.offsetLeft - ($("kKat").clientWidth - b.offsetWidth) / 2);
+      var rad = b.parentNode;
+      if (vald && mobil() && rad.id === "kKatM") rad.scrollLeft = Math.max(0, b.offsetLeft - (rad.clientWidth - b.offsetWidth) / 2);
     });
     if (K.data) rita(); else { raknare(); lista(); }
   }
@@ -473,19 +478,20 @@
   }
 
   /* ---------- Nollställ: alla punkter i fliken blir okända igen ---------- */
-  function nollstall() {
-    var f = K.flik;
+  // lank = kategorin som ska nollställas, el = rutan där frågan visas (Mer › Inställningar).
+  function nollstall(lank, el) {
+    var f = flikMed(lank) || K.flik;
     if (!f) return;
     var ids = (K.punkter[f.lank] || []).map(function (p) { return p.id; }).filter(function (id) { return J.harLage(id); });
-    if (!ids.length) { fraga("<span>Inget är markerat i " + esc(f.namn) + ".</span>" + '<button type="button" class="knapp tyst" data-val="avbryt">OK</button>'); }
+    if (!ids.length) { fraga("<span>Inget är markerat i " + esc(f.namn) + ".</span>" + '<button type="button" class="knapp tyst" data-val="avbryt">OK</button>', el); }
     else fraga("<span>Gör alla " + ids.length + " markerade punkter i " + esc(f.namn) + " okända igen? Spara gärna en backup först.</span>" +
       '<button type="button" class="knapp" data-val="noll">Nollställ ' + esc(f.namn) + "</button>" +
-      '<button type="button" class="knapp tyst" data-val="avbryt">Avbryt</button>');
-    $("kFraga").onclick = function (e) {
+      '<button type="button" class="knapp tyst" data-val="avbryt">Avbryt</button>', el);
+    el.onclick = function (e) {
       var b = e.target.closest ? e.target.closest("button[data-val]") : null;
       if (!b) return;
-      if (b.getAttribute("data-val") === "noll") { J.nollstall(ids); if (K.data) rita(); }
-      fraga("");
+      if (b.getAttribute("data-val") === "noll") { J.nollstall(ids); if (K.map && K.flik) rita(); }
+      fraga("", el);
     };
   }
 
@@ -502,15 +508,16 @@
     a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
   }
-  function fraga(html) { var q = $("kFraga"); q.hidden = !html; q.innerHTML = html || ""; }
-  function lasBackup(fil) {
-    if (fil.size > 2 * 1024 * 1024) { fraga("<span>Filen är för stor för att vara en backup från den här sidan.</span>"); return; }
+  function fraga(html, el) { var q = el || $("kFraga"); q.hidden = !html; q.innerHTML = html || ""; }
+  function lasBackup(fil, el) {
+    el = el || $("kFraga");
+    if (fil.size > 2 * 1024 * 1024) { fraga("<span>Filen är för stor för att vara en backup från den här sidan.</span>", el); return; }
     var r = new FileReader();
-    r.onerror = function () { fraga("<span>Filen gick inte att läsa.</span>"); };
+    r.onerror = function () { fraga("<span>Filen gick inte att läsa.</span>", el); };
     r.onload = function () {
       var ny, fel = "";
       try { ny = J.tolka(r.result); } catch (e) { ny = null; fel = e && e.message ? " (" + e.message + ")" : ""; }
-      if (!ny) { fraga("<span>Det där är ingen giltig backup från den här sidan" + esc(fel) + ". Inget har ändrats.</span>"); return; }
+      if (!ny) { fraga("<span>Det där är ingen giltig backup från den här sidan" + esc(fel) + ". Inget har ändrats.</span>", el); return; }
       // Förhandsvisning: inget skrivs förrän ett val är gjort.
       var j = J.jamfor(ny);
       fraga("<span>Backupen har " + j.total + " poster: " + j.nya + " nya, " + j.lika + " lika och " + j.andrade.length +
@@ -518,13 +525,13 @@
         '<button type="button" class="knapp" data-val="ihop-mina">Slå ihop, behåll mina vid skillnad</button>' +
         (j.andrade.length ? '<button type="button" class="knapp tyst" data-val="ihop-backup">Slå ihop, backupen vinner</button>' : "") +
         '<button type="button" class="knapp tyst" data-val="ersatt">Ersätt mina</button>' +
-        '<button type="button" class="knapp tyst" data-val="avbryt">Avbryt</button>');
-      $("kFraga").onclick = function (e) {
+        '<button type="button" class="knapp tyst" data-val="avbryt">Avbryt</button>', el);
+      el.onclick = function (e) {
         var b = e.target.closest ? e.target.closest("button[data-val]") : null;
         if (!b) return;
         var val = b.getAttribute("data-val");
-        if (val !== "avbryt") { J.importera(ny, val); K.lagring = J.lagring(); if (K.data) rita(); }
-        fraga("");
+        if (val !== "avbryt") { J.importera(ny, val); K.lagring = J.lagring(); if (K.map && K.flik) rita(); }
+        fraga("", el);
       };
     };
     r.readAsText(fil);
@@ -566,9 +573,11 @@
         ". De gamla sparningarna ligger kvar orörda.</span>" + '<button type="button" class="knapp tyst" data-val="ok">OK</button>');
       $("kFraga").onclick = function (e) { if (e.target.closest && e.target.closest("button[data-val]")) fraga(""); };
     }
-    $("kKat").addEventListener("click", function (e) {
-      var b = e.target.closest ? e.target.closest("button[data-lank]") : null;
-      if (b) { valjFlik(b.getAttribute("data-lank")); if (mobil()) sheet("verk", false); }
+    ["kKat", "kKatM"].forEach(function (id) {
+      $(id).addEventListener("click", function (e) {
+        var b = e.target.closest ? e.target.closest("button[data-lank]") : null;
+        if (b) { valjFlik(b.getAttribute("data-lank")); if (mobil()) sheet("verk", false); }
+      });
     });
     // Platsjournalen: ett tryck på en rad zoomar dit och visar informationen, utan att ändra läget.
     $("kLista").addEventListener("click", function (e) {
@@ -576,7 +585,15 @@
       if (b) window.KARTA.oppna(b.getAttribute("data-oppna"));
     });
     var sokVant = null;
-    $("kSok").addEventListener("input", function (e) { clearTimeout(sokVant); var v = e.target.value; sokVant = setTimeout(function () { K.sok = v; lista(); }, 120); });
+    // Två sökfält med samma innehåll: i journalen på datorn och överst på mobilen.
+    ["kSok", "kSokM"].forEach(function (id, i) {
+      $(id).addEventListener("input", function (e) {
+        clearTimeout(sokVant);
+        var v = e.target.value;
+        $(i ? "kSok" : "kSokM").value = v;
+        sokVant = setTimeout(function () { K.sok = v; lista(); if (mobil() && v) sheet("lista", true); }, 120);
+      });
+    });
     $("kFilter").addEventListener("click", function (e) {
       var b = e.target.closest ? e.target.closest("button[data-visa]") : null;
       if (!b) return;
@@ -600,9 +617,6 @@
     });
     $("kHel").addEventListener("click", helskarm);
     document.addEventListener("fullscreenchange", function () { if (!document.fullscreenElement) satHel(false); });
-    $("kSpara").addEventListener("click", sparaBackup);
-    $("kLas").addEventListener("click", function () { $("kFil").click(); });
-    $("kFil").addEventListener("change", function (e) { if (e.target.files[0]) lasBackup(e.target.files[0]); e.target.value = ""; });
     if (!window.L) {
       msg('Kartbiblioteket Leaflet gick inte att ladda. Kontrollera uppkopplingen eller öppna <a href="' + BAS + '/" target="_blank" rel="noopener">Open GTA 6 Map</a> direkt.');
       return;
@@ -622,7 +636,6 @@
       if (p) sattLage(K.flik, p, mk, b.getAttribute("data-lage"));
     });
     K.map.on("moveend", function () { clearTimeout(K.listVant); K.listVant = setTimeout(lista, 150); });
-    $("kNoll").addEventListener("click", nollstall);
     K.namn = minne(NYCKEL_NAMN) === "1";
     $("kNamn").checked = K.namn;
     $("kNamn").addEventListener("change", vaxlaNamn);
@@ -650,8 +663,12 @@
       K.map.invalidateSize();
       setTimeout(function () { if (forsta) helaLeonida(); else K.map.invalidateSize(); }, 60);
     },
-    // Hämtar källans data utan att rita kartan (Framsteg använder det för "mina bockar").
+    // Hämtar källans data utan att rita kartan (Mer använder det för "mina bockar").
     ladda: ladda,
+    // Backup och nollställning, anropas från Mer › Inställningar. el = rutan där frågan visas.
+    sparaBackup: sparaBackup,
+    lasBackup: function (fil, el) { lasBackup(fil, el); },
+    nollstall: function (lank, el) { return ladda().then(function () { nollstall(lank, el); }); },
     // Mina bockar per flik: [{ lank, namn, h, e, o, total }]. total är null tills data är hämtad.
     bockar: function () {
       return S.kartflikar.map(function (f) { var a = antal(f.lank); a.lank = f.lank; a.namn = f.namn; return a; });
