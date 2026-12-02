@@ -89,7 +89,8 @@
 
   /* ---------- Punkter per flik ---------- */
   function punkt(l) {
-    return { id: l.id, name: l.name, type: l.type || "", x: l.x, y: l.y, area: l.area || "", desc: l.description || "", delar: [], status: "" };
+    return { id: l.id, name: l.name, type: l.type || "", x: l.x, y: l.y, area: l.area || "", desc: l.description || "", delar: [], status: "",
+             bild: l.screenshot || "" };
   }
   function byggPunkter(f) {
     var rader = K.data.filter(function (l) { return l.kind === f.kind && (!f.typ || l.type === f.typ); });
@@ -139,14 +140,25 @@
     return K.laddar;
   }
 
-  /* ---------- Markörer: hittad = fylld grön bock, ej hittad = röd ring, okänd = grå ring ---------- */
-  function ikon(l) {
-    return L.divIcon({ className: "", iconSize: [26, 26], iconAnchor: [13, 13],
-      html: '<span class="km km-' + l + '">' + (l === "h" ? BOCK : "") + "</span>" });
+  /* ---------- Markörer: en nål med kategorins ikon. Okänd = mörk med turkos kant, hittad = grön med bock,
+     ej hittad = röd med kryss. Nålens spets pekar på platsen. ---------- */
+  var KRYSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>';
+  var ikonNamn = function (f) { return f.lank === "klockor" ? "watch" : f.lank === "wyman" ? "vehicle" : f.kind; };
+  function ikon(l, f) {
+    var rit = (window.KARTIKONER || {})[ikonNamn(f || K.flik || {})] || (window.KARTIKONER || {}).other || "";
+    return L.divIcon({ className: "", iconSize: [32, 40], iconAnchor: [16, 39],
+      html: '<span class="kpin kpin-' + l + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        rit + "</svg>" + (l === "h" ? "<b>" + BOCK + "</b>" : l === "e" ? "<b>" + KRYSS + "</b>" : "") + "</span>" });
+  }
+  // Skärmbild från Open GTA 6 Map (hämtas därifrån när kortet öppnas). Saknas den, eller går den inte att hämta, visas ingen bild.
+  function bild(p) {
+    if (!p.bild) return "";
+    return '<figure class="kp-bild"><img src="' + esc(BAS + "/" + p.bild) + '" alt="" loading="lazy" onerror="this.parentNode.remove()">' +
+      '<figcaption>Bild: Open GTA 6 Map</figcaption></figure>';
   }
   function infoRuta(f, p) {
     var l = lage(p.id);
-    return '<div class="kp"><h4>' + esc(p.name) + "</h4>" +
+    return '<div class="kp">' + bild(p) + "<h4>" + esc(p.name) + "</h4>" +
       '<div class="kt">' + esc(p.type || f.namn) + "</div>" +
       "<p>" + omrade(p) + "</p>" +
       '<div class="kval" role="group" aria-label="Välj läge">' + ["h", "e", "o"].map(function (x) {
@@ -164,9 +176,18 @@
   // Datorn: inforuta vid markören. Mobilen: kortet överst i det nedre arket, så att kartan inte skyms.
   function visaInfo(f, p, mk) {
     K.valt = p.id;
-    if (mobil()) { K.map.closePopup(); visaVald(f, p, mk); }
+    if (mobil()) { K.map.closePopup(); visaVald(f, p, mk); synligOvanArket(mk); }
     else { visaVald(null, null, null); if (mk) K.popup.setLatLng(mk.getLatLng()).setContent(infoRuta(f, p)).openOn(K.map); }
     markera();
+  }
+  // Mobilen: arket med kortet täcker kartans nedre del. Flytta kartan så att nålen syns ovanför arket.
+  function synligOvanArket(mk) {
+    if (!mk) return;
+    setTimeout(function () {
+      var hojd = K.map.getSize().y, ark = $("kJournal").offsetHeight, pt = K.map.latLngToContainerPoint(mk.getLatLng());
+      var mal = Math.max(200, (170 + hojd - ark) / 2 + 20); // under sökfältet, kategorierna och räknaren
+      if (Math.abs(pt.y - mal) > 30) K.map.panBy([0, pt.y - mal], { animate: false });
+    }, 0);
   }
   function visaVald(f, p, mk) {
     var v = $("kVald");
@@ -190,7 +211,7 @@
     // Punkten var bortfiltrerad och syns nu igen (till exempel Okänd → Hittad → Okänd under filtret Okända):
     // rita om lagret så att markören finns, annars går punkten inte att öppna från listan.
     if (!mk) { rita(); mk = K.markorer[p.id] || null; visaInfo(f, p, mk); return; }
-    mk.setIcon(ikon(l));
+    mk.setIcon(ikon(l, f));
     mk.setZIndexOffset(l === "h" ? -1000 : l === "e" ? 1000 : 0);
     mk.options.title = p.name + ": " + LAGE[l];
     if (K.lager.refreshClusters) K.lager.refreshClusters(mk);
@@ -221,7 +242,7 @@
     pts.forEach(function (p) {
       var l = lage(p.id);
       if (!syns(l)) return;
-      var mk = L.marker([-p.y, p.x], { icon: ikon(l), pid: p.id, title: p.name + ": " + LAGE[l], keyboard: true,
+      var mk = L.marker([-p.y, p.x], { icon: ikon(l, f), pid: p.id, title: p.name + ": " + LAGE[l], keyboard: true,
         zIndexOffset: l === "h" ? -1000 : l === "e" ? 1000 : 0 });
       mk.on("click contextmenu", function () { visaInfo(f, p, mk); });
       K.markorer[p.id] = mk;
@@ -649,7 +670,7 @@
       maxBounds: [[-1324, -300], [300, 1324]], maxBoundsViscosity: 0.8, attributionControl: false, zoomControl: false });
     L.control.zoom({ position: "bottomright" }).addTo(K.map);
     L.control.attribution({ prefix: '<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>' }).addTo(K.map);
-    K.popup = L.popup({ maxWidth: 280, minWidth: 180, autoPanPadding: [12, 12], offset: [0, -8] });
+    K.popup = L.popup({ maxWidth: 320, minWidth: 300, autoPanPaddingTopLeft: [400, 70], autoPanPaddingBottomRight: [70, 20], offset: [0, -36], className: "kp-ruta" });
     startaHus();
     tiles();
     // Knapparna Hittad / Ej hittad / Okänd, i inforutan på datorn och i kortet på mobilen.

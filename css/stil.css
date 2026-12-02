@@ -164,8 +164,8 @@ details.mer summary{cursor:pointer;color:var(--acc);font-weight:600;min-height:3
 .kj-lista .km svg{width:12px;height:12px}
 .kj-n{font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kj-u{font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.kvald{position:relative;background:var(--panel2);border-radius:var(--r);padding:12px}
-.kvald .kv-stang{position:absolute;right:8px;top:8px;width:36px;height:36px;box-shadow:none}
+.kvald{position:relative;overflow:hidden;flex:none;background:var(--panel2);border-radius:var(--r);padding:12px}
+.kvald .kv-stang{position:absolute;z-index:2;right:8px;top:8px;width:36px;height:36px;box-shadow:none;background:#10141ecc;border-radius:50%}
 .kattr{margin-top:auto;font-size:11px;color:var(--mute)}
 .kattr a{color:var(--mute)}
 body.helskarm .nav,body.helskarm footer{display:none}
@@ -196,6 +196,27 @@ body.helskarm .kbord{top:0}
 .km-e{background:#10141eb3;border:4px solid #ff4d5e;box-shadow:0 0 8px #ff4d5e99}
 .km-o{background:#10141eb3;border:3px solid #d5dae6;box-shadow:0 1px 4px #0009}
 .leaflet-marker-icon:focus-visible .km{outline:3px solid var(--warn);outline-offset:2px}
+/* Nålar: rund topp med kategorins ikon och en spets mot platsen */
+.kpin{position:relative;display:grid;place-items:center;width:32px;height:32px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);margin:1px 0 0;
+  background:#141a27;border:2.5px solid var(--acc);color:var(--ink);box-shadow:0 3px 8px #000b;box-sizing:border-box;font-style:normal;cursor:pointer}
+.kpin>svg{width:16px;height:16px;transform:rotate(45deg)}
+.kpin b{position:absolute;right:-7px;top:-7px;transform:rotate(45deg);display:grid;place-items:center;width:17px;height:17px;border-radius:50%;border:2px solid #0c1018}
+.kpin b svg{width:11px;height:11px}
+.kpin-h{background:#2fd67b;border-color:#0c1018;color:#04210f}
+.kpin-h b{background:#fff;color:#0c8a45}
+.kpin-e{border-color:#ff4d5e;box-shadow:0 0 10px #ff4d5e88,0 3px 8px #000b}
+.kpin-e b{background:#ff4d5e;color:#fff}
+.leaflet-marker-icon:hover .kpin{filter:brightness(1.25)}
+.leaflet-marker-icon:focus-visible .kpin{outline:3px solid var(--warn);outline-offset:2px}
+/* Infokortet */
+.kp-ruta .leaflet-popup-content{margin:0;width:300px!important}
+.kp-ruta .leaflet-popup-content-wrapper{padding:0;overflow:hidden;border-radius:14px}
+.kp-ruta .kp{padding:14px 16px 16px}
+.kp-ruta a.leaflet-popup-close-button{z-index:2;top:8px;right:8px;width:32px;height:32px;line-height:30px;border-radius:50%;background:#10141ecc;color:#fff}
+.kp-bild{position:relative;margin:-14px -16px 12px;aspect-ratio:16/9;background:var(--panel2);overflow:hidden}
+.kp-bild img{display:block;width:100%;height:100%;object-fit:cover}
+.kp-bild figcaption{position:absolute;right:6px;bottom:4px;font-size:10px;color:#fff;text-shadow:0 1px 3px #000}
+.kvald .kp-bild{margin:-12px -12px 10px;border-radius:var(--r) var(--r) 0 0}
 .kc{display:grid;place-items:center;border-radius:50%;box-sizing:border-box;background:#10141ee6;border:2px solid var(--acc);color:var(--ink);
   font:700 14px var(--text);font-style:normal;box-shadow:0 0 0 4px #56dfd033}
 .kc-klar{border-color:#2fd67b;box-shadow:0 0 0 4px #2fd67b33}

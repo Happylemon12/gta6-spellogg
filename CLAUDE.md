@@ -44,6 +44,9 @@ https://happylemon12.github.io/gta6-spellogg/ (repo Happylemon12/gta6-spellogg, 
 - Alternativt underlag: Yanis GTA VI Community Map v18 (via gtadb.org), CC BY 4.0, i tiles/yanis18. Stannar på zoom 6 (bitarna slutar på nivå 5). Natt och dag går till zoom 7.
   Husformerna visas bara på natt- och dagunderlaget (Open GTA 6 Map); på GTADB och Yanis är både lagret och valet dolda.
 - Källhänvisning för båda syns under kartan.
+- Infokortets bild: Open GTA 6 Maps skärmbild för punkten (fältet screenshot), hämtas live från deras sida med texten "Bild: Open GTA 6 Map".
+  Saknas bilden visas ingen. Troligen spelbilder, som kartunderlaget.
+- Markörernas kategoriikoner: Lucide (ISC, img/ikoner/LICENSE), via Open GTA 6 Maps urval, som text i js/ikoner.js.
 - Fordonskort: GTA Towns widget, iframe https://gtatown.com/embed/w/vehicle/<slug>, laddas först när Linus trycker. Krav: GTA Towns källänk ska synas.
 - GTA Towns JSON-export (vehicles.json) får bara användas med deras gratis licensnyckel, länken "Data: GTA Town" på varje fordon och uppdatering minst var 30:e dag.
   Lägg aldrig datasetet eller nyckeln i repot. Deras samlarobjekt och platser får inte licensieras och används inte.
