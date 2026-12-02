@@ -175,9 +175,9 @@ a.rad.lank:hover{border-color:var(--orange)}
 .krad{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin:2px 0 10px}
 .kraknare b{font:400 30px var(--rubrik);color:var(--ink);margin-right:6px;font-variant-numeric:tabular-nums}
 .kraknare span{color:var(--mute);font-size:14px}
-.kverktyg{display:flex;flex-wrap:wrap;gap:6px}
+.kverktyg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .kverktyg .knapp{min-height:40px;padding:6px 12px;font-size:14px}
-.kbox{position:relative;height:clamp(380px,calc(100svh - 360px),760px);border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#040b1b}
+.kbox{position:relative;height:clamp(420px,calc(100svh - 230px),900px);border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#040b1b}
 #kmap{position:absolute;inset:0;background:#040b1b;font:inherit}
 .kmsg{position:absolute;left:12px;right:12px;top:12px;z-index:900;padding:12px 16px;border-radius:14px;background:#0d0a24f2;border:1px solid var(--orange);color:var(--ink);text-align:center}
 .kfraga{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px;padding:10px 14px;border-radius:14px;background:var(--card);border:1px solid var(--orange)}
@@ -235,7 +235,7 @@ details.mer p{margin-top:4px;font-size:13px;color:var(--mute)}
 .kc{display:grid;place-items:center;border-radius:50%;box-sizing:border-box;background:#0d0a24e6;border:2px solid var(--teal);color:var(--ink);
   font:700 14px var(--text);font-style:normal;box-shadow:0 0 0 4px #19d3c533}
 .kc-klar{border-color:#2fd67b;box-shadow:0 0 0 4px #2fd67b33}
-.kforklaring{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:0 0 10px;font-size:14px;color:var(--mute)}
+.kforklaring{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:10px 0 0;font-size:14px;color:var(--mute)}
 .kforklaring span{display:inline-flex;align-items:center;gap:6px}
 .kforklaring .km,.kp .kl .km{width:20px;height:20px}
 .kforklaring .km svg,.kp .kl .km svg{width:12px;height:12px}
@@ -273,7 +273,7 @@ footer{max-width:1280px;margin:0 auto;padding:0 max(16px,4vw) 28px;font-size:13p
   .ruta i,.ruta .chips{grid-column:1/-1}
   .rad{grid-template-columns:minmax(0,1fr) auto}
   .rad .n{grid-column:1/-1}
-  .kbox{height:clamp(340px,calc(100svh - 300px),560px)}
+  .kbox{height:clamp(380px,calc(100svh - 210px),700px)}
   .brand small{display:block;margin:0}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -338,3 +338,12 @@ footer{max-width:1280px;margin:0 auto;padding:0 max(16px,4vw) 28px;font-size:13p
 .c-ut{background:linear-gradient(90deg,#e0407f,var(--pink))}
 .c-ranta{background:linear-gradient(90deg,#8f78ff,var(--violet))}
 .c-kart{background:linear-gradient(90deg,#ff8a3d,var(--orange))}
+
+/* Karta: menyn "Mer" och länken till GTA Town */
+.kmer{position:relative}
+.kmer summary{list-style:none;cursor:pointer;min-height:40px;padding:6px 12px;font-size:14px;display:inline-flex;align-items:center}
+.kmer summary::-webkit-details-marker{display:none}
+.kmer summary::after{content:"▾";margin-left:6px;font-size:12px}
+.kmeny{position:absolute;right:0;top:calc(100% + 6px);z-index:1200;display:flex;flex-direction:column;gap:4px;min-width:200px;padding:8px;border-radius:14px;border:1px solid var(--line);background:var(--card2);box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.kmeny .knapp{justify-content:flex-start;text-align:left;width:100%}
+.kp .kgt{display:inline-block;margin-top:8px;font-weight:700;color:var(--teal)}

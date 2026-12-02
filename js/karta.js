@@ -128,13 +128,16 @@
     var l = lage(p.id);
     return '<div class="kp"><h4>' + esc(p.name) + "</h4>" +
       '<div class="kt">' + esc(p.type || f.namn) + "</div>" +
-      "<p>Område: " + omrade(p) + "</p>" +
+      "<p>" + omrade(p) + "</p>" +
       '<div class="kval" role="group" aria-label="Välj läge">' + ["h", "e", "o"].map(function (x) {
         return '<button type="button" data-lage="' + x + '" data-pid="' + esc(p.id) + '" aria-pressed="' + (x === l) + '">' + LAGE[x] + "</button>";
       }).join("") + "</div>" +
       (p.status ? "<p>" + esc(p.status) + "</p>" : "") +
       (p.delar.length ? "<ul>" + p.delar.map(function (d) { return "<li>" + esc(d) + "</li>"; }).join("") + "</ul>" : "") +
-      (p.desc ? '<p class="kd">Källans beskrivning: ' + esc(p.desc) + "</p>" : "") +
+      (p.desc ? '<p class="kd">' + esc(p.desc) + "</p>" : "") +
+      // GTA Towns karta för samma kategori (adresserna är kontrollerade mot deras sitemap 2026-12-02).
+      '<a class="kgt" href="https://gtatown.com/map' + (f.gtatown ? "/" + encodeURIComponent(f.gtatown) : "") +
+        '" target="_blank" rel="noopener">Visa i GTA Town</a>' +
       "</div>";
   }
   function visaInfo(f, p, mk) {
@@ -193,18 +196,15 @@
     var spelet = ref ? tal(ref.har) + " / " + tal(ref.av) : "";
     var h;
     if (a.total === null) h = "<b>…</b>";
-    else if (!a.total) h = "<b>" + spelet + "</b><span>i spelet (" + esc(ref.namn) + ") · inga punkter på kartan</span>";
-    else h = "<b>" + a.h + " / " + a.total + "</b><span>hittade · " + a.e + " ej hittade · " + a.o + " okända</span>";
+    else if (!a.total) h = "<b>" + spelet + "</b><span>i spelet · inga punkter på kartan</span>";
+    else h = "<b>" + a.h + " / " + a.total + "</b><span>hittade på kartan" + (spelet ? " · spelet " + spelet : "") + "</span>";
     $("kRaknare").innerHTML = h;
-    // Spelets siffra visas bredvid kartans antal, med förklaring när de skiljer sig.
-    var rad = "";
-    if (a.total !== null && ref) {
-      rad = "<b>" + esc(f.namn) + ":</b> " + (a.total ? a.total + " punkter på kartan" : "saknas i källan") +
-        ", spelet " + spelet + " (" + esc(ref.namn) + ", " + esc(ref.kalla) + ")." +
-        (a.total !== ref.av && f.skillnad ? " " + esc(f.skillnad) : "");
-    }
-    $("kSpelet").innerHTML = rad + (K.lagring ? "" : " Webbläsaren tillåter inte lagring, så bockarna sparas inte.") +
-      (J.trasig() ? " Den sparade journalen gick inte att läsa och har inte ändrats. Läs in en backup för att fortsätta spara." : "");
+    // Varför kartans och spelets antal skiljer sig står i rutans verktygstips, inte som löptext.
+    $("kRaknare").title = a.total !== null && ref && a.total !== ref.av && f.skillnad ? f.skillnad : "";
+    var varning = (K.lagring ? "" : "Webbläsaren tillåter inte lagring, så bockarna sparas inte. ") +
+      (J.trasig() ? "Den sparade journalen gick inte att läsa och har inte ändrats. Läs in en backup för att fortsätta spara." : "");
+    $("kSpelet").hidden = !varning;
+    $("kSpelet").textContent = varning;
     Array.prototype.forEach.call($("kFlikar").children, function (b) {
       var x = antal(b.getAttribute("data-lank"));
       b.querySelector("small").textContent = x.total === null ? "" : (x.total ? x.h + "/" + x.total : "saknas");
@@ -219,9 +219,7 @@
     $("kForklaring").innerHTML =
       '<span><i class="km km-h">' + BOCK + "</i>Hittad</span>" +
       '<span><i class="km km-e"></i>Ej hittad</span>' +
-      '<span><i class="km km-o"></i>Okänd</span>' +
-      '<span><i class="kc" style="width:26px;height:26px">n</i>Flera punkter, zooma in</span>' +
-      "<span>Tryck på en punkt för att läsa om den och välja läge.</span>";
+      '<span><i class="km km-o"></i>Okänd</span>';
   }
   function valjFlik(lank) {
     var f = flikMed(lank) || S.kartflikar[0];
@@ -280,7 +278,7 @@
   // Husen syns från stadsnivå och inåt. Utzoomat blir de bara brus.
   function visaHus() {
     if (!K.hus) return;
-    var syns = K.map.getZoom() >= 1;
+    var syns = K.map.getZoom() >= 0;
     if (syns && !K.map.hasLayer(K.hus)) K.hus.addTo(K.map);
     if (!syns && K.map.hasLayer(K.hus)) K.map.removeLayer(K.hus);
   }
@@ -518,6 +516,8 @@
     $("kDolj").addEventListener("click", function (e) { K.dolj = !K.dolj; e.currentTarget.setAttribute("aria-pressed", K.dolj); if (K.data) rita(); });
     $("kDag").addEventListener("click", function (e) { K.dag = !K.dag; e.currentTarget.setAttribute("aria-pressed", K.dag); tiles(); });
     $("kHela").addEventListener("click", helaLeonida);
+    // Menyn "Mer" stängs när man valt något i den.
+    document.querySelector(".kmeny").addEventListener("click", function (e) { if (e.target.closest("button")) e.currentTarget.parentNode.open = false; });
     window.addEventListener("resize", function () { if (K.map && !$("p-karta").hidden) K.map.invalidateSize(); });
     ladda().then(function () { rita(); }).catch(function () {
       msg('Platsdatan gick inte att hämta från Open GTA 6 Map just nu. Försök igen senare eller öppna <a href="' + BAS + '/" target="_blank" rel="noopener">deras karta</a> direkt.');
