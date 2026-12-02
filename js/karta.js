@@ -92,25 +92,42 @@
   /* ---------- Fordonstyp enligt GTA Wiki (data/fordonstyp.js), matchad mot fordonets namn i Open GTA 6 Map ---------- */
   var typNorm = function (t) { return norm(String(t).replace(/\s*\([^)]*\)/g, "")).replace(/['’]/g, "").replace(/[^a-z0-9]+/g, " ").trim(); };
   var TYPNYCKLAR = (function () {
-    var FT = window.FORDONSTYP, karta = {};
+    var FT = window.FORDONSTYP, karta = {}, familj = {};
     if (!FT) return [];
     FT.grupper.forEach(function (g) {
-      g.modeller.concat(g.familjer || []).forEach(function (m) {
+      g.modeller.concat(g.familjer || []).forEach(function (m, i) {
         var k = typNorm(m);
         if (k) karta[k] = karta[k] && karta[k] !== g ? "tvetydig" : g;
+        if (k && i >= g.modeller.length) familj[k] = true;
       });
     });
     return Object.keys(karta).filter(function (k) { return karta[k] !== "tvetydig"; })
-      .sort(function (a, b) { return b.length - a.length; }).map(function (k) { return { k: " " + k + " ", g: karta[k] }; });
+      .sort(function (a, b) { return b.length - a.length; }).map(function (k) { return { k: " " + k + " ", g: karta[k], familj: !!familj[k] }; });
   })();
+  // Ger { g: gruppen, k: modellnyckeln } eller null.
   function fordonsTyp(namn) {
     var w = " " + typNorm(namn) + " ";
-    for (var i = 0; i < TYPNYCKLAR.length; i++) if (w.indexOf(TYPNYCKLAR[i].k) >= 0) return TYPNYCKLAR[i].g;
+    for (var i = 0; i < TYPNYCKLAR.length; i++) if (w.indexOf(TYPNYCKLAR[i].k) >= 0) return { g: TYPNYCKLAR[i].g, k: TYPNYCKLAR[i].familj ? "" : TYPNYCKLAR[i].k.trim() };
     return null;
   }
+  /* Hur ovanlig en bil är: en slutsats ur kartdatan, inte spelets egen rankning. Antalet custom-bilar på kartan med samma modell:
+     1 plats = mycket ovanlig, 2–3 = ovanlig, 4 eller fler = vanlig. Bilar utan matchad modell (eller bara en familj som "Seaplane") får ingen nivå. */
+  var SALLSYNT = { 3: "Mycket ovanlig", 2: "Ovanlig", 1: "Vanlig" };
+  function rankaSallsynthet(pts) {
+    var antalModell = {};
+    pts.forEach(function (p) { if (p.fmodell) antalModell[p.fmodell] = (antalModell[p.fmodell] || 0) + 1; });
+    pts.forEach(function (p) {
+      var n = p.fmodell ? antalModell[p.fmodell] : 0;
+      p.sallsynt = !n ? 0 : n === 1 ? 3 : n <= 3 ? 2 : 1;
+      p.sammaModell = n;
+    });
+  }
   function punkt(l) {
-    return { id: l.id, name: l.name, type: l.type || "", x: l.x, y: l.y, area: l.area || "", desc: l.description || "", delar: [], status: "",
-             bild: l.screenshot || "", ftyp: l.kind === "vehicle" ? fordonsTyp(l.name) : null };
+    var t = l.kind === "vehicle" ? fordonsTyp(l.name) : null;
+    var p = { id: l.id, name: l.name, type: l.type || "", x: l.x, y: l.y, area: l.area || "", desc: l.description || "", delar: [], status: "",
+             bild: l.screenshot || "", ftyp: null, fmodell: "", sallsynt: 0, sammaModell: 0 };
+    if (t) { p.ftyp = t.g; p.fmodell = t.k; }
+    return p;
   }
   function byggPunkter(f) {
     var rader = K.data.filter(function (l) { return l.kind === f.kind && (!f.typ || l.type === f.typ); });
@@ -155,6 +172,7 @@
         K.distrikt = Array.isArray(r[1]) ? r[1].filter(function (d) { return d && d.name && Array.isArray(d.rings); }) : [];
         S.kartflikar.forEach(function (f) {
           K.punkter[f.lank] = byggPunkter(f);
+          if (f.lank === "vehicle") rankaSallsynthet(K.punkter[f.lank]);
           K.punkter[f.lank].forEach(function (p) { if (!K.index[p.id]) K.index[p.id] = { f: f, p: p }; });
         });
         return true;
@@ -171,7 +189,7 @@
     var IK = window.KARTIKONER || {};
     var rit = (p && p.ftyp && IK[p.ftyp.ikon]) || IK[ikonNamn(f || K.flik || {})] || IK.other || "";
     return L.divIcon({ className: "", iconSize: [32, 40], iconAnchor: [16, 39],
-      html: '<span class="kpin kpin-' + l + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      html: '<span class="kpin kpin-' + l + (p && p.sallsynt > 1 ? " kpin-r" + p.sallsynt : "") + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
         rit + "</svg>" + (l === "h" ? "<b>" + BOCK + "</b>" : l === "e" ? "<b>" + KRYSS + "</b>" : "") + "</span>" });
   }
   // Skärmbild från Open GTA 6 Map (hämtas därifrån när kortet öppnas). Saknas den, eller går den inte att hämta, visas ingen bild.
@@ -185,6 +203,9 @@
     return '<div class="kp">' + bild(p) + "<h4>" + esc(p.name) + "</h4>" +
       '<div class="kt">' + esc(p.type || f.namn) + (p.ftyp ? ' · <span class="kt-typ">' + esc(p.ftyp.namn) + '</span> <a class="kt-kalla" href="' +
         esc(window.FORDONSTYP.kalla.url) + '" target="_blank" rel="noopener" title="Fordonstyp enligt GTA Wiki (' + esc(window.FORDONSTYP.kalla.licens) + ')">GTA Wiki</a>' : "") + "</div>" +
+      (p.sallsynt ? '<div class="ks ks-' + p.sallsynt + '" title="Slutsats ur kartdatan: ' + (p.sammaModell === 1 ? "ingen annan custom-bil på kartan är samma modell" :
+        p.sammaModell + " custom-bilar på kartan är samma modell") + '. Inte spelets egen rankning.">' + esc(SALLSYNT[p.sallsynt]) +
+        '<small>' + (p.sammaModell === 1 ? "enda av sin modell på kartan" : p.sammaModell + " av samma modell på kartan") + "</small></div>" : "") +
       "<p>" + omrade(p) + "</p>" +
       '<div class="kval" role="group" aria-label="Välj läge">' + ["h", "e", "o"].map(function (x) {
         return '<button type="button" data-lage="' + x + '" data-pid="' + esc(p.id) + '" aria-pressed="' + (x === l) + '">' + LAGE[x] + "</button>";
@@ -366,7 +387,11 @@
       return '<li><button type="button" data-oppna="' + esc(p.id) + '"' + (K.valt === p.id ? ' aria-current="true"' : "") + ">" +
         '<i class="km km-' + l + '">' + (l === "h" ? BOCK : "") + "</i>" +
         '<span class="kj-n">' + esc(p.name) + "</span>" +
-        '<span class="kj-u">' + esc(LAGE[l]) + (p.ftyp ? " · " + esc(p.ftyp.namn) : "") + (p.area ? " · " + esc(p.area) : "") + "</span></button></li>";
+        '<span class="kj-u">' + esc(LAGE[l]) +
+          (p.ftyp ? ' · <span class="kj-typ' + (p.sallsynt > 1 ? " ks-" + p.sallsynt : "") + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+            ((window.KARTIKONER || {})[p.ftyp.ikon] || "") + "</svg>" + esc(p.ftyp.namn) + "</span>" : "") +
+          (p.sallsynt > 1 ? ' · <span class="ks-' + p.sallsynt + '">' + esc(SALLSYNT[p.sallsynt]) + "</span>" : "") +
+          (p.area ? " · " + esc(p.area) : "") + "</span></button></li>";
     }).join("");
     $("kjNot").textContent = !pts.length ? "Inga punkter i källan." : !urval.length ? (q ? "Inget matchar sökningen." : "Inga punkter med det läget.")
       : urval.length > MAX_RADER ? "Visar de " + MAX_RADER + " närmast kartans mitt. Flytta kartan eller sök för att se fler." : "";
