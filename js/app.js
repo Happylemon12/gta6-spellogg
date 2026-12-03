@@ -54,11 +54,6 @@
       ejPaborjad.length + "</b><span>ej påbörjade</span></div></div>" +
       '<dl class="ov-fakta"><dt>Speltid</dt><dd>' + esc(S.speltid.totalt) + "</dd><dt>" + esc(S.pengar.totalEarned.namn) + "</dt><dd>$" +
       tal(S.pengar.totalEarned.belopp) + "</dd><dt>Fordon i garaget med bild</dt><dd>" + S.garage.length + "</dd></dl>";
-    $("ovRek").innerHTML = potential.slice(0, 3).map(function (k) {
-      return '<a href="#hundra?krav=' + encodeURIComponent(k.id) + '"><span>' + esc(k.namn) + "<small>" + esc(varde(k, k.har)) + " / " + esc(varde(k, k.av)) +
-        "</small></span><span class=\"pp\">+" + pe(kvarPE(k)) + " p.e.</span></a>";
-    }).join("");
-    $("ovAlla").textContent = "Alla " + S.kategorier.length + " krav, " + kvar.length + " kvar";
     var VF = { pengar: "Pengar", fordon: "Fordon", utmaning: "Lätt", samlar: "Samla" };
     // Egna ritade ikoner (SVG), en per plan. Okänd plan får en stjärna.
     var PI = {
@@ -75,13 +70,18 @@
       _klocka: '<circle cx="12" cy="12" r="5.500"/><path d="M12 9.500V12l1.800 1.200M9 7l.700-4h4.600l.7 4M9 17l.700 4h4.600l.7-4"/>',
       _annat: '<path d="M12 3l2.700 5.600 6.100.8-4.500 4.300 1.100 6.100L12 16.900 6.600 19.800l1.100-6.100L3.200 9.400l6.100-.8z"/>'
     };
-    var PB = { vaults: "img/konst/valv.jpg" }; // bild i stället för ikon där Linus har gett en
+    var PB = { vaults: "img/konst/valv.jpg", bankjobs: "img/konst/bank.jpg", gang: "img/konst/gang.jpg", weaponvariants: "img/konst/vapen.jpg", wyman: "img/konst/wyman.jpg" }; // bild i stället för ikon där Linus har gett en
     function planIkon(ref) {
       var r = String(ref || "").toLowerCase();
       if (PB[r]) return '<img class="pik bild" src="' + PB[r] + '" alt="" loading="lazy">';
       var d = PI[r] || (/fish|fisk/.test(r) ? PI._fisk : /card|kort/.test(r) ? PI._kort : /watch|klock/.test(r) ? PI._klocka : PI._annat);
       return '<svg class="pik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>";
     }
+    $("ovRek").innerHTML = potential.slice(0, 3).map(function (k) {
+      return '<a href="#hundra?krav=' + encodeURIComponent(k.id) + '">' + planIkon(k.id) + '<span>' + esc(k.namn) + "<small>" + esc(varde(k, k.har)) + " / " + esc(varde(k, k.av)) +
+        "</small></span><span class=\"pp\">+" + pe(kvarPE(k)) + " p.e.</span></a>";
+    }).join("");
+    $("ovAlla").textContent = "Alla " + S.kategorier.length + " krav, " + kvar.length + " kvar";
     $("ovPlan").innerHTML = S.gorNast.map(function (g) {
       var k = hitta(g.ref);
       var mal = g.karta ? "#karta?lager=" + encodeURIComponent(g.karta) : "#hundra?krav=" + encodeURIComponent(g.ref);

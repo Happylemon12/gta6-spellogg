@@ -68,3 +68,13 @@ body{background:var(--bg)}
 .kattr:hover,.kattr:focus-within{font-size:11px}
 .rek .pik.bild{padding:0;object-fit:cover;width:44px;height:44px;border-color:rgba(255,255,255,.15)}
 .rek .pik{width:44px;height:44px;padding:10px}
+
+/* Etapp 2: stående bakgrund på mobilen och fler kortbilder i Mer */
+@media(max-width:760px){body::before{background:linear-gradient(180deg,rgba(16,20,30,.78),rgba(16,20,30,.92) 55%,rgba(16,20,30,.97)),url(../img/konst/bakgrund-mobil.jpg) center top/cover no-repeat}}
+#m-eko .m-grid>.panel:nth-child(2),#m-eko .m-grid>.panel:nth-child(3){overflow:hidden}
+#m-eko .m-grid>.panel:nth-child(2)::before,#m-eko .m-grid>.panel:nth-child(3)::before{content:"";display:block;height:120px;margin:-16px -16px 14px;
+  background:linear-gradient(180deg,rgba(22,27,40,0) 35%,var(--glas) 100%),var(--bild) var(--pos,center)/cover no-repeat}
+#m-eko .m-grid>.panel:nth-child(2){--bild:url(../img/konst/vaska.jpg);--pos:55% 30%}
+#m-eko .m-grid>.panel:nth-child(3){--bild:url(../img/konst/kartbord.jpg);--pos:60% 25%}
+.rek a>span:not(.pp):not(.vf){flex:1 1 0;min-width:0}
+.rek .pp,.rek .vf{flex:none;margin-left:0}
