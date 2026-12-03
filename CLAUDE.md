@@ -45,7 +45,8 @@ https://happylemon12.github.io/gta6-spellogg/ (repo Happylemon12/gta6-spellogg, 
 - GTA Towns JSON-export (vehicles.json) får bara användas med deras gratis licensnyckel, länken "Data: GTA Town" på varje fordon och uppdatering minst var 30:e dag.
   Lägg aldrig datasetet eller nyckeln i repot. Deras samlarobjekt och platser får inte licensieras och används inte.
 - GTA Town, GTA Base och Leonida Guide får studeras för inspiration men inte kopieras (kod, text, bilder, ikoner, markördata).
-- Lägg aldrig in bilder från Rockstar på egen hand.
+- Lägg aldrig in bilder från Rockstar på egen hand. Undantag som Linus bad om 2026-12-03: officiell konst från Rockstars tapetpaket
+  (rockstargames.com/VI/media) i img/konst/, nedskalad, som bakgrund och kortbilder via css/konst.css. Källan står i sidfoten. Inte på kartan.
 
 ## Fråga Linus först
 

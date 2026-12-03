@@ -383,7 +383,7 @@
 
   $("navMeta").innerHTML = "<b>" + esc(avlast) + "</b><br>Build " + esc(S.meta.build) + " · " + esc(S.meta.plattform) + "<br>Version " + esc(S.meta.sidversion);
   $("fot").textContent = "Statistik avläst i spelet " + S.meta.avlast + " (build " + S.meta.build + "). Fordonsbilderna är mina egna skärmbilder. " +
-    "Jaktlistan är saker jag letar efter, inte bekräftade fakta. Version " + S.meta.sidversion + ".";
+    "Jaktlistan är saker jag letar efter, inte bekräftade fakta. Konst: © Rockstar Games (officiella tapeter, rockstargames.com/VI/media). Version " + S.meta.sidversion + ".";
   renderOversikt();
   renderHundraSid();
   renderHundraLista();
