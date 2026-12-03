@@ -5,6 +5,8 @@ https://happylemon12.github.io/gta6-spellogg/ (repo Happylemon12/gta6-spellogg, 
 
 ## Regler
 
+- VIKTIGAST (Linus 2026-12-03): INGEN ONÖDIG TEXT någonstans. Bara rubriker, siffror, ikoner och färg. Inga förklarande stycken, noter eller källrader.
+  Ändra aldrig kortens utseende eller färger (fordonskort, kartans inforuta, sällsynthetsfärger) utan att fråga Linus först.
 - Svensk text, men engelska originalnamn från spelet (Meditation Spots, Standout Vehicles, Karin Contender).
 - Inga spoilers från storyn.
 - Spelets siffror är avläsningar och ändras bara i data/spellogg.js när Linus skickar en ny avläsning. Inga +/- knappar eller formulär för dem.
