@@ -446,7 +446,8 @@
   $("navMeta").innerHTML = "<b>" + esc(avlast) + "</b><br>Build " + esc(S.meta.build) + " · " + esc(S.meta.plattform) + "<br>Version " + esc(S.meta.sidversion);
   $("fot").innerHTML = '<details class="finfo"><summary aria-label="Källor" title="Källor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.500v.100"/></svg></summary><p></p></details>';
   $("fot").querySelector("p").textContent = "Statistik avläst i spelet " + S.meta.avlast + " (build " + S.meta.build + "). Fordonsbilderna är mina egna skärmbilder. " +
-    "Jaktlistan är saker jag letar efter, inte bekräftade fakta. Konst: © Rockstar Games (officiella tapeter, rockstargames.com/VI/media). Version " + S.meta.sidversion + ".";
+    "Jaktlistan är saker jag letar efter, inte bekräftade fakta. Konst: © Rockstar Games (officiella tapeter, rockstargames.com/VI/media). " +
+    "Karta: Leaflet. Kartbilder: GTADB day, GTA VI Map Tiles (gtadb.org och bidragsgivare), CC BY 4.0. Punkter: Open GTA 6 Map (fbritoferreira), CC BY 4.0. Version " + S.meta.sidversion + ".";
   renderOversikt();
   renderHundraSid();
   renderHundraLista();

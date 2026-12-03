@@ -97,3 +97,5 @@ button.ik-lank:hover,a.ik-lank:hover{border-color:var(--acc)}
 .leaflet-container .leaflet-control-attribution::before{content:"\24D8";font-size:15px;color:var(--mute)}
 .leaflet-container .leaflet-control-attribution:hover,.leaflet-container .leaflet-control-attribution:focus-within,.leaflet-container .leaflet-control-attribution:active{font-size:11px}
 .kp .ks small{display:none}
+/* Källraden ligger inte på kartan: källorna står under info-ikonen i sidfoten */
+.leaflet-container .leaflet-control-attribution{display:none}
