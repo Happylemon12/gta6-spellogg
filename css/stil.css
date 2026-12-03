@@ -196,29 +196,19 @@ body.helskarm .kbord{top:0}
 .kp .kt{font-size:12px;color:var(--acc);font-weight:700}
 .kp .kt-typ{color:#ffd166}
 .kp .kt-kalla{font-weight:500;font-size:10px;color:var(--mute);margin-left:2px}
-/* Sällsynthet (slutsats ur kartdatan): rosa = mycket ovanlig, guld = ovanlig */
-.ks{display:inline-flex;align-items:baseline;gap:6px;margin-top:6px;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid currentColor}
+/* Antal kända platser för modellen i kartkällan (ingen sällsynthet, bara en räkning) */
+.ks{display:inline-flex;align-items:baseline;gap:6px;margin-top:6px;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--line);color:var(--ink)}
 .ks small{font-weight:500;color:var(--mute);font-size:11px}
-.ks-3{color:var(--acc2)}
-.ks-2{color:#ffd166}
-.ks-1{color:var(--mute)}
 .kj-typ{display:inline-flex;align-items:center;gap:3px}
 .kj-typ svg{width:12px;height:12px;flex:none}
-.kj-u .ks-3,.kj-u .ks-2{font-weight:600}
-/* Listans markering för fordon: typikon i ring, ringen i rankningsfärgen, läget som liten bricka */
+/* Listans markering för fordon: typikon i ring, läget som liten bricka */
 .kj-lista .km-typ{position:relative;width:30px;height:30px;background:#10141eb3;border:2px solid #d5dae6;color:#d5dae6}
 .kj-lista .km-typ>svg{width:16px;height:16px}
-.kj-lista .km-typ.ks-3{border-color:var(--acc2);color:var(--acc2);box-shadow:0 0 8px #ff8fb866}
-.kj-lista .km-typ.ks-2{border-color:#ffd166;color:#ffd166}
 .kj-lista .km-th{background:#2fd67b33}
 .km-typ b{position:absolute;right:-5px;bottom:-5px;display:grid;place-items:center;width:15px;height:15px;border-radius:50%;border:2px solid #0c1018}
 .km-typ b svg{width:9px;height:9px}
 .km-th b{background:#fff;color:#0c8a45}
 .km-te b{background:#ff4d5e;color:#fff}
-.kpin-o.kpin-r3{border-color:var(--acc2);box-shadow:0 0 10px #ff8fb899,0 3px 8px #000b}
-.kpin-o.kpin-r2{border-color:#ffd166}
-.kpin-h.kpin-r3{box-shadow:0 0 0 2px var(--acc2),0 3px 8px #000b}
-.kpin-h.kpin-r2{box-shadow:0 0 0 2px #ffd166,0 3px 8px #000b}
 .kp p{margin:6px 0 0;font-size:14px}
 .kp .kd{color:var(--mute);font-size:13px}
 .kp ul{margin:4px 0 0;padding-left:1.1em;font-size:13px;color:var(--mute)}

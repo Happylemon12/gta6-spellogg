@@ -10,6 +10,9 @@ https://happylemon12.github.io/gta6-spellogg/ (repo Happylemon12/gta6-spellogg, 
 - Spelets siffror är avläsningar och ändras bara i data/spellogg.js när Linus skickar en ny avläsning. Inga +/- knappar eller formulär för dem.
   - Det enda som går att ändra på sidan är kartjournalen: punkter märks hittad / ej hittad / okänd (okänd är inte samma sak som ej hittad).
     En kartbock ändrar aldrig spelets siffror. Sökfält på kartan, filväljaren för backup och valet av kategori att nollställa är tillåtna.
+  - Godkänt av Linus 2026-12-03: sök, egna anteckningar och egna kartnålar (sparas lokalt, ingår i backupen). De ändrar aldrig spelets siffror.
+- Kartan: 2D-kartan (Leaflet, kartbitarna i repot) ska alltid fungera, även som fil utan server. En framtida 3D-karta får kräva nätverk
+  eller en server, men får aldrig ersätta eller bryta 2D-kartan.
 - Statistiken sparas som versioner med datum i data/spellogg.js (versioner, baslinje). Visa senaste värdet, märk värden som bara finns i en äldre version ("senast avläst i morse"), och skriv aldrig att något är oförändrat utan att sidan har jämfört.
 - Håll isär tre sorters framsteg: spelets 100 %-krav, hela katalogen och egna bockar på kartan.
 - Hitta aldrig på platser, fordonsnamn, siffror eller länkar. Märk varje värde som avläst (från spelet), slutsats eller avvikelse.
@@ -52,13 +55,15 @@ https://happylemon12.github.io/gta6-spellogg/ (repo Happylemon12/gta6-spellogg, 
 - Fordonstyp (Sportbil, Muskelbil, SUV ...) på kartans fordon: data/fordonstyp.js, GTA Wikis gruppering i "Vehicles in GTA VI/table"
   (gta.wiki, CC BY-NC-SA 3.0, läst 2026-12-02), matchad mot fordonets namn. Det är wikins grupper, inte spelets klasser; märks "GTA Wiki".
   Fordon som inte matchar får ingen typ. Ikoner per typ från Lucide (ISC).
-- Sällsynthet på kartans fordon (Mycket ovanlig rosa, Ovanlig guld, Vanlig): slutsats ur Open GTA 6 Maps punkter, inte spelets rankning.
-  Räknar hur många fordonspunkter som har samma modell: 1 = mycket ovanlig, 2–3 = ovanlig, 4+ = vanlig. Omatchade och bara familj (Seaplane, Helicopter) får ingen nivå.
+- Kartans fordon visar "N kända platser enligt källan": hur många fordonspunkter i Open GTA 6 Map som har samma modell, räknat när datan hämtas.
+  Ingen sällsynthetsnivå (Mycket ovanlig / Ovanlig / Vanlig togs bort 2026-12-03): spelet har ingen sådan rankning och den får inte hittas på.
+  Räkningen är källans antal, inte en siffra från spelet. Omatchade och bara familj (Seaplane, Helicopter) får inget antal.
 - Fordonskort: GTA Towns widget, iframe https://gtatown.com/embed/w/vehicle/<slug>, laddas först när Linus trycker. Krav: GTA Towns källänk ska synas.
   På kartans fordon: knappen "Visa bilkort med bild" i inforutan. Adressnamnen står i data/gtatown-fordon.js (ur GTA Towns öppna sitemap, läst 2026-12-02);
   bara exakta namnträffar får knappen. Bilden kommer från GTA Towns widget, aldrig kopierad.
-- GTA Towns JSON-export (vehicles.json) får bara användas med deras gratis licensnyckel, länken "Data: GTA Town" på varje fordon och uppdatering minst var 30:e dag.
-  Lägg aldrig datasetet eller nyckeln i repot. Deras samlarobjekt och platser får inte licensieras och används inte.
+- GTA Towns offentliga datafiler kräver ingen licensnyckel (CRAFT 05-studien 2026-12-03). Beslut 2026-12-03: de får hämtas vid körning
+  om licensen tillåter det, med länken "Data: GTA Town" på varje fordon och uppdatering minst var 30:e dag. Datafilerna sprids aldrig vidare:
+  inga kopior i repot. Lägg aldrig in nycklar i repot. Deras samlarobjekt och platser licensieras inte och används inte.
 - GTA Town, GTA Base och Leonida Guide får studeras för inspiration men inte kopieras (kod, text, bilder, ikoner, markördata).
 - Lägg aldrig in bilder från Rockstar på egen hand. Undantag som Linus bad om 2026-12-03: officiell konst från Rockstars tapetpaket
   (rockstargames.com/VI/media) i img/konst/, nedskalad, som bakgrund och kortbilder via css/konst.css. Källan står i sidfoten. Inte på kartan.
