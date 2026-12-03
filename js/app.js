@@ -138,12 +138,11 @@
   var H = { filter: "kvar", sort: "vikt", oppen: null };
   function renderHundraSid() {
     $("huSum").innerHTML = '<div class="rad1">' + ring(S.total.procent / 100, 96, procentTxt) + "<div><h2>" + S.kategorier.length + " krav</h2>" +
-      '<p class="kalla">' + klar.length + " klara · " + paborjad.length + " påbörjade · " + ejPaborjad.length + " ej påbörjade</p></div></div>" +
-      '<p class="kalla" style="margin-top:10px">' + esc(avlast) + ". Kartbockar ändrar aldrig de här siffrorna; bara en ny avläsning gör det.</p>";
+      '<p class="kalla">' + klar.length + " klara · " + paborjad.length + " påbörjade · " + ejPaborjad.length + " ej påbörjade</p></div></div>";
     $("huPot").innerHTML = potential.slice(0, 7).map(function (k) {
       return '<li><a href="#hundra?krav=' + encodeURIComponent(k.id) + '">' + esc(k.namn) + "</a><b>" + pe(kvarPE(k)) + "</b></li>";
     }).join("");
-    $("huVikt").innerHTML = "Procentenheter kvar enligt kravens vikt. Säger inget om tid. " + chip(S.vikter.kalla) + " " + esc(S.vikter.not);
+    $("huVikt").innerHTML = chip(S.vikter.kalla);
     var antal = { kvar: kvar.length, alla: S.kategorier.length, klara: klar.length };
     var namn = { kvar: "Återstår", alla: "Alla", klara: "Klara" };
     Array.prototype.forEach.call($("huFilter").children, function (b) {
@@ -244,12 +243,10 @@
     }).join("");
     var yta = $("fYta");
     if (F.lista === "garage") {
-      yta.innerHTML = '<div class="fk">' + S.garage.map(function (f, i) { return bilKort(f, i, "garage"); }).join("") + "</div>" +
-        '<p class="kalla" style="margin-top:12px">Egna bilder från statistikrapporten. ' + esc(S.garageNot) + "</p>";
+      yta.innerHTML = '<div class="fk">' + S.garage.map(function (f, i) { return bilKort(f, i, "garage"); }).join("") + "</div>";
     } else if (F.lista === "jakt") {
       yta.innerHTML = '<div class="fgrupp">Fordon</div><div class="fk">' + S.jakt.fordon.map(function (f, i) { f.slag = "Fordon"; return bilKort(f, i, "jakt"); }).join("") + "</div>" +
-        '<div class="fgrupp">Flyg</div><div class="fk">' + S.jakt.flygplan.map(function (f, i) { f.slag = "Flyg"; return bilKort(f, 100 + i, "jakt"); }).join("") + "</div>" +
-        '<p class="kalla" style="margin-top:12px">Saker jag letar efter, inte bekräftade fakta.</p>';
+        '<div class="fgrupp">Flyg</div><div class="fk">' + S.jakt.flygplan.map(function (f, i) { f.slag = "Flyg"; return bilKort(f, 100 + i, "jakt"); }).join("") + "</div>";
     } else {
       var kat = S.fordonskatalogen;
       var rad = function (k, ik) {
@@ -258,7 +255,7 @@
       };
       yta.innerHTML = '<div class="m-grid"><section class="panel"><h2>Per klass</h2>' +
         '<div class="rader">' + S.fordonsklasser.map(function (k) { return rad(k, true); }).join("") + "</div></section>" +
-        '<section class="panel"><h2>Standout Vehicles</h2><div class="rader">' + S.standout.map(function (k) { return rad(k, false); }).join("") + '</div><p class="kalla" style="margin-top:8px">' + esc(S.standoutNot) + "</p></section></div>";
+        '<section class="panel"><h2>Standout Vehicles</h2><div class="rader">' + S.standout.map(function (k) { return rad(k, false); }).join("") + "</div></section></div>";
     }
     renderProfil();
   }
@@ -353,7 +350,7 @@
         { namn: "BuckMe-ränta", varde: p.buckmeRanta.belopp, text: "$" + tal(p.buckmeRanta.belopp) }
       ]) +
       '<h2 style="margin-top:18px">Kartvyns tre belopp</h2>' + staplar(p.kartvyn.map(function (v) { return { namn: v.ikon, varde: v.belopp, text: "$" + tal(v.belopp) }; })) +
-      '<p class="kalla" style="margin-top:8px">' + esc(p.kartvynNot) + "</p></section>" +
+      '</section>' +
       '<section class="panel"><h2>Vad pengarna gick till</h2><div class="stor">$' + tal(e.totalSpent.belopp) + "<small>" + esc(e.totalSpent.namn) + "</small>" + versionChip(e.version) + "</div>" +
       staplar(e.utgifter.map(function (u) { return { namn: u.namn, varde: u.belopp, text: "$" + tal(u.belopp) }; })) + "</section>" +
       '<section class="panel"><h2>Speltid</h2><div class="stor">' + esc(sp.totalt) + "<small>totalt</small></div>" +
@@ -370,8 +367,7 @@
     $("mAvvSum").textContent = "Där två skärmar i spelet visar olika siffror (" + S.avvikelser.length + ")";
     var nu = VER[S.meta.senaste], bas = VER[S.baslinje.version];
     $("mVersion").innerHTML = '<p>Visar ' + esc(nu.namn) + ", " + esc(nar(nu)) + ". Build " + esc(S.meta.build) + ", " + esc(S.meta.plattform) + ", " + esc(S.meta.utgava) + ".</p>" +
-      '<p class="kalla" style="margin-top:6px">Jämförs med ' + esc(bas.namn) + " (" + esc(nar(bas)) + "). " + esc(bas.not) + "</p>" +
-      '<p class="kalla" style="margin-top:6px">Sidans version ' + esc(S.meta.sidversion) + ".</p>";
+      '<p class="kalla" style="margin-top:6px">Jämförs med ' + esc(bas.namn) + " (" + esc(nar(bas)) + ").</p>";
     $("mNollKat").innerHTML = S.kartflikar.map(function (f) { return '<option value="' + esc(f.lank) + '">' + esc(f.namn) + "</option>"; }).join("");
   }
   function renderBockar(misslyckades) {
