@@ -291,8 +291,11 @@
       (g ? '<div class="widget">' +
         '<div class="kv-rad"><button type="button" class="ik-lank" data-widget="' + esc(g.slug) + '" aria-label="Visa GTA Towns kort" title="Visa GTA Towns kort"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18M4.500 7.500h15M4.500 16.500h15"/></svg></button>' +
         '<a href="' + esc(S.gtaTown.sida + encodeURIComponent(g.slug)) + '" target="_blank" rel="noopener" class="ik-lank" aria-label="Öppna på gtatown.com" title="Öppna på gtatown.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg></a></div><div data-ruta></div></div>'
-        : '<p class="kalla">Finns inte på GTA Town.</p>');
+        : "");
     p.hidden = false;
+    // Linus 2026-12-03: stats ska synas direkt. GTA Towns kort laddas när profilen öppnas (inte från fil, där inbäddning inte tillåts).
+    var wb = p.querySelector("button[data-widget]");
+    if (wb && !SOM_FIL) wb.click();
   }
   $("fFlikar").addEventListener("click", function (e) {
     var b = e.target.closest("button[data-lista]");
