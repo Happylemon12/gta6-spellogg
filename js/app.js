@@ -181,7 +181,7 @@
       var rader = urval.filter(function (k) { return k.grupp === g; }).sort(sort);
       if (!rader.length) return "";
       var vikt = S.kategorier.filter(function (k) { return k.grupp === g; }).reduce(function (s, k) { return s + k.vikt; }, 0);
-      return '<div class="grupp"><span>' + esc(g) + "</span><span>" + vikt + " p.e. totalt</span></div>" + rader.map(function (k) {
+      return '<div class="grupp"><span>' + esc(g) + "</span></div>" + rader.map(function (k) {
         var oppen = H.oppen === k.id, a = andel(k);
         return '<div class="krav' + (a >= 1 ? " klar" : "") + '"' + (oppen ? " data-oppen" : "") + ' id="krav-' + esc(k.id) + '">' +
           '<button type="button" data-krav="' + esc(k.id) + '" aria-expanded="' + oppen + '"><span class="n">' + planIkon(k.id) + esc(k.namn) + "</span>" + bar(a) +
