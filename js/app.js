@@ -362,8 +362,7 @@
     $("mKatalog").innerHTML = S.katalog.map(function (k) {
       var krav = hitta(k.krav);
       return '<div class="rad"><span class="n">' + planIkon(k.krav) + esc(k.namn) + (k.kalla !== "avläst" ? chip(k.kalla) : "") + '</span><span class="x">' + tal(k.har) + " av " + tal(k.av) +
-        '</span><span class="p">' + procent(k) + "</span>" + bar(andel(k)) +
-        '<span class="under">100 %-kravet: ' + esc(krav.namn) + " " + tal(krav.har) + " av " + tal(krav.av) + (k.not ? ". " + esc(k.not) : "") + "</span></div>";
+        '</span><span class="p">' + procent(k) + "</span>" + bar(andel(k)) + "</div>";
     }).join("");
     $("mAvv").innerHTML = S.avvikelser.map(function (a) {
       return "<div><b>" + esc(a.sak) + "</b><span>Stats-sidan: <em>" + esc(a.stats) + "</em></span><span>Andra vyn: <em>" + esc(a.annan) + "</em></span></div>";
