@@ -398,12 +398,11 @@
       return '<li><button type="button" data-oppna="' + esc(p.id) + '"' + (K.valt === p.id ? ' aria-current="true"' : "") + ">" +
         (p.ftyp ? '<i class="km km-typ km-t' + l + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
             ((window.KARTIKONER || {})[p.ftyp.ikon] || "") + "</svg>" + (l === "h" ? "<b>" + BOCK + "</b>" : l === "e" ? "<b>" + KRYSS + "</b>" : "") + "</i>"
-          : '<i class="km km-' + l + '">' + (l === "h" ? BOCK : "") + "</i>") +
+          : '<i class="km km-typ km-t' + l + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+            ((window.KARTIKONER || {})[ikonNamn(f)] || (window.KARTIKONER || {}).other || "") + "</svg>" + (l === "h" ? "<b>" + BOCK + "</b>" : l === "e" ? "<b>" + KRYSS + "</b>" : "") + "</i>") +
         '<span class="kj-n">' + esc(p.name) + "</span>" +
-        '<span class="kj-u">' + esc(LAGE[l]) +
-          (p.ftyp ? " · " + esc(p.ftyp.namn) : "") +
-          (p.sammaModell ? " · " + esc(kandaPlatser(p.sammaModell)) : "") +
-          (p.area ? " · " + esc(p.area) : "") + "</span></button></li>";
+        '<span class="kj-u">' + [l !== "o" ? esc(LAGE[l]) : "", p.ftyp ? esc(p.ftyp.namn) : "",
+          p.sammaModell ? p.sammaModell + (p.sammaModell === 1 ? " plats" : " platser") : ""].filter(Boolean).join(" · ") + "</span></button></li>";
     }).join("");
     $("kjNot").textContent = !pts.length ? "Inga punkter i källan." : !urval.length ? (q ? "Inget matchar sökningen." : "Inga punkter med det läget.")
       : urval.length > MAX_RADER ? "Visar de " + MAX_RADER + " närmast kartans mitt. Flytta kartan eller sök för att se fler." : "";
