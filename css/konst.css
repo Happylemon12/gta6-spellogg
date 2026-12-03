@@ -88,3 +88,7 @@ button.ik-lank{background:none;cursor:pointer;font:inherit}
 button.ik-lank:hover,a.ik-lank:hover{border-color:var(--acc)}
 /* Färgade ikonbrickor: fylld bricka i kategorins färg med mörk symbol */
 .rek .pik:not(.bild),.krav .n .pik:not(.bild){background:var(--ik,var(--acc));border:2px solid #0c1018;color:#0c1018;stroke-width:2;box-shadow:0 0 0 1px rgba(255,255,255,.14)}
+.rad .n:has(.pik){display:flex;align-items:center;gap:10px;min-width:0}
+.rad .n .pik{flex:none;width:28px;height:28px;padding:5px;border-radius:8px;background:var(--ik,var(--acc));border:2px solid #0c1018;color:#0c1018;stroke-width:2;box-shadow:0 0 0 1px rgba(255,255,255,.14)}
+.rad .n .pik.bild{padding:0;object-fit:cover}
+.rad:has(.pik){align-items:center}

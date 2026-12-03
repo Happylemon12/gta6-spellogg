@@ -96,6 +96,16 @@
     meditation: "#7fe3b5", flamingos: "#ff8fb0", playlists: "#b99cff", styles: "#ffb9a8", races: "#f2e9a0", racegold: "#e8c65a", shootgold: "#e8c65a", videogames: "#7fa8ff",
     pool: "#7fe3b5", minigolf: "#8fe06a", hoops: "#ff9a5a", drones: "#6fd6ff", stunts: "#ffd84d", challenges: "#e8c65a", bret: "#ff7a7a", weapons: "#ff7a7a",
     animals: "#7fe3b5", wrecksales: "#6fd6ff", fishspecies: "#6fd6ff", watches: "#e8c65a" };
+  // Ikon per fordonsklass i katalogen: bil som grund, egna för tvåhjulingar, båtar, flyg och tunga fordon.
+  PI._mc = '<circle cx="5.500" cy="16" r="3"/><circle cx="18.500" cy="16" r="3"/><path d="M5.500 16l4-6h5l4 6M9.500 10L8 7H5.500M14.500 10l1.500-3h2.500"/>';
+  PI._bat = '<path d="M3 15h18l-2.500 5h-13zM6 15V9h7l3 6M12 9V4"/>';
+  PI._flyg = '<path d="M12 3c1 0 1.500 1 1.500 2.500V9l7.500 4.500v2L13.500 13v4.500l2.500 2V21l-4-1-4 1v-1.500l2.500-2V13L3 15.500v-2L10.500 9V5.500C10.500 4 11 3 12 3z"/>';
+  PI._lastbil = '<path d="M2 7h11v10H2zM13 10h5l3 3.500V17h-8z"/><circle cx="6.500" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>';
+  PF._mc = "#b99cff"; PF._bat = "#6fd6ff"; PF._flyg = "#7fa8ff"; PF._lastbil = "#f2e9a0";
+  function klassIkon(namn) {
+    var n = String(namn).toLowerCase();
+    return planIkon(/bike/.test(n) ? "_mc" : /water/.test(n) ? "_bat" : /air/.test(n) ? "_flyg" : /truck|utility|industrial|military|transport|emergency|van/.test(n) ? "_lastbil" : "basemodels");
+  }
   function planIkon(ref) {
     var r = String(ref || "").toLowerCase();
     if (PB[r]) return '<img class="pik bild" src="' + PB[r] + '" alt="" loading="lazy">';
@@ -242,13 +252,13 @@
         '<p class="kalla" style="margin-top:12px">Saker jag letar efter, inte bekräftade fakta.</p>';
     } else {
       var kat = S.fordonskatalogen;
-      var rad = function (k) {
-        return '<div class="rad"><span class="n">' + esc(k.namn) + (k.kalla && k.kalla !== "avläst" ? chip(k.kalla) : "") + '</span><span class="x">' + tal(k.har) + " av " + tal(k.av) +
+      var rad = function (k, ik) {
+        return '<div class="rad"><span class="n">' + (ik ? klassIkon(k.namn) : "") + esc(k.namn) + (k.kalla && k.kalla !== "avläst" ? chip(k.kalla) : "") + '</span><span class="x">' + tal(k.har) + " av " + tal(k.av) +
           '</span><span class="p">' + procent(k) + "</span>" + bar(andel(k)) + "</div>";
       };
       yta.innerHTML = '<div class="m-grid"><section class="panel"><h2>Per klass</h2><p class="kalla">Upptäckta i katalogen: ' + tal(kat.har) + " av " + tal(kat.av) + ". " + esc(kat.not) + "</p>" +
-        '<div class="rader">' + S.fordonsklasser.map(rad).join("") + "</div></section>" +
-        '<section class="panel"><h2>Standout Vehicles</h2><div class="rader">' + S.standout.map(rad).join("") + '</div><p class="kalla" style="margin-top:8px">' + esc(S.standoutNot) + "</p></section></div>";
+        '<div class="rader">' + S.fordonsklasser.map(function (k) { return rad(k, true); }).join("") + "</div></section>" +
+        '<section class="panel"><h2>Standout Vehicles</h2><div class="rader">' + S.standout.map(function (k) { return rad(k, false); }).join("") + '</div><p class="kalla" style="margin-top:8px">' + esc(S.standoutNot) + "</p></section></div>";
     }
     renderProfil();
   }
@@ -351,7 +361,7 @@
       '<p class="kalla" style="margin-top:8px">Tillsammans ' + esc(sp.tillsammans) + ".</p></section>";
     $("mKatalog").innerHTML = S.katalog.map(function (k) {
       var krav = hitta(k.krav);
-      return '<div class="rad"><span class="n">' + esc(k.namn) + (k.kalla !== "avläst" ? chip(k.kalla) : "") + '</span><span class="x">' + tal(k.har) + " av " + tal(k.av) +
+      return '<div class="rad"><span class="n">' + planIkon(k.krav) + esc(k.namn) + (k.kalla !== "avläst" ? chip(k.kalla) : "") + '</span><span class="x">' + tal(k.har) + " av " + tal(k.av) +
         '</span><span class="p">' + procent(k) + "</span>" + bar(andel(k)) +
         '<span class="under">100 %-kravet: ' + esc(krav.namn) + " " + tal(krav.har) + " av " + tal(krav.av) + (k.not ? ". " + esc(k.not) : "") + "</span></div>";
     }).join("");
