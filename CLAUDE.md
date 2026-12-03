@@ -49,12 +49,14 @@ https://happylemon12.github.io/gta6-spellogg/ (repo Happylemon12/gta6-spellogg, 
   Linus har valt att använda den ändå. Kartan går till zoom 7. GTADB:s 3D-kartor används inte.
 - Alternativt underlag: Yanis GTA VI Community Map v18 (via gtadb.org), CC BY 4.0, i tiles/yanis18. Stannar på zoom 6 (bitarna slutar på nivå 5). Natt och dag går till zoom 7.
   Husformerna visas bara på natt- och dagunderlaget (Open GTA 6 Map); på GTADB och Yanis är både lagret och valet dolda.
-- Källhänvisning för båda syns under kartan.
 - Linus vill inte ha källtext på sidan (2026-12-03): källor visas som en liten ikon som går att trycka på, aldrig som löptext.
   INGEN ONÖDIG TEXT (Linus 2026-12-03, sagt flera gånger): inga förklarande stycken, noter, "enligt källan", "(beräknat)" eller bildtexter.
   Bara rubrik, siffror, ikoner och färg. Kartans källrad visas inte på kartan; källorna står under info-ikonen i sidfoten.
-- Infokortets bild: Open GTA 6 Maps skärmbild för punkten (fältet screenshot), hämtas live från deras sida med texten "Bild: Open GTA 6 Map".
+- Infokortets bild: Open GTA 6 Maps skärmbild för punkten (fältet screenshot), hämtas live från deras sida, utan bildtext (källan står under info-ikonen).
   Saknas bilden visas ingen. Troligen spelbilder, som kartunderlaget.
+- Klockor på kartan: Open GTA 6 Map har 41 punkter (luxury-watch-001–043, 026 och 037 saknas; kontrollerat 2026-12-03). Spelet: 4 / 34 (avläst).
+  Siffran 36 i äldre statusfiler var ett äldre utdrag av källan. Kartans antal och spelets antal är två olika mått och visas var för sig.
+- Statusfil för alla AI-assistenter: docs/PROJECT_STATUS.md (läs först).
 - Markörernas kategoriikoner: Lucide (ISC, img/ikoner/LICENSE), via Open GTA 6 Maps urval, som text i js/ikoner.js.
 - Fordonstyp (Sportbil, Muskelbil, SUV ...) på kartans fordon: data/fordonstyp.js, GTA Wikis gruppering i "Vehicles in GTA VI/table"
   (gta.wiki, CC BY-NC-SA 3.0, läst 2026-12-02), matchad mot fordonets namn. Det är wikins grupper, inte spelets klasser; märks "GTA Wiki".
@@ -66,7 +68,7 @@ https://happylemon12.github.io/gta6-spellogg/ (repo Happylemon12/gta6-spellogg, 
   På kartans fordon: knappen "Visa bilkort med bild" i inforutan. Adressnamnen står i data/gtatown-fordon.js (ur GTA Towns öppna sitemap, läst 2026-12-02);
   bara exakta namnträffar får knappen. Bilden kommer från GTA Towns widget, aldrig kopierad.
 - GTA Towns offentliga datafiler kräver ingen licensnyckel (CRAFT 05-studien 2026-12-03). Beslut 2026-12-03: de får hämtas vid körning
-  om licensen tillåter det, med länken "Data: GTA Town" på varje fordon och uppdatering minst var 30:e dag. Datafilerna sprids aldrig vidare:
+  om licensen tillåter det, med källan som en liten ikon (aldrig texten "Data: GTA Town") och uppdatering minst var 30:e dag. Datafilerna sprids aldrig vidare:
   inga kopior i repot. Lägg aldrig in nycklar i repot. Deras samlarobjekt och platser licensieras inte och används inte.
 - GTA Town, GTA Base och Leonida Guide får studeras för inspiration men inte kopieras (kod, text, bilder, ikoner, markördata).
 - Lägg aldrig in bilder från Rockstar på egen hand. Undantag som Linus bad om 2026-12-03: officiell konst från Rockstars tapetpaket
