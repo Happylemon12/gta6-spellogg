@@ -78,3 +78,4 @@ body{background:var(--bg)}
 #m-eko .m-grid>.panel:nth-child(3){--bild:url(../img/konst/kartbord.jpg);--pos:60% 25%}
 .rek a>span:not(.pp):not(.vf){flex:1 1 0;min-width:0}
 .rek .pp,.rek .vf{flex:none;margin-left:0}
+body.pa-karta .brand{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--acc)}

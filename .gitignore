@@ -1,0 +1,5 @@
+craft-anything-install/
+*.key
+.env
+*.pem
+secrets*

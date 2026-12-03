@@ -16,11 +16,13 @@ https://happylemon12.github.io/gta6-spellogg/ (repo Happylemon12/gta6-spellogg, 
 - Blanda inte ihop GTA 5, GTA Online och GTA 6.
 - Mobil först: ingen sidledsscroll på 390, 768, 1280 eller 1920 px. Minimalt med text.
 - Stil "B Kontrollcenter" (vald 2026-12-02): blåsvart botten, turkos accent (--acc), rosa bara som markering, sidomeny på datorn och
-  bottenmeny på mobilen. Typsnitt Barlow Semi Condensed (rubriker) och Inter (text) från Google Fonts.
+  bottenmeny på mobilen. På Karta-fliken (dator/surfplatta) fyller kartan ytan: smal toppmeny, en flytande panel till vänster
+  (startar på "Kartlager": en rad per kategori med kryssruta, ikon och antal, allt avbockat från början; flera lager kan vara på samtidigt
+  och valet sparas i gta6-spellogg-kartlager-v1. Pilen går in i kategorins lista med sök; panelen kan fällas undan), räknare och knappar flytande till höger. Typsnitt Barlow Semi Condensed (rubriker) och Inter (text) från Google Fonts.
 
 ## Struktur
 
-- Fem flikar (version 2.0.0, LEONIDA): Översikt (#oversikt), 100 % (#hundra?krav=id), Karta (#karta?lager=id), Fordon (#fordon?modell=slug),
+- Fem flikar (version 2.1.0, LEONIDA): Översikt (#oversikt), 100 % (#hundra?krav=id), Karta (#karta?lager=id), Fordon (#fordon?modell=slug),
   Mer (#mer?del=eko|stat|inst). Gamla adresser fungerar: #gor/#logg → Översikt, #framsteg → 100 %, #garage → Fordon.
 - 100 %: de 35 kraven i kategorier med vikt. Vikterna (summa 100) kommer från guider och ger 71,4992 % mot spelets 71,5 %; märks som slutsats.
 - Mer › Inställningar: backup (spara, läs in med förhandsvisning) och nollställning av en kartkategori. Logiken ligger i karta.js (KARTA.sparaBackup, lasBackup, nollstall).
@@ -37,12 +39,24 @@ https://happylemon12.github.io/gta6-spellogg/ (repo Happylemon12/gta6-spellogg, 
 
 - Statistik: C:\Users\linus\Desktop\GTA6-avlasning-komplett-2026-12-01.txt (avläst i spelet 2026-12-01). Nyare avläsningar ersätter den.
 - Kartpunkter, natt/dag-underlag och husformer: Open GTA 6 Map, https://github.com/fbritoferreira/gta6, CC BY 4.0. Hämtas från https://fbritoferreira.github.io/gta6/ vid körning, kopieras inte in.
-- Detaljerat underlag: Yanis GTA VI Community Map v18 (via gtadb.org), CC BY 4.0, kopierat med git till tiles/yanis18 (hämtas aldrig live). GTADB:s "day"-lager och 3D-kartor är Rockstars grafik och används inte.
-  Yanis är standardunderlag och stannar på zoom 6 (bitarna slutar på nivå 5). Natt och dag går till zoom 7.
-  Husformerna visas bara på natt- och dagunderlaget; på Yanis är både lagret och valet dolda.
+- Standardunderlag (vald av Linus 2026-12-02): GTADB day (GTA VI Map Tiles, gtadb.org, CC BY 4.0), kopierat med git till tiles/gtadb-day
+  (maps/tiles/6/day, commit 494b1e2, JPEG, nivå 0–6, hämtas aldrig live). Bygger troligen på Rockstars spelkarta (GTADB skapar den med --official);
+  Linus har valt att använda den ändå. Kartan går till zoom 7. GTADB:s 3D-kartor används inte.
+- Alternativt underlag: Yanis GTA VI Community Map v18 (via gtadb.org), CC BY 4.0, i tiles/yanis18. Stannar på zoom 6 (bitarna slutar på nivå 5). Natt och dag går till zoom 7.
+  Husformerna visas bara på natt- och dagunderlaget (Open GTA 6 Map); på GTADB och Yanis är både lagret och valet dolda.
 - Källhänvisning för båda syns under kartan.
 - Linus vill inte ha källtext på sidan (2026-12-03): källor visas som en liten ikon som går att trycka på, aldrig som löptext.
+- Infokortets bild: Open GTA 6 Maps skärmbild för punkten (fältet screenshot), hämtas live från deras sida med texten "Bild: Open GTA 6 Map".
+  Saknas bilden visas ingen. Troligen spelbilder, som kartunderlaget.
+- Markörernas kategoriikoner: Lucide (ISC, img/ikoner/LICENSE), via Open GTA 6 Maps urval, som text i js/ikoner.js.
+- Fordonstyp (Sportbil, Muskelbil, SUV ...) på kartans fordon: data/fordonstyp.js, GTA Wikis gruppering i "Vehicles in GTA VI/table"
+  (gta.wiki, CC BY-NC-SA 3.0, läst 2026-12-02), matchad mot fordonets namn. Det är wikins grupper, inte spelets klasser; märks "GTA Wiki".
+  Fordon som inte matchar får ingen typ. Ikoner per typ från Lucide (ISC).
+- Sällsynthet på kartans fordon (Mycket ovanlig rosa, Ovanlig guld, Vanlig): slutsats ur Open GTA 6 Maps punkter, inte spelets rankning.
+  Räknar hur många fordonspunkter som har samma modell: 1 = mycket ovanlig, 2–3 = ovanlig, 4+ = vanlig. Omatchade och bara familj (Seaplane, Helicopter) får ingen nivå.
 - Fordonskort: GTA Towns widget, iframe https://gtatown.com/embed/w/vehicle/<slug>, laddas först när Linus trycker. Krav: GTA Towns källänk ska synas.
+  På kartans fordon: knappen "Visa bilkort med bild" i inforutan. Adressnamnen står i data/gtatown-fordon.js (ur GTA Towns öppna sitemap, läst 2026-12-02);
+  bara exakta namnträffar får knappen. Bilden kommer från GTA Towns widget, aldrig kopierad.
 - GTA Towns JSON-export (vehicles.json) får bara användas med deras gratis licensnyckel, länken "Data: GTA Town" på varje fordon och uppdatering minst var 30:e dag.
   Lägg aldrig datasetet eller nyckeln i repot. Deras samlarobjekt och platser får inte licensieras och används inte.
 - GTA Town, GTA Base och Leonida Guide får studeras för inspiration men inte kopieras (kod, text, bilder, ikoner, markördata).
