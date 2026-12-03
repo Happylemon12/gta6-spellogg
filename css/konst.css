@@ -99,3 +99,12 @@ button.ik-lank:hover,a.ik-lank:hover{border-color:var(--acc)}
 .kp .ks small{display:none}
 /* Källraden ligger inte på kartan: källorna står under info-ikonen i sidfoten */
 .leaflet-container .leaflet-control-attribution{display:none}
+/* Färg efter antal platser på kartans fordon: rosa = 1 plats, guld = 2–3 */
+.ks.ks-3{color:var(--acc2);border-color:currentColor}
+.ks.ks-2{color:#ffd166;border-color:currentColor}
+.kj-lista .km-typ.ks-3{border-color:var(--acc2);color:var(--acc2);box-shadow:0 0 8px #ff8fb866}
+.kj-lista .km-typ.ks-2{border-color:#ffd166;color:#ffd166}
+.kpin-o.kpin-r3{border-color:var(--acc2);box-shadow:0 0 10px #ff8fb899,0 3px 8px #000b}
+.kpin-o.kpin-r2{border-color:#ffd166}
+.kpin-h.kpin-r3{box-shadow:0 0 0 2px var(--acc2),0 3px 8px #000b}
+.kpin-h.kpin-r2{box-shadow:0 0 0 2px #ffd166,0 3px 8px #000b}

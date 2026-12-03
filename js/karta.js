@@ -130,7 +130,8 @@
   function raknaModeller(pts) {
     var antalModell = {};
     pts.forEach(function (p) { if (p.fmodell) antalModell[p.fmodell] = (antalModell[p.fmodell] || 0) + 1; });
-    pts.forEach(function (p) { p.sammaModell = p.fmodell ? antalModell[p.fmodell] : 0; });
+    // Färgnivå efter antalet platser i kartkällan: 1 plats = rosa (3), 2–3 = guld (2), fler = neutral (1). Bara färg, inga ord.
+    pts.forEach(function (p) { var n = p.fmodell ? antalModell[p.fmodell] : 0; p.sammaModell = n; p.sallsynt = !n ? 0 : n === 1 ? 3 : n <= 3 ? 2 : 1; });
   }
   var kandaPlatser = function (n) { return n + (n === 1 ? " känd plats" : " kända platser"); };
   function punkt(l) {
@@ -201,7 +202,7 @@
     var IK = window.KARTIKONER || {};
     var rit = (p && p.ftyp && IK[p.ftyp.ikon]) || IK[ikonNamn(f || K.flik || {})] || IK.other || "";
     return L.divIcon({ className: "", iconSize: [32, 40], iconAnchor: [16, 39],
-      html: '<span class="kpin kpin-' + l + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      html: '<span class="kpin kpin-' + l + (p && p.sallsynt > 1 ? " kpin-r" + p.sallsynt : "") + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
         rit + "</svg>" + (l === "h" ? "<b>" + BOCK + "</b>" : l === "e" ? "<b>" + KRYSS + "</b>" : "") + "</span>" });
   }
   // Skärmbild från Open GTA 6 Map (hämtas därifrån när kortet öppnas). Saknas den, eller går den inte att hämta, visas ingen bild.
@@ -213,7 +214,7 @@
     var l = lage(p.id);
     return '<div class="kp">' + bild(p) + "<h4>" + esc(p.name) + "</h4>" +
       '<div class="kt">' + esc(p.type || f.namn) + (p.ftyp ? ' · <span class="kt-typ">' + esc(p.ftyp.namn) + '</span>' : "") + "</div>" +
-      (p.sammaModell ? '<div class="ks" title="Räknat ur kartkällan: platser med samma modell. Ingen sällsynthet från spelet.">' +
+      (p.sammaModell ? '<div class="ks ks-' + p.sallsynt + '" title="Räknat ur kartkällan: platser med samma modell. Ingen sällsynthet från spelet.">' +
         p.sammaModell + (p.sammaModell === 1 ? " plats" : " platser") + "</div>" : "") +
       "<p>" + omrade(p) + "</p>" +
       '<div class="kval" role="group" aria-label="Välj läge">' + ["h", "e", "o"].map(function (x) {
@@ -396,7 +397,7 @@
     ul.innerHTML = urval.slice(0, MAX_RADER).map(function (p) {
       var l = lage(p.id);
       return '<li><button type="button" data-oppna="' + esc(p.id) + '"' + (K.valt === p.id ? ' aria-current="true"' : "") + ">" +
-        (p.ftyp ? '<i class="km km-typ km-t' + l + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        (p.ftyp ? '<i class="km km-typ km-t' + l + (p.sallsynt > 1 ? " ks-" + p.sallsynt : "") + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
             ((window.KARTIKONER || {})[p.ftyp.ikon] || "") + "</svg>" + (l === "h" ? "<b>" + BOCK + "</b>" : l === "e" ? "<b>" + KRYSS + "</b>" : "") + "</i>"
           : '<i class="km km-typ km-t' + l + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
             ((window.KARTIKONER || {})[ikonNamn(f)] || (window.KARTIKONER || {}).other || "") + "</svg>" + (l === "h" ? "<b>" + BOCK + "</b>" : l === "e" ? "<b>" + KRYSS + "</b>" : "") + "</i>") +

@@ -49,15 +49,17 @@ https://happylemon12.github.io/gta6-spellogg/ (repo Happylemon12/gta6-spellogg, 
   Husformerna visas bara på natt- och dagunderlaget (Open GTA 6 Map); på GTADB och Yanis är både lagret och valet dolda.
 - Källhänvisning för båda syns under kartan.
 - Linus vill inte ha källtext på sidan (2026-12-03): källor visas som en liten ikon som går att trycka på, aldrig som löptext.
+  INGEN ONÖDIG TEXT (Linus 2026-12-03, sagt flera gånger): inga förklarande stycken, noter, "enligt källan", "(beräknat)" eller bildtexter.
+  Bara rubrik, siffror, ikoner och färg. Kartans källrad visas inte på kartan; källorna står under info-ikonen i sidfoten.
 - Infokortets bild: Open GTA 6 Maps skärmbild för punkten (fältet screenshot), hämtas live från deras sida med texten "Bild: Open GTA 6 Map".
   Saknas bilden visas ingen. Troligen spelbilder, som kartunderlaget.
 - Markörernas kategoriikoner: Lucide (ISC, img/ikoner/LICENSE), via Open GTA 6 Maps urval, som text i js/ikoner.js.
 - Fordonstyp (Sportbil, Muskelbil, SUV ...) på kartans fordon: data/fordonstyp.js, GTA Wikis gruppering i "Vehicles in GTA VI/table"
   (gta.wiki, CC BY-NC-SA 3.0, läst 2026-12-02), matchad mot fordonets namn. Det är wikins grupper, inte spelets klasser; märks "GTA Wiki".
   Fordon som inte matchar får ingen typ. Ikoner per typ från Lucide (ISC).
-- Kartans fordon visar "N kända platser enligt källan": hur många fordonspunkter i Open GTA 6 Map som har samma modell, räknat när datan hämtas.
-  Ingen sällsynthetsnivå (Mycket ovanlig / Ovanlig / Vanlig togs bort 2026-12-03): spelet har ingen sådan rankning och den får inte hittas på.
-  Räkningen är källans antal, inte en siffra från spelet. Omatchade och bara familj (Seaplane, Helicopter) får inget antal.
+- Kartans fordon visar "N platser": hur många fordonspunkter i Open GTA 6 Map som har samma modell, räknat när datan hämtas.
+  Färgen på nål, listring och bricka följer antalet (Linus ville ha tillbaka färgerna 2026-12-03): 1 plats rosa, 2–3 guld, fler neutral.
+  Bara färg och antal, aldrig orden Mycket ovanlig / Ovanlig / Vanlig: spelet har ingen sådan rankning. Omatchade och bara familj får inget antal.
 - Fordonskort: GTA Towns widget, iframe https://gtatown.com/embed/w/vehicle/<slug>, laddas först när Linus trycker. Krav: GTA Towns källänk ska synas.
   På kartans fordon: knappen "Visa bilkort med bild" i inforutan. Adressnamnen står i data/gtatown-fordon.js (ur GTA Towns öppna sitemap, läst 2026-12-02);
   bara exakta namnträffar får knappen. Bilden kommer från GTA Towns widget, aldrig kopierad.
