@@ -92,3 +92,8 @@ button.ik-lank:hover,a.ik-lank:hover{border-color:var(--acc)}
 .rad .n .pik{flex:none;width:28px;height:28px;padding:5px;border-radius:8px;background:var(--ik,var(--acc));border:2px solid #0c1018;color:#0c1018;stroke-width:2;box-shadow:0 0 0 1px rgba(255,255,255,.14)}
 .rad .n .pik.bild{padding:0;object-fit:cover}
 .rad:has(.pik){align-items:center}
+/* Kartans källrad som en liten ikon: texten visas först när man trycker eller håller över */
+.leaflet-container .leaflet-control-attribution{font-size:0;padding:4px 7px;border-radius:8px 0 0 0;cursor:help;max-width:none}
+.leaflet-container .leaflet-control-attribution::before{content:"\24D8";font-size:15px;color:var(--mute)}
+.leaflet-container .leaflet-control-attribution:hover,.leaflet-container .leaflet-control-attribution:focus-within,.leaflet-container .leaflet-control-attribution:active{font-size:11px}
+.kp .ks small{display:none}

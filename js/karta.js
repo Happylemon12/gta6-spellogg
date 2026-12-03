@@ -78,14 +78,14 @@
     for (var d = 0; d < K.distrikt.length; d++) {
       var di = K.distrikt[d];
       for (var r = 0; r < di.rings.length; r++) {
-        if (iRing(p.x, p.y, di.rings[r])) return esc(di.name) + " (beräknat)";
+        if (iRing(p.x, p.y, di.rings[r])) return esc(di.name);
         for (var v = 0; v < di.rings[r].length; v++) {
           var dx = di.rings[r][v][0] - p.x, dy = di.rings[r][v][1] - p.y, a = dx * dx + dy * dy;
           if (a < basta) { basta = a; narmast = di.name; }
         }
       }
     }
-    return narmast ? "närmast " + esc(narmast) + " (beräknat)" : "Område saknas i källan";
+    return narmast ? "närmast " + esc(narmast) : "Område saknas i källan";
   }
 
   /* ---------- Punkter per flik ---------- */
@@ -207,23 +207,20 @@
   // Skärmbild från Open GTA 6 Map (hämtas därifrån när kortet öppnas). Saknas den, eller går den inte att hämta, visas ingen bild.
   function bild(p) {
     if (!p.bild) return "";
-    return '<figure class="kp-bild"><img src="' + esc(BAS + "/" + p.bild) + '" alt="" loading="lazy" onerror="this.parentNode.remove()">' +
-      '<figcaption>Bild: Open GTA 6 Map</figcaption></figure>';
+    return '<figure class="kp-bild"><img src="' + esc(BAS + "/" + p.bild) + '" alt="" loading="lazy" onerror="this.parentNode.remove()">' + "</figure>";
   }
   function infoRuta(f, p) {
     var l = lage(p.id);
     return '<div class="kp">' + bild(p) + "<h4>" + esc(p.name) + "</h4>" +
-      '<div class="kt">' + esc(p.type || f.namn) + (p.ftyp ? ' · <span class="kt-typ">' + esc(p.ftyp.namn) + '</span> <a class="kt-kalla" href="' +
-        esc(window.FORDONSTYP.kalla.url) + '" target="_blank" rel="noopener" title="Fordonstyp enligt GTA Wiki (' + esc(window.FORDONSTYP.kalla.licens) + ')">GTA Wiki</a>' : "") + "</div>" +
+      '<div class="kt">' + esc(p.type || f.namn) + (p.ftyp ? ' · <span class="kt-typ">' + esc(p.ftyp.namn) + '</span>' : "") + "</div>" +
       (p.sammaModell ? '<div class="ks" title="Räknat ur kartkällan: platser med samma modell. Ingen sällsynthet från spelet.">' +
-        esc(kandaPlatser(p.sammaModell)) + "<small>enligt källan</small></div>" : "") +
+        p.sammaModell + (p.sammaModell === 1 ? " plats" : " platser") + "</div>" : "") +
       "<p>" + omrade(p) + "</p>" +
       '<div class="kval" role="group" aria-label="Välj läge">' + ["h", "e", "o"].map(function (x) {
         return '<button type="button" data-lage="' + x + '" data-pid="' + esc(p.id) + '" aria-pressed="' + (x === l) + '">' + LAGE[x] + "</button>";
       }).join("") + "</div>" +
       (p.gt ? '<div class="kgt-kort">' + (K.gtOppen === p.id ? '<iframe class="kgt-ram" src="https://gtatown.com/embed/w/vehicle/' + encodeURIComponent(p.gt) +
-          '" title="Bilkort från GTA Town" loading="lazy"></iframe>' : '<button type="button" data-gtkort="' + esc(p.id) + '">Visa bilkort med bild</button>') +
-        '<a href="https://gtatown.com/garage/vehicles/' + esc(p.gt) + '" target="_blank" rel="noopener">Data: GTA Town</a></div>' : "") +
+          '" title="Bilkort från GTA Town" loading="lazy"></iframe>' : '<button type="button" data-gtkort="' + esc(p.id) + '">Visa bilkort med bild</button>') + "</div>" : "") +
       (p.status ? "<p>" + esc(p.status) + "</p>" : "") +
       (p.delar.length ? "<ul>" + p.delar.map(function (d) { return "<li>" + esc(d) + "</li>"; }).join("") + "</ul>" : "") +
       (p.desc ? '<p class="kd">' + esc(p.desc) + "</p>" : "") +
@@ -591,7 +588,7 @@
     K.popup.setLatLng([-p.y, p.x]).setContent('<div class="kp"><h4>' + esc(p.name) + "</h4>" +
       '<div class="kt">' + esc(SORT[p.kind] || p.kind || "Plats") + "</div>" +
       "<p>Område: " + om + "</p>" +
-      (p.real_life ? '<p class="kd">Förebild i verkligheten enligt källan: ' + esc(p.real_life) + "</p>" : "") +
+      (p.real_life ? '<p class="kd">Förebild: ' + esc(p.real_life) + "</p>" : "") +
       '<p class="kd">Namn och plats från Open GTA 6 Map' + (p.confidence === "unverified" ? ", inte bekräftat" : ", spelarrapport") + ".</p></div>").openOn(K.map);
   }
   function startaNamn() {
