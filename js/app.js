@@ -256,7 +256,7 @@
         return '<div class="rad"><span class="n">' + (ik ? klassIkon(k.namn) : "") + esc(k.namn) + (k.kalla && k.kalla !== "avläst" ? chip(k.kalla) : "") + '</span><span class="x">' + tal(k.har) + " av " + tal(k.av) +
           '</span><span class="p">' + procent(k) + "</span>" + bar(andel(k)) + "</div>";
       };
-      yta.innerHTML = '<div class="m-grid"><section class="panel"><h2>Per klass</h2><p class="kalla">Upptäckta i katalogen: ' + tal(kat.har) + " av " + tal(kat.av) + ". " + esc(kat.not) + "</p>" +
+      yta.innerHTML = '<div class="m-grid"><section class="panel"><h2>Per klass</h2>' +
         '<div class="rader">' + S.fordonsklasser.map(function (k) { return rad(k, true); }).join("") + "</div></section>" +
         '<section class="panel"><h2>Standout Vehicles</h2><div class="rader">' + S.standout.map(function (k) { return rad(k, false); }).join("") + '</div><p class="kalla" style="margin-top:8px">' + esc(S.standoutNot) + "</p></section></div>";
     }
