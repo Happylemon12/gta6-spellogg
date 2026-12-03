@@ -79,3 +79,10 @@ body{background:var(--bg)}
 .rek a>span:not(.pp):not(.vf){flex:1 1 0;min-width:0}
 .rek .pp,.rek .vf{flex:none;margin-left:0}
 body.pa-karta .brand{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--acc)}
+
+/* Ikon per krav på 100 % och jordglob i stället för textknapp på fordonskortet */
+.krav .n{display:flex;align-items:center;gap:10px;min-width:0}
+.krav .n .pik{flex:none;width:30px;height:30px;padding:6px;border-radius:8px;color:var(--acc);background:rgba(86,223,208,.10);border:1px solid rgba(86,223,208,.25)}
+.krav .n .pik.bild{padding:0;object-fit:cover;border-color:rgba(255,255,255,.15)}
+button.ik-lank{background:none;cursor:pointer;font:inherit}
+button.ik-lank:hover,a.ik-lank:hover{border-color:var(--acc)}

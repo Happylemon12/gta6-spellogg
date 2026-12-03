@@ -46,6 +46,57 @@
   var procentTxt = S.total.procent.toLocaleString("sv-SE", { minimumFractionDigits: 1 }) + " %";
   var avlast = "Avläst i spelet " + S.meta.avlast;
 
+  // Egna ritade ikoner (SVG), en per plan. Okänd plan får en stjärna.
+  var PI = {
+    wrecksales: '<path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M9 3l-2 6 5 12 5-12-2-6"/>',
+    meditation: '<circle cx="12" cy="5" r="2"/><path d="M12 8v6M5 20c2-3 4-4 7-4s5 1 7 4M6 12c2 1 4 1 6-1 2 2 4 2 6 1"/>',
+    standout: '<path d="M3 16v-4l2.5-5h13L21 12v4M3 16h18M7 16v2M17 16v2"/><path d="M12 2v2M8.5 3l.8 1.6M15.500 3l-.8 1.600"/>',
+    vaults: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="12" cy="12" r="4.500"/><path d="M12 7.500v9M7.500 12h9M12 12l3.200-3.200M12 12l-3.200 3.200M12 12l3.200 3.200M12 12L8.800 8.800"/>',
+    wyman: '<path d="M14.500 6.500a4 4 0 00-5.300 5.300L3 18l3 3 6.200-6.200a4 4 0 005.300-5.300l-2.700 2.700-2.300-.700-.700-2.300z"/>',
+    bret: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.200" fill="currentColor"/>',
+    animals: '<ellipse cx="12" cy="16" rx="4.500" ry="3.500"/><circle cx="5.500" cy="11" r="1.800"/><circle cx="9.500" cy="6.500" r="1.800"/><circle cx="14.500" cy="6.500" r="1.800"/><circle cx="18.500" cy="11" r="1.800"/>',
+    weaponvariants: '<circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/>',
+    story: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+    optional: '<path d="M4 6l1.500 1.500L8 5M4 12l1.500 1.500L8 11M4 18l1.500 1.500L8 17M11 6h9M11 12h9M11 18h9"/>',
+    payday: '<circle cx="12" cy="12" r="9"/><path d="M15 9c-.500-1.200-1.600-2-3-2-1.700 0-3 1-3 2.500 0 3.500 6 1.500 6 5 0 1.500-1.300 2.500-3 2.500-1.400 0-2.500-.800-3-2M12 5v2M12 17v2"/>',
+    smash: '<path d="M6 8h12l1.500 12h-15zM9 8V6a3 3 0 016 0v2"/>',
+    stickups: '<path d="M4 10l1.500-5h13L20 10M4 10v10h16V10M4 10h16M10 20v-5h4v5"/>',
+    narcotics: '<rect x="2.500" y="8" width="19" height="8" rx="4" transform="rotate(-35 12 12)"/><path d="M9.700 8.700l4.600 6.600"/>',
+    jewelry: '<path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M9 3l-2 6 5 12 5-12-2-6"/>',
+    bills: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.500"/><path d="M5.500 9.500v5M18.500 9.500v5"/>',
+    vehfenced: '<path d="M3 16v-4l2.500-5h13L21 12v4M3 16h18M7 16v2M17 16v2M3 12h18"/>',
+    basemodels: '<path d="M3 16v-4l2.500-5h13L21 12v4M3 16h18M7 16v2M17 16v2M3 12h18"/>',
+    kenton: '<circle cx="12" cy="5" r="2"/><path d="M12 7v14M8 11h8M4 14c0 4 3.500 7 8 7s8-3 8-7"/>',
+    waink: '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.500"/>',
+    underwater: '<path d="M2 8c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 13c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 18c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>',
+    magazines: '<path d="M12 6c-2-1.500-5-2-9-2v14c4 0 7 .500 9 2 2-1.500 5-2 9-2V4c-4 0-7 .500-9 2zM12 6v14"/>',
+    flamingos: '<path d="M14 21v-7M14 14c-4 0-7-2-7-5 3 0 5 1 7 3 0-4 1-7-1-8.500-1.500-1-3.500 0-3.500 1.500M11 21h6"/>',
+    playlists: '<path d="M9 18V5l11-2v13"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="17.500" cy="16" r="2.500"/>',
+    styles: '<path d="M8 3l-6 4 3 4 2-1v11h10V10l2 1 3-4-6-4c-.500 1.500-2 2.500-4 2.500S8.500 4.500 8 3z"/>',
+    races: '<path d="M5 21V4M5 4h14v9H5M9.700 4v9M14.300 4v9M5 8.500h14"/>',
+    racegold: '<circle cx="12" cy="15" r="5.500"/><path d="M8.500 10.500L5 3h5l2 4 2-4h5l-3.500 7.500"/>',
+    shootgold: '<circle cx="12" cy="15" r="5.500"/><path d="M8.500 10.500L5 3h5l2 4 2-4h5l-3.500 7.500"/><circle cx="12" cy="15" r="1.500"/>',
+    videogames: '<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.500 12.500h3"/><circle cx="16" cy="11.500" r=".900" fill="currentColor"/><circle cx="18" cy="13.500" r=".900" fill="currentColor"/>',
+    pool: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3.500"/><circle cx="12" cy="10" r="1"/>',
+    minigolf: '<path d="M12 18V3l7 3.500-7 3.500"/><ellipse cx="12" cy="19" rx="7" ry="2.500"/>',
+    hoops: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.600 5.600c3 3 3 9.800 0 12.800M18.400 5.600c-3 3-3 9.800 0 12.800"/>',
+    drones: '<rect x="9" y="10" width="6" height="5" rx="1.500"/><path d="M9 11L5 8M15 11l4-3M9 14l-4 3M15 14l4 3M2.500 8h5M16.500 8h5M2.500 17h5M16.500 17h5"/>',
+    stunts: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+    challenges: '<path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4c0 3 1.500 4.500 3.500 4.500M17 6h3c0 3-1.500 4.500-3.500 4.500M12 14v4M8 21h8M9.500 18h5"/>',
+    weapons: '<circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/>',
+    _fisk: '<path d="M2 12c3-5 9-6 14-2l5-4v12l-5-4c-5 4-11 3-14-2z"/><circle cx="7.500" cy="11" r=".800" fill="currentColor"/>',
+    _kort: '<rect x="4" y="5" width="11" height="15" rx="2" transform="rotate(-8 9.500 12.500)"/><rect x="10" y="4" width="11" height="15" rx="2" transform="rotate(8 15.500 11.500)"/>',
+    _klocka: '<circle cx="12" cy="12" r="5.500"/><path d="M12 9.500V12l1.800 1.200M9 7l.700-4h4.600l.7 4M9 17l.700 4h4.600l.7-4"/>',
+    _annat: '<path d="M12 3l2.700 5.600 6.100.8-4.500 4.300 1.100 6.100L12 16.900 6.600 19.800l1.100-6.100L3.200 9.400l6.100-.8z"/>'
+  };
+  var PB = { vaults: "img/konst/valv.jpg", bankjobs: "img/konst/bank.jpg", gang: "img/konst/gang.jpg", weaponvariants: "img/konst/vapen.jpg", wyman: "img/konst/wyman.jpg" }; // bild i stället för ikon där Linus har gett en
+  function planIkon(ref) {
+    var r = String(ref || "").toLowerCase();
+    if (PB[r]) return '<img class="pik bild" src="' + PB[r] + '" alt="" loading="lazy">';
+    var d = PI[r] || (/fish|fisk/.test(r) ? PI._fisk : /card|kort/.test(r) ? PI._kort : /watch|klock/.test(r) ? PI._klocka : PI._annat);
+    return '<svg class="pik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>";
+  }
+
   /* ---------- Översikt ---------- */
   function renderOversikt() {
     $("ovRing").innerHTML = '<div class="rad1">' + ring(S.total.procent / 100, 112, procentTxt) +
@@ -55,28 +106,6 @@
       '<dl class="ov-fakta"><dt>Speltid</dt><dd>' + esc(S.speltid.totalt) + "</dd><dt>" + esc(S.pengar.totalEarned.namn) + "</dt><dd>$" +
       tal(S.pengar.totalEarned.belopp) + "</dd><dt>Fordon i garaget med bild</dt><dd>" + S.garage.length + "</dd></dl>";
     var VF = { pengar: "Pengar", fordon: "Fordon", utmaning: "Lätt", samlar: "Samla" };
-    // Egna ritade ikoner (SVG), en per plan. Okänd plan får en stjärna.
-    var PI = {
-      wrecksales: '<path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M9 3l-2 6 5 12 5-12-2-6"/>',
-      meditation: '<circle cx="12" cy="5" r="2"/><path d="M12 8v6M5 20c2-3 4-4 7-4s5 1 7 4M6 12c2 1 4 1 6-1 2 2 4 2 6 1"/>',
-      standout: '<path d="M3 16v-4l2.5-5h13L21 12v4M3 16h18M7 16v2M17 16v2"/><path d="M12 2v2M8.5 3l.8 1.6M15.500 3l-.8 1.600"/>',
-      vaults: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="12" cy="12" r="4.500"/><path d="M12 7.500v9M7.500 12h9M12 12l3.200-3.200M12 12l-3.200 3.200M12 12l3.200 3.200M12 12L8.800 8.800"/>',
-      wyman: '<path d="M14.500 6.500a4 4 0 00-5.300 5.300L3 18l3 3 6.200-6.200a4 4 0 005.300-5.300l-2.700 2.700-2.300-.700-.700-2.300z"/>',
-      bret: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.200" fill="currentColor"/>',
-      animals: '<ellipse cx="12" cy="16" rx="4.500" ry="3.500"/><circle cx="5.500" cy="11" r="1.800"/><circle cx="9.500" cy="6.500" r="1.800"/><circle cx="14.500" cy="6.500" r="1.800"/><circle cx="18.500" cy="11" r="1.800"/>',
-      weaponvariants: '<circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/>',
-      _fisk: '<path d="M2 12c3-5 9-6 14-2l5-4v12l-5-4c-5 4-11 3-14-2z"/><circle cx="7.500" cy="11" r=".800" fill="currentColor"/>',
-      _kort: '<rect x="4" y="5" width="11" height="15" rx="2" transform="rotate(-8 9.500 12.500)"/><rect x="10" y="4" width="11" height="15" rx="2" transform="rotate(8 15.500 11.500)"/>',
-      _klocka: '<circle cx="12" cy="12" r="5.500"/><path d="M12 9.500V12l1.800 1.200M9 7l.700-4h4.600l.7 4M9 17l.700 4h4.600l.7-4"/>',
-      _annat: '<path d="M12 3l2.700 5.600 6.100.8-4.500 4.300 1.100 6.100L12 16.900 6.600 19.800l1.100-6.100L3.200 9.400l6.100-.8z"/>'
-    };
-    var PB = { vaults: "img/konst/valv.jpg", bankjobs: "img/konst/bank.jpg", gang: "img/konst/gang.jpg", weaponvariants: "img/konst/vapen.jpg", wyman: "img/konst/wyman.jpg" }; // bild i stället för ikon där Linus har gett en
-    function planIkon(ref) {
-      var r = String(ref || "").toLowerCase();
-      if (PB[r]) return '<img class="pik bild" src="' + PB[r] + '" alt="" loading="lazy">';
-      var d = PI[r] || (/fish|fisk/.test(r) ? PI._fisk : /card|kort/.test(r) ? PI._kort : /watch|klock/.test(r) ? PI._klocka : PI._annat);
-      return '<svg class="pik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>";
-    }
     $("ovRek").innerHTML = potential.slice(0, 3).map(function (k) {
       return '<a href="#hundra?krav=' + encodeURIComponent(k.id) + '">' + planIkon(k.id) + '<span>' + esc(k.namn) + "<small>" + esc(varde(k, k.har)) + " / " + esc(varde(k, k.av)) +
         "</small></span><span class=\"pp\">+" + pe(kvarPE(k)) + " p.e.</span></a>";
@@ -140,7 +169,7 @@
       return '<div class="grupp"><span>' + esc(g) + "</span><span>" + vikt + " p.e. totalt</span></div>" + rader.map(function (k) {
         var oppen = H.oppen === k.id, a = andel(k);
         return '<div class="krav' + (a >= 1 ? " klar" : "") + '"' + (oppen ? " data-oppen" : "") + ' id="krav-' + esc(k.id) + '">' +
-          '<button type="button" data-krav="' + esc(k.id) + '" aria-expanded="' + oppen + '"><span class="n">' + esc(k.namn) + "</span>" + bar(a) +
+          '<button type="button" data-krav="' + esc(k.id) + '" aria-expanded="' + oppen + '"><span class="n">' + planIkon(k.id) + esc(k.namn) + "</span>" + bar(a) +
           '<span class="t">' + esc(varde(k, k.har)) + " / " + esc(varde(k, k.av)) + '</span><span class="v">' + (a >= 1 ? "klar" : "+" + pe(kvarPE(k))) + "</span></button>" +
           (oppen ? kravDetalj(k) : "") + "</div>";
       }).join("");
@@ -247,7 +276,7 @@
       "<h2>" + esc(f.namn) + "</h2>" +
       "<dl>" + rader.map(function (r) { return "<dt>" + r[0] + "</dt><dd>" + r[1] + "</dd>"; }).join("") + "</dl>" +
       (g ? '<div class="widget">' +
-        '<div class="kv-rad"><button type="button" class="knapp" data-widget="' + esc(g.slug) + '">Visa GTA Towns kort</button>' +
+        '<div class="kv-rad"><button type="button" class="ik-lank" data-widget="' + esc(g.slug) + '" aria-label="Visa GTA Towns kort" title="Visa GTA Towns kort"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18M4.500 7.500h15M4.500 16.500h15"/></svg></button>' +
         '<a href="' + esc(S.gtaTown.sida + encodeURIComponent(g.slug)) + '" target="_blank" rel="noopener" class="ik-lank" aria-label="Öppna på gtatown.com" title="Öppna på gtatown.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg></a></div><div data-ruta></div></div>'
         : '<p class="kalla">Finns inte på GTA Town.</p>');
     p.hidden = false;
