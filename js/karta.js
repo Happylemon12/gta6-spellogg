@@ -402,7 +402,7 @@
             ((window.KARTIKONER || {})[ikonNamn(f)] || (window.KARTIKONER || {}).other || "") + "</svg>" + (l === "h" ? "<b>" + BOCK + "</b>" : l === "e" ? "<b>" + KRYSS + "</b>" : "") + "</i>") +
         '<span class="kj-n">' + esc(p.name) + "</span>" +
         '<span class="kj-u">' + [l !== "o" ? esc(LAGE[l]) : "", p.ftyp ? esc(p.ftyp.namn) : "",
-          p.sammaModell ? p.sammaModell + (p.sammaModell === 1 ? " plats" : " platser") : ""].filter(Boolean).join(" · ") + "</span></button></li>";
+          p.sammaModell ? p.sammaModell + (p.sammaModell === 1 ? " plats" : " platser") : "", p.area ? esc(p.area) : ""].filter(Boolean).join(" · ") + "</span></button></li>";
     }).join("");
     $("kjNot").textContent = !pts.length ? "Inga punkter i källan." : !urval.length ? (q ? "Inget matchar sökningen." : "Inga punkter med det läget.")
       : urval.length > MAX_RADER ? "Visar de " + MAX_RADER + " närmast kartans mitt. Flytta kartan eller sök för att se fler." : "";
