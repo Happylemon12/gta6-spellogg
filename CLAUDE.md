@@ -41,6 +41,7 @@ https://happylemon12.github.io/gta6-spellogg/ (repo Happylemon12/gta6-spellogg, 
   Yanis är standardunderlag och stannar på zoom 6 (bitarna slutar på nivå 5). Natt och dag går till zoom 7.
   Husformerna visas bara på natt- och dagunderlaget; på Yanis är både lagret och valet dolda.
 - Källhänvisning för båda syns under kartan.
+- Linus vill inte ha källtext på sidan (2026-12-03): källor visas som en liten ikon som går att trycka på, aldrig som löptext.
 - Fordonskort: GTA Towns widget, iframe https://gtatown.com/embed/w/vehicle/<slug>, laddas först när Linus trycker. Krav: GTA Towns källänk ska synas.
 - GTA Towns JSON-export (vehicles.json) får bara användas med deras gratis licensnyckel, länken "Data: GTA Town" på varje fordon och uppdatering minst var 30:e dag.
   Lägg aldrig datasetet eller nyckeln i repot. Deras samlarobjekt och platser får inte licensieras och används inte.

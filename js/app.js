@@ -60,10 +60,32 @@
     }).join("");
     $("ovAlla").textContent = "Alla " + S.kategorier.length + " krav, " + kvar.length + " kvar";
     var VF = { pengar: "Pengar", fordon: "Fordon", utmaning: "Lätt", samlar: "Samla" };
+    // Egna ritade ikoner (SVG), en per plan. Okänd plan får en stjärna.
+    var PI = {
+      wrecksales: '<path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M9 3l-2 6 5 12 5-12-2-6"/>',
+      meditation: '<circle cx="12" cy="5" r="2"/><path d="M12 8v6M5 20c2-3 4-4 7-4s5 1 7 4M6 12c2 1 4 1 6-1 2 2 4 2 6 1"/>',
+      standout: '<path d="M3 16v-4l2.5-5h13L21 12v4M3 16h18M7 16v2M17 16v2"/><path d="M12 2v2M8.5 3l.8 1.6M15.500 3l-.8 1.600"/>',
+      vaults: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="12" cy="12" r="4.500"/><path d="M12 7.500v9M7.500 12h9M12 12l3.200-3.200M12 12l-3.200 3.200M12 12l3.200 3.200M12 12L8.800 8.800"/>',
+      wyman: '<path d="M14.500 6.500a4 4 0 00-5.300 5.300L3 18l3 3 6.200-6.200a4 4 0 005.300-5.300l-2.700 2.700-2.300-.700-.700-2.300z"/>',
+      bret: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.200" fill="currentColor"/>',
+      animals: '<ellipse cx="12" cy="16" rx="4.500" ry="3.500"/><circle cx="5.500" cy="11" r="1.800"/><circle cx="9.500" cy="6.500" r="1.800"/><circle cx="14.500" cy="6.500" r="1.800"/><circle cx="18.500" cy="11" r="1.800"/>',
+      weaponvariants: '<circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/>',
+      _fisk: '<path d="M2 12c3-5 9-6 14-2l5-4v12l-5-4c-5 4-11 3-14-2z"/><circle cx="7.500" cy="11" r=".800" fill="currentColor"/>',
+      _kort: '<rect x="4" y="5" width="11" height="15" rx="2" transform="rotate(-8 9.500 12.500)"/><rect x="10" y="4" width="11" height="15" rx="2" transform="rotate(8 15.500 11.500)"/>',
+      _klocka: '<circle cx="12" cy="12" r="5.500"/><path d="M12 9.500V12l1.800 1.200M9 7l.700-4h4.600l.7 4M9 17l.700 4h4.600l.7-4"/>',
+      _annat: '<path d="M12 3l2.700 5.600 6.100.8-4.500 4.300 1.100 6.100L12 16.900 6.600 19.800l1.100-6.100L3.200 9.400l6.100-.8z"/>'
+    };
+    var PB = { vaults: "img/konst/valv.jpg" }; // bild i stället för ikon där Linus har gett en
+    function planIkon(ref) {
+      var r = String(ref || "").toLowerCase();
+      if (PB[r]) return '<img class="pik bild" src="' + PB[r] + '" alt="" loading="lazy">';
+      var d = PI[r] || (/fish|fisk/.test(r) ? PI._fisk : /card|kort/.test(r) ? PI._kort : /watch|klock/.test(r) ? PI._klocka : PI._annat);
+      return '<svg class="pik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>";
+    }
     $("ovPlan").innerHTML = S.gorNast.map(function (g) {
       var k = hitta(g.ref);
       var mal = g.karta ? "#karta?lager=" + encodeURIComponent(g.karta) : "#hundra?krav=" + encodeURIComponent(g.ref);
-      return '<a href="' + mal + '"><span>' + esc(g.rubrik) + "<small>" + (k ? esc(varde(k, k.har)) + " / " + esc(varde(k, k.av)) : "") + "</small></span><span class=\"vf\">" + esc(VF[g.varfor] || "") + "</span></a>";
+      return '<a href="' + mal + '">' + planIkon(g.ref) + '<span>' + esc(g.rubrik) + "<small>" + (k ? esc(varde(k, k.har)) + " / " + esc(varde(k, k.av)) : "") + "</small></span><span class=\"vf\">" + esc(VF[g.varfor] || "") + "</span></a>";
     }).join("");
   }
 
@@ -224,9 +246,9 @@
       (f.bild ? '<img src="' + esc(f.bild) + '" alt="' + esc(f.namn) + '"' + (f.bildFokus ? ' style="object-position:' + esc(f.bildFokus) + '"' : "") + ">" : '<div class="ingen">Ingen egen bild än. Rockstars bilder lägger vi inte in.</div>') +
       "<h2>" + esc(f.namn) + "</h2>" +
       "<dl>" + rader.map(function (r) { return "<dt>" + r[0] + "</dt><dd>" + r[1] + "</dd>"; }).join("") + "</dl>" +
-      (g ? '<div class="widget">Fakta och staplar finns i GTA Towns kort. Det laddas först när du ber om det.' +
+      (g ? '<div class="widget">' +
         '<div class="kv-rad"><button type="button" class="knapp" data-widget="' + esc(g.slug) + '">Visa GTA Towns kort</button>' +
-        '<a href="' + esc(S.gtaTown.sida + encodeURIComponent(g.slug)) + '" target="_blank" rel="noopener">Öppna på gtatown.com</a></div><div data-ruta></div></div>'
+        '<a href="' + esc(S.gtaTown.sida + encodeURIComponent(g.slug)) + '" target="_blank" rel="noopener" class="ik-lank" aria-label="Öppna på gtatown.com" title="Öppna på gtatown.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg></a></div><div data-ruta></div></div>'
         : '<p class="kalla">Finns inte på GTA Town.</p>');
     p.hidden = false;
   }
@@ -382,7 +404,8 @@
   }
 
   $("navMeta").innerHTML = "<b>" + esc(avlast) + "</b><br>Build " + esc(S.meta.build) + " · " + esc(S.meta.plattform) + "<br>Version " + esc(S.meta.sidversion);
-  $("fot").textContent = "Statistik avläst i spelet " + S.meta.avlast + " (build " + S.meta.build + "). Fordonsbilderna är mina egna skärmbilder. " +
+  $("fot").innerHTML = '<details class="finfo"><summary aria-label="Källor" title="Källor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.500v.100"/></svg></summary><p></p></details>';
+  $("fot").querySelector("p").textContent = "Statistik avläst i spelet " + S.meta.avlast + " (build " + S.meta.build + "). Fordonsbilderna är mina egna skärmbilder. " +
     "Jaktlistan är saker jag letar efter, inte bekräftade fakta. Konst: © Rockstar Games (officiella tapeter, rockstargames.com/VI/media). Version " + S.meta.sidversion + ".";
   renderOversikt();
   renderHundraSid();
