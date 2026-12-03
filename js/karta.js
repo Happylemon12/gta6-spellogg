@@ -262,6 +262,7 @@
     K.lagring = J.lagring();
     raknare();
     lista();
+    ritaRunda(); // en pågående runda följer med när läget ändras i inforutan
     if (!syns(l)) { K.map.closePopup(); if (mk) { K.lager.removeLayer(mk); delete K.markorer[p.id]; } visaVald(f, p, null); return; }
     // Punkten var bortfiltrerad och syns nu igen (till exempel Okänd → Hittad → Okänd under filtret Okända):
     // rita om lagret så att markören finns, annars går punkten inte att öppna från listan.

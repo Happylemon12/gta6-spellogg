@@ -185,7 +185,7 @@ body.helskarm .nav,body.helskarm footer{display:none}
 .kpanel .kverk,.kpanel .kjournal{flex:1 1 auto;min-height:0;background:transparent}
 .kverk{display:block;padding-top:6px}
 .kbord.i-lista .kverk{display:none}
-.kbord:not(.i-lista) .kjournal,.kbord:not(.i-lista) .kp-topp{display:none!important}
+.kbord:not(.i-lista) .kjournal,.kbord:not(.i-lista) .kpanel>.kp-topp{display:none!important}
 .kp-topp{display:flex;align-items:center;gap:8px;padding:12px 12px 0 14px}
 .kp-byt{flex:1;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;text-align:left;border:0;background:transparent;color:var(--ink);cursor:pointer;padding:4px 6px 4px 0;border-radius:var(--rs)}
 .kp-byt:hover{background:#ffffff08}
