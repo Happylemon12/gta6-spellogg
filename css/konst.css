@@ -86,3 +86,5 @@ body.pa-karta .brand{background:none;-webkit-background-clip:border-box;backgrou
 .krav .n .pik.bild{padding:0;object-fit:cover;border-color:rgba(255,255,255,.15)}
 button.ik-lank{background:none;cursor:pointer;font:inherit}
 button.ik-lank:hover,a.ik-lank:hover{border-color:var(--acc)}
+/* Färgade ikonbrickor: fylld bricka i kategorins färg med mörk symbol */
+.rek .pik:not(.bild),.krav .n .pik:not(.bild){background:var(--ik,var(--acc));border:2px solid #0c1018;color:#0c1018;stroke-width:2;box-shadow:0 0 0 1px rgba(255,255,255,.14)}

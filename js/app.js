@@ -90,11 +90,17 @@
     _annat: '<path d="M12 3l2.700 5.600 6.100.8-4.500 4.300 1.100 6.100L12 16.900 6.600 19.800l1.100-6.100L3.200 9.400l6.100-.8z"/>'
   };
   var PB = { vaults: "img/konst/valv.jpg", bankjobs: "img/konst/bank.jpg", gang: "img/konst/gang.jpg", weaponvariants: "img/konst/vapen.jpg", wyman: "img/konst/wyman.jpg" }; // bild i stället för ikon där Linus har gett en
+  // Färg per ikonbricka: pengar grön, rån rosa, samlarsaker guld/lila, aktiviteter blå, fordon orange, natur mint.
+  var PF = { payday: "#8fe06a", bills: "#8fe06a", jewelry: "#6fd6ff", narcotics: "#ff8fb0", smash: "#ff8fb0", stickups: "#ff8fb0", vehfenced: "#ffb36b", basemodels: "#ffb36b",
+    standout: "#ffb36b", story: "#f2e9a0", optional: "#f2e9a0", kenton: "#b99cff", cards: "#e8c65a", waink: "#ff9ad5", underwater: "#6fd6ff", magazines: "#7fa8ff",
+    meditation: "#7fe3b5", flamingos: "#ff8fb0", playlists: "#b99cff", styles: "#ffb9a8", races: "#f2e9a0", racegold: "#e8c65a", shootgold: "#e8c65a", videogames: "#7fa8ff",
+    pool: "#7fe3b5", minigolf: "#8fe06a", hoops: "#ff9a5a", drones: "#6fd6ff", stunts: "#ffd84d", challenges: "#e8c65a", bret: "#ff7a7a", weapons: "#ff7a7a",
+    animals: "#7fe3b5", wrecksales: "#6fd6ff", fishspecies: "#6fd6ff", watches: "#e8c65a" };
   function planIkon(ref) {
     var r = String(ref || "").toLowerCase();
     if (PB[r]) return '<img class="pik bild" src="' + PB[r] + '" alt="" loading="lazy">';
     var d = PI[r] || (/fish|fisk/.test(r) ? PI._fisk : /card|kort/.test(r) ? PI._kort : /watch|klock/.test(r) ? PI._klocka : PI._annat);
-    return '<svg class="pik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>";
+    return '<svg class="pik" style="--ik:' + (PF[r] || "#56dfd0") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>";
   }
 
   /* ---------- Översikt ---------- */
