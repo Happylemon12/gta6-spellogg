@@ -89,7 +89,8 @@
     _klocka: '<circle cx="12" cy="12" r="5.500"/><path d="M12 9.500V12l1.800 1.200M9 7l.700-4h4.600l.7 4M9 17l.700 4h4.600l.7-4"/>',
     _annat: '<path d="M12 3l2.700 5.600 6.100.8-4.500 4.300 1.100 6.100L12 16.900 6.600 19.800l1.100-6.100L3.200 9.400l6.100-.8z"/>'
   };
-  var PB = { vaults: "img/konst/valv.jpg", bankjobs: "img/konst/bank.jpg", gang: "img/konst/gang.jpg", weaponvariants: "img/konst/vapen.jpg", wyman: "img/konst/wyman.jpg" }; // bild i stället för ikon där Linus har gett en
+  // Inga foton i statistikraderna (Linus 2026-12-03): de som förut hade en bild får en egen ritad symbol ur js/symboler.js.
+  var PS = { vaults: 1, bankjobs: 1, gang: 1, weaponvariants: 1 };
   // Färg per ikonbricka: pengar grön, rån rosa, samlarsaker guld/lila, aktiviteter blå, fordon orange, natur mint.
   var PF = { payday: "#8fe06a", bills: "#8fe06a", jewelry: "#6fd6ff", narcotics: "#ff8fb0", smash: "#ff8fb0", stickups: "#ff8fb0", vehfenced: "#ffb36b", basemodels: "#ffb36b",
     standout: "#ffb36b", story: "#f2e9a0", optional: "#f2e9a0", kenton: "#b99cff", cards: "#e8c65a", waink: "#ff9ad5", underwater: "#6fd6ff", magazines: "#7fa8ff",
@@ -108,9 +109,9 @@
   }
   function planIkon(ref) {
     var r = String(ref || "").toLowerCase();
-    if (PB[r]) return '<img class="pik bild" src="' + PB[r] + '" alt="" loading="lazy">';
-    var d = PI[r] || (/fish|fisk/.test(r) ? PI._fisk : /card|kort/.test(r) ? PI._kort : /watch|klock/.test(r) ? PI._klocka : PI._annat);
-    return '<svg class="pik" style="--ik:' + (PF[r] || "#56dfd0") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>";
+    var KS = window.KATSYMBOLER || {};
+    var d = (PS[r] && KS[r] && KS[r].d) || PI[r] || (/fish|fisk/.test(r) ? PI._fisk : /card|kort/.test(r) ? PI._kort : /watch|klock/.test(r) ? PI._klocka : PI._annat);
+    return '<svg class="pik" style="--ik:' + (PF[r] || (PS[r] && KS[r] && KS[r].f) || "#56dfd0") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>";
   }
 
   /* ---------- Översikt ---------- */

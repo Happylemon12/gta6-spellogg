@@ -32,6 +32,17 @@ https://happylemon12.github.io/gta6-spellogg/ (repo Happylemon12/gta6-spellogg, 
 - 100 %: de 35 kraven i kategorier med vikt. Vikterna (summa 100) kommer från guider och ger 71,4992 % mot spelets 71,5 %; märks som slutsats.
 - Mer › Inställningar: backup (spara, läs in med förhandsvisning) och nollställning av en kartkategori. Logiken ligger i karta.js (KARTA.sparaBackup, lasBackup, nollstall).
 - data/spellogg.js: all statistik i window.SPELLOGG. Enda stället siffror får stå.
+- Kartan på mobilen (Linus 2026-12-03): i viloläget bara kartan, nålarna och en frostad flärp på vänster kant. Ingen bottenlista,
+  ingen sökruta, räknare eller flytande knappar över kartan. Panelen glider in från vänster (tryck på flärpen eller kort drag inåt),
+  stängs med tryck på kartan, stängknappen eller drag tillbaka. Där finns räknare, jaktrunda, hela Leonida, vibration, lager, sök och lista.
+- Jaktrunda (js/karta.js): mål Klockor eller Meditation Spots, område = distrikt ur districts.json (närmaste om punkten ligger utanför)
+  eller kartans vy. Numrerade stopp, närmaste granne från kartans mitt (ingen vägnavigering). Sparas i gta6-spellogg-jaktrunda-v1
+  ({ schema_version 1, mal, omrade, paus, stopp: [{ id, s: kvar|klar|hoppad }] }). Klart = punkten blir Hittad i journalen; hoppa över och paus
+  rör inte journalen. Punkterna är spelarrapporter (Open GTA 6 Map) och märks med "?" tills de är markerade.
+- Vibration: navigator.vibrate(12) bara när panelen öppnas och när ett stopp markeras klart. Av/på i panelen, gta6-spellogg-vibration-v1 ("0" = av).
+- Kategorisymboler: js/symboler.js, egna ritningar (GTA6MAP.IO bara som stilreferens). Används i lagerlistan, rundan och statistikens
+  brickor (där de ersätter de tidigare fotona). Alla brickor i statistiken är runda. Kartans nålar använder fortfarande js/ikoner.js.
+  docs/ikonval.html visar stil A (fylld) och B (kontur) för Linus val.
 - js/journal.js: kartans journal (localStorage-nyckel gta6-spellogg-journal-v1, schema_version 1). Flyttar gamla
   gta6-spellogg-bockar-v1/-v2 en gång, raderar eller skriver aldrig över dem, och sparar deras råa innehåll i journal.legacy.
   Vrak-id (vrak:<nyckel>) är egna poster. Backup läses med förhandsvisning och val, aldrig tyst överskrivning.

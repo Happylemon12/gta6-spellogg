@@ -61,35 +61,47 @@
     </div>
   </section>
 
-  <!-- KARTA: kartan fyller hela ytan. Dator: en flytande panel till vänster (kategori, sök, lista; kategorier och lager
-       byter plats med listan). Mobil: kartan i helskärm, ark för verktyg och lista. -->
+  <!-- KARTA: kartan fyller hela ytan. Dator: en flytande panel till vänster (lager, kategori med sök och lista, jaktrunda).
+       Mobil: bara kartan och en flärp på vänster kant; samma panel glider in från vänster. -->
   <section class="sida" id="p-karta" aria-label="Karta" hidden>
     <div class="kbord" id="kBord">
       <div class="kkarta">
         <div id="kmap" role="application" aria-label="Karta över Leonida"></div>
         <div class="kmsg" id="kMsg">Laddar kartan…</div>
-        <div class="msok mobil"><label class="sokf"><span class="sr">Sök plats</span><input type="search" id="kSokM" placeholder="Sök plats i kategorin" autocomplete="off"></label></div>
-        <div class="mkat mobil" id="kKatM"></div>
-        <div class="kraknare" id="kRaknare" aria-live="polite"></div>
-        <div class="kknappar">
+        <div class="kraknare skarm" id="kRaknare" aria-live="polite"></div>
+        <div class="kknappar skarm">
           <button type="button" class="ik" id="kHel" aria-label="Helskärm" title="Helskärm" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
           <button type="button" class="ik" id="kHela" aria-label="Visa hela Leonida" title="Visa hela Leonida"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
-          <button type="button" class="ik mobil" id="kVerkKnapp" aria-label="Kategorier och lager"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5"/></svg></button>
+          <button type="button" class="ik" data-rundval aria-label="Jaktrunda" title="Jaktrunda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 000-6H9a3 3 0 010-6h6.5"/></svg></button>
         </div>
         <button type="button" class="kvisa skarm" id="kVisa" aria-label="Visa panelen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg><span>Lista</span></button>
         <div class="kfraga" id="kFraga" hidden></div>
-        <p class="kvarning" id="kSpelet" hidden></p>
       </div>
 
+      <!-- Mobil: flärpen på vänster kant och en skugga över kartan när panelen är öppen (tryck stänger). -->
+      <button type="button" class="kflarp" id="kFlarp" aria-label="Öppna panelen" aria-controls="kPanel" aria-expanded="false"><span></span></button>
+      <div class="kkant" id="kKant" aria-hidden="true"></div>
+      <div class="kskugga" id="kSkugga" aria-hidden="true"></div>
+
+      <!-- Jaktrunda under pågående runda: nästa stopp, klart, hoppa över, paus. -->
+      <div class="krunda" id="kRunda" hidden></div>
+
       <div class="kpanel" id="kPanel">
-      <div class="kp-topp skarm">
+      <div class="kp-hode">
+        <div class="kp-rak" id="kRaknareP" aria-live="polite"></div>
+        <button type="button" class="ik platt" data-rundval aria-label="Jaktrunda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 000-6H9a3 3 0 010-6h6.5"/></svg></button>
+        <button type="button" class="ik platt" id="kHelaP" aria-label="Visa hela Leonida"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+        <button type="button" class="ik platt" id="kVib" aria-label="Vibration" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4 9v6M20 9v6M1.5 10.5v3M22.5 10.5v3"/></svg></button>
+        <button type="button" class="ik platt" id="kStang" aria-label="Stäng panelen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+      </div>
+      <p class="kvarning" id="kSpelet" hidden></p>
+      <div class="kp-topp">
         <button type="button" class="kp-byt" id="kByt" aria-label="Tillbaka till kartlagren"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><small>Kartlager</small><b id="kBytNamn"></b></button>
-        <button type="button" class="ik platt" id="kDolj" aria-label="Dölj panelen" title="Dölj panelen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button>
+        <button type="button" class="ik platt skarm" id="kDolj" aria-label="Dölj panelen" title="Dölj panelen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button>
       </div>
       <aside class="kverk" id="kVerk" aria-label="Kartlager och inställningar">
         <div class="kv-topp"><b>Kartlager</b><button type="button" class="kv-rensa" id="kRensa">Rensa</button>
-          <button type="button" class="ik platt skarm" id="kDolj2" aria-label="Dölj panelen" title="Dölj panelen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button>
-          <button type="button" class="ik platt mobil" id="kVerkStang" aria-label="Stäng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+          <button type="button" class="ik platt skarm" id="kDolj2" aria-label="Dölj panelen" title="Dölj panelen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button></div>
         <div class="klagret" id="kKat" aria-label="Kartlager"></div>
         <span class="lbl">Visa</span>
         <div class="seg" id="kFilter" role="group" aria-label="Visa punkter">
@@ -107,17 +119,19 @@
         </div>
         <label class="kv-val"><span>Platsnamn</span><input type="checkbox" id="kNamn"></label>
         <label class="kv-val"><span>Husformer (Open GTA 6 Map)</span><input type="checkbox" id="kHus"></label>
+        <label class="kv-val mobil"><span>Helskärm</span><input type="checkbox" id="kHelM"></label>
       </aside>
 
       <aside class="kjournal" id="kJournal" aria-label="Platsjournal">
-        <button type="button" class="khandtag mobil" id="kHandtag" aria-label="Visa eller dölj listan" aria-expanded="false"><span></span></button>
         <div class="kvald" id="kVald" hidden></div>
-        <label class="sokf skarm"><span class="sr">Sök plats</span><input type="search" id="kSok" placeholder="Sök i kategorin" autocomplete="off"></label>
+        <label class="sokf"><span class="sr">Sök plats</span><input type="search" id="kSok" placeholder="Sök" autocomplete="off"></label>
         <div class="kj-rad"><h2 id="kjRubrik">Platsjournal</h2><span class="kalla" id="kjAntal"></span></div>
         <ol class="kj-lista" id="kLista"></ol>
         <p class="kalla" id="kjNot"></p>
         <p class="kattr" id="kAttr"></p>
       </aside>
+
+      <aside class="krundval" id="kRundval" aria-label="Jaktrunda"></aside>
       </div>
     </div>
   </section>
@@ -167,6 +181,7 @@
 <script src="data/spellogg.js"></script>
 <script src="js/journal.js"></script>
 <script src="js/ikoner.js"></script>
+<script src="js/symboler.js"></script>
 <script src="data/fordonstyp.js"></script>
 <script src="data/gtatown-fordon.js"></script>
 <script src="js/karta.js"></script>

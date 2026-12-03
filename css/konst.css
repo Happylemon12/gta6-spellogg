@@ -108,3 +108,5 @@ button.ik-lank:hover,a.ik-lank:hover{border-color:var(--acc)}
 .kpin-o.kpin-r2{border-color:#ffd166}
 .kpin-h.kpin-r3{box-shadow:0 0 0 2px var(--acc2),0 3px 8px #000b}
 .kpin-h.kpin-r2{box-shadow:0 0 0 2px #ffd166,0 3px 8px #000b}
+/* Statistikens brickor: helt runda och enhetliga, inga foton (Linus 2026-12-03) */
+.rek .pik,.krav .n .pik,.rad .n .pik{border-radius:50%}
