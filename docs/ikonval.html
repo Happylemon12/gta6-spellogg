@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ikonval</title>
+<link rel="stylesheet" href="../css/stil.css">
+<style>
+body{padding:16px;max-width:980px;margin:0 auto}
+h1{margin:0 0 12px}
+.rad{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,64px);align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.rad.hd{font:700 12px var(--text);color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
+.rad>div{display:grid;place-items:center}
+.ksym.x{width:44px;height:44px}.ksym.x svg{width:28px;height:28px}
+.gml{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#0c1018;border:2px solid #56dfd0;color:#56dfd0}
+.gml svg{width:24px;height:24px}
+.liten{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 22px}
+</style>
+</head>
+<body>
+<h1>Ikonval</h1>
+<div class="liten" id="liten"></div>
+<div class="rad hd"><span></span><div>A</div><div>B</div><div>Nu</div></div>
+<div id="lista"></div>
+<script src="../data/spellogg.js"></script>
+<script src="../js/ikoner.js"></script>
+<script src="../js/symboler.js"></script>
+<script>
+(function () {
+  var S = window.SPELLOGG, IK = window.KARTIKONER, nu = { klockor: "watch", wyman: "vehicle" };
+  var rader = S.kartflikar.map(function (f) { return { k: f.lank, n: f.namn, gml: IK[nu[f.lank] || f.kind] || "" }; });
+  rader.splice(10, 0, { k: "pistol", n: "Handeldvapen", gml: "" });
+  document.getElementById("lista").innerHTML = rader.map(function (r) {
+    return '<div class="rad"><span>' + r.n + "</span><div>" + katSymbol(r.k, "x") + "</div><div>" + katSymbol(r.k, "x b") + '</div><div>' +
+      (r.gml ? '<span class="gml"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + r.gml + "</svg></span>" : "") + "</div></div>";
+  }).join("");
+  document.getElementById("liten").innerHTML = rader.map(function (r) { return katSymbol(r.k); }).join("") + "<br>" + rader.map(function (r) { return katSymbol(r.k, "b"); }).join("");
+})();
+</script>
+</body>
+</html>
