@@ -1002,6 +1002,8 @@
   var I_PENNA = EI('<path d="M4 20h4L18.5 9.5a2.8 2.8 0 00-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'),
     I_FLYTTA = EI('<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>'),
     I_RADERA = EI('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>');
+  // Liten stjärna i hörnet på varje egen nål (Linus 2026-12-04), så att de skiljer sig från kartans nålar. Den valda symbolen ligger kvar.
+  var STJARNA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z"/></svg>';
   var egenSym = function (ikon) { return EGNA.IKONER[ikon] || EGNA.IKONER.stjarna; };
   function egenSymbol(ikon, cls) {
     var s = egenSym(ikon);
@@ -1010,7 +1012,7 @@
   function egenIkon(n, flyttar) {
     var s = egenSym(n.ikon);
     return L.divIcon({ className: "", iconSize: [32, 40], iconAnchor: [16, 39],
-      html: '<span class="kpin kpin-egen' + (flyttar ? " flyttar" : "") + '" style="--k:' + s.f + '">' + EI(s.d, 2) + "</span>" });
+      html: '<span class="kpin kpin-egen' + (flyttar ? " flyttar" : "") + '" style="--k:' + s.f + '">' + EI(s.d, 2) + "<b>" + STJARNA + "</b></span>" });
   }
   function ritaEgna() {
     if (!K.map || !window.EGNA) return;

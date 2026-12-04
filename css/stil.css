@@ -505,6 +505,8 @@ body.helskarm .kbord{top:0}
 .kpin.kpin-egen{background:var(--k);border:2.5px solid #fff;color:#0c1018}
 .kpin.kpin-egen>svg{width:17px;height:17px}
 .kpin-egen .h{fill:var(--k);stroke:none}
+.kpin.kpin-egen b{background:#0c1018;color:#ffd166;border-color:#fff}
+.kpin.kpin-egen b svg{width:10px;height:10px}
 .kpin-egen.flyttar{animation:kegen-puls 1s ease-in-out infinite;box-shadow:0 0 0 4px #56dfd088,0 6px 14px #000c}
 @keyframes kegen-puls{50%{box-shadow:0 0 0 9px #56dfd033,0 6px 14px #000c}}
 .klag-egen{border-bottom:1px solid var(--line);border-radius:0;padding-bottom:4px;margin-bottom:4px}

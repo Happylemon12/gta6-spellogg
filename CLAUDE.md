@@ -49,6 +49,7 @@ https://happylemon12.github.io/gta6-spellogg/ (repo Happylemon12/gta6-spellogg, 
   Ett tryck på nålen öppnar bara inforutan; ändra, flytta (dra nålen) och radera (Ångra i 6 s) med knapparna i rutan.
   Lagret på/av i gta6-spellogg-egna-lager-v1 ("0" = av, på från början). Backupen får fältet egna_nalar; en backup utan fältet rör inte nålarna.
   En trasig sparning skrivs aldrig över; vid inläsning sparas den råa texten först i gta6-spellogg-egna-v1-trasig.
+  Varje egen nål har en liten stjärna i hörnet (Linus 2026-12-04) utöver den valda symbolen.
 - Kategorisymboler: js/symboler.js, egna ritningar (GTA6MAP.IO bara som stilreferens). Används i lagerlistan, rundan och statistikens
   brickor (där de ersätter de tidigare fotona). Alla brickor i statistiken är runda. Kartans nålar använder fortfarande js/ikoner.js.
   Stil A (fylld bricka) gäller; Linus godkände testkartan som den är 2026-12-04. docs/ikonval.html visar A och B.
