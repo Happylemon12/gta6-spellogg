@@ -714,9 +714,11 @@
   /* ---------- Lätt vibration: bara när panelen öppnas och när ett stopp markeras klart. Kan stängas av. ---------- */
   var NYCKEL_VIB = "gta6-spellogg-vibration-v1";
   var vibPa = function () { return minne(NYCKEL_VIB) !== "0"; };
+  var VIB_MS = 40;
   function vibrera() {
     if (!vibPa()) return false;
-    try { if (navigator.vibrate) return navigator.vibrate(12); } catch (e) { /* utan stöd: inget händer */ }
+    // 12 ms kändes inte på Linus Samsung (2026-12-04): många telefonmotorer behöver 30–50 ms för att märkas.
+    try { if (navigator.vibrate) return navigator.vibrate(VIB_MS); } catch (e) { /* utan stöd: inget händer */ }
     return false;
   }
   function vibKnapp() {
@@ -1010,7 +1012,8 @@
     dragYta($("kPanel"), false);
     dragYta($("kSkugga"), false);
     $("kHelaP").addEventListener("click", function () { panel(false); helaLeonida(); });
-    $("kVib").addEventListener("click", function () { minne(NYCKEL_VIB, vibPa() ? "0" : "1"); vibKnapp(); });
+    // Slå på = en provpuls direkt, så att det går att känna om telefonen vibrerar alls.
+    $("kVib").addEventListener("click", function () { minne(NYCKEL_VIB, vibPa() ? "0" : "1"); vibKnapp(); vibrera(); });
     vibKnapp();
     $("kHelM").addEventListener("change", function (e) { satHel(e.target.checked); });
     // Jaktrunda: knappen i panelen och bland kartknapparna öppnar valet. Rundans egna knappar sitter i rutan nere.
