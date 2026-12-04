@@ -39,7 +39,7 @@ function natetForst(req, cache, nyckel) {
     .catch(function () {
       return caches.match(nyckel || req, { ignoreSearch: true }).then(function (s) {
         if (s) return s;
-        if (req.mode === "navigate") return caches.match("index.html");
+        if (req.mode === "navigate" && nyckel) return caches.match("index.html");
         return Response.error();
       });
     });
@@ -74,8 +74,11 @@ self.addEventListener("fetch", function (e) {
 
   if (egen) {
     if (url.pathname.indexOf("/tiles/") !== -1) { e.respondWith(sparadForst(req, BITAR)); return; }
-    // en navigering ger alltid index.html (flikarna ligger i #)
-    if (req.mode === "navigate") { e.respondWith(natetForst(req, SKAL, new URL("index.html", self.registration.scope).href)); return; }
+    // appens start (./ eller ./index.html, flikarna ligger i #) sparas som index.html; andra sidor under egen adress
+    var start = new URL("./", self.registration.scope).pathname;
+    if (req.mode === "navigate" && (url.pathname === start || url.pathname === start + "index.html")) {
+      e.respondWith(natetForst(req, SKAL, new URL("index.html", self.registration.scope).href)); return;
+    }
     e.respondWith(natetForst(req, SKAL));
     return;
   }
