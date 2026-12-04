@@ -1219,7 +1219,7 @@
     }
     $("kKat").addEventListener("click", function (e) {
       var v = e.target.closest ? e.target.closest("button[data-vaxla]") : null;
-      if (v) { var lank = v.getAttribute("data-vaxla"); vaxlaLager(lank, !K.aktiva[lank]); vibrera(); return; }
+      if (v) { var lank = v.getAttribute("data-vaxla"); vaxlaLager(lank, lank === "egna" ? !K.egnaPa : !K.aktiva[lank]); vibrera(); return; }
       var b = e.target.closest ? e.target.closest("button[data-lank]") : null;
       if (b) valjFlik(b.getAttribute("data-lank"));
     });
