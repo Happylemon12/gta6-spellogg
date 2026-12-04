@@ -42,7 +42,7 @@ https://happylemon12.github.io/gta6-spellogg/ (repo Happylemon12/gta6-spellogg, 
 - Vibration: navigator.vibrate(12) bara när panelen öppnas och när ett stopp markeras klart. Av/på i panelen, gta6-spellogg-vibration-v1 ("0" = av).
 - Kategorisymboler: js/symboler.js, egna ritningar (GTA6MAP.IO bara som stilreferens). Används i lagerlistan, rundan och statistikens
   brickor (där de ersätter de tidigare fotona). Alla brickor i statistiken är runda. Kartans nålar använder fortfarande js/ikoner.js.
-  docs/ikonval.html visar stil A (fylld) och B (kontur) för Linus val.
+  Stil A (fylld bricka) gäller; Linus godkände testkartan som den är 2026-12-04. docs/ikonval.html visar A och B.
 - js/journal.js: kartans journal (localStorage-nyckel gta6-spellogg-journal-v1, schema_version 1). Flyttar gamla
   gta6-spellogg-bockar-v1/-v2 en gång, raderar eller skriver aldrig över dem, och sparar deras råa innehåll i journal.legacy.
   Vrak-id (vrak:<nyckel>) är egna poster. Backup läses med förhandsvisning och val, aldrig tyst överskrivning.
