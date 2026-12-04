@@ -43,6 +43,12 @@ https://happylemon12.github.io/gta6-spellogg/ (repo Happylemon12/gta6-spellogg, 
   ett läge väljs i inforutan, ett stopp blir klart, långtryck på en nål och som provpuls när vibrationen slås på. Dubbelpuls när rundan är färdig,
   två längre pulser när något inte gick att spara (Linus 2026-12-04). Aldrig vid skroll, panorering, zoom eller vanliga tryck.
   Av/på i panelen, gta6-spellogg-vibration-v1 ("0" = av).
+- Mina nålar (js/egna.js, Linus valde 2026-12-04 "egen rad överst i kartpanelen"): egna kartnålar i gta6-spellogg-egna-v1
+  ({ schema_version 1, nalar: [{ id "egen:<...>", namn ≤40, ikon (8 egna symboler), x, y, note ≤300, skapad, andrad }] }). Aldrig i journalen,
+  ändrar aldrig spelets siffror. Skapas med långtryck på kartan (högerklick på datorn) → ruta med namn, symbol, anteckning.
+  Ett tryck på nålen öppnar bara inforutan; ändra, flytta (dra nålen) och radera (Ångra i 6 s) med knapparna i rutan.
+  Lagret på/av i gta6-spellogg-egna-lager-v1 ("0" = av, på från början). Backupen får fältet egna_nalar; en backup utan fältet rör inte nålarna.
+  En trasig sparning skrivs aldrig över; vid inläsning sparas den råa texten först i gta6-spellogg-egna-v1-trasig.
 - Kategorisymboler: js/symboler.js, egna ritningar (GTA6MAP.IO bara som stilreferens). Används i lagerlistan, rundan och statistikens
   brickor (där de ersätter de tidigare fotona). Alla brickor i statistiken är runda. Kartans nålar använder fortfarande js/ikoner.js.
   Stil A (fylld bricka) gäller; Linus godkände testkartan som den är 2026-12-04. docs/ikonval.html visar A och B.
