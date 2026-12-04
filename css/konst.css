@@ -1,0 +1,112 @@
+/* GTA-stil ovanpå Kontrollcenter (version 2.1). Officiell konst från Rockstar Games (rockstargames.com/VI/media), vald av Linus 2026-12-03.
+   Bara utseende: samma struktur och samma siffror. Kartfliken rörs inte (bakgrunden döljs där). */
+:root{--glas:rgba(22,27,40,.82);--glas2:rgba(33,42,60,.86);--solned:linear-gradient(90deg,var(--acc),var(--acc2))}
+
+/* Bakgrund: Jason och Lucia, mörk hinna så text alltid går att läsa */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(16,20,30,.80),rgba(16,20,30,.93) 60%,rgba(16,20,30,.97)),url(../img/konst/bakgrund.jpg) 60% 30%/cover no-repeat}
+body.pa-karta::before{display:none}
+body{background:var(--bg)}
+.app{position:relative;z-index:0;background:transparent}
+
+/* Glaspaneler och rubriker med solnedgångslinje */
+.panel:not(.fprofil){background:var(--glas);border-color:rgba(255,255,255,.08);box-shadow:0 10px 30px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.panel:not(.fprofil)>h2::after{content:"";display:block;width:44px;height:3px;margin-top:6px;border-radius:2px;background:var(--solned)}
+.rek a,.tre div{background:var(--glas2)}
+.krav{background:var(--glas)}
+.nav{background:rgba(10,13,20,.92)}
+.brand{background:linear-gradient(90deg,#ffb36b,var(--acc2) 55%,#b98cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* Kortbild: bild överst i kortet som tonar ut i panelen */
+.ov-ring,.ov>section:nth-child(2),.ov>section:nth-child(3),.h-sum,#m-eko .m-grid>.panel:first-child{overflow:hidden}
+.ov-ring::before,.ov>section:nth-child(2)::before,.ov>section:nth-child(3)::before,.h-sum::before,#m-eko .m-grid>.panel:first-child::before{
+  content:"";display:block;height:120px;margin:-16px -16px 14px;
+  background:linear-gradient(180deg,rgba(22,27,40,0) 35%,var(--glas) 100%),var(--bild) var(--pos,center)/cover no-repeat}
+.ov-ring{--bild:url(../img/konst/bil.jpg);--pos:45% 30%}
+.ov>section:nth-child(2){--bild:url(../img/konst/ran.jpg);--pos:62% 12%}
+.ov>section:nth-child(3){--bild:url(../img/konst/vykort.jpg);--pos:center 55%}
+.h-sum{--bild:url(../img/konst/raul.jpg);--pos:50% 6%}
+#m-eko .m-grid>.panel:first-child{--bild:url(../img/konst/ran.jpg);--pos:58% 10%}
+
+/* Sidhuvud med bild på Fordon och Mer */
+#p-fordon .f-top,#p-mer .f-top{position:relative;min-height:132px;padding:18px;border-radius:var(--r);align-items:flex-end;overflow:hidden;
+  border:1px solid rgba(255,255,255,.08);background:linear-gradient(90deg,rgba(16,20,30,.92) 0%,rgba(16,20,30,.55) 55%,rgba(16,20,30,.25)),var(--bild) var(--pos,center)/cover no-repeat}
+#p-fordon .f-top{--bild:url(../img/konst/bil.jpg);--pos:30% 80%}
+#p-mer .f-top{--bild:url(../img/konst/natt.jpg);--pos:center 60%}
+#p-fordon .f-top h1,#p-mer .f-top h1{font-size:34px;text-shadow:0 2px 12px #000a;flex:1 1 100%}
+#p-fordon .f-top .seg-rad button[aria-pressed=false],#p-mer .f-top .seg-rad button[aria-pressed=false]{background:rgba(12,16,24,.6);color:var(--ink)}
+
+@media(max-width:760px){
+  .ov-ring::before,.ov>section:nth-child(2)::before,.ov>section:nth-child(3)::before,.h-sum::before,#m-eko .m-grid>.panel:first-child::before{height:96px}
+  #p-fordon .f-top,#p-mer .f-top{min-height:112px;padding:14px}
+  #p-fordon .f-top h1,#p-mer .f-top h1{font-size:28px}
+  .nav{background:rgba(10,13,20,.96)}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.panel:not(.fprofil){background:rgba(22,27,40,.95)}}
+
+/* Fordonskortet (profilen) är som i 2.0: ingen glaseffekt. Sidan bakom står still medan kortet är öppet på mobilen. */
+.fprofil{overscroll-behavior:contain}
+@media(max-width:760px){html:has(#fProfil:not([hidden])),body:has(#fProfil:not([hidden])){overflow:hidden}}
+
+/* Ikoner på Mina planer */
+.rek .pik{flex:none;width:34px;height:34px;padding:7px;border-radius:8px;color:var(--acc);background:rgba(86,223,208,.10);border:1px solid rgba(86,223,208,.25)}
+
+/* Källor som liten ikon i stället för text */
+.widget{border:0;padding:0}
+.ik-lank{display:inline-grid;place-items:center;width:42px;height:42px;border:1px solid var(--line);border-radius:var(--rs);color:var(--acc)}
+.ik-lank svg{width:18px;height:18px}
+.finfo summary{list-style:none;display:inline-grid;place-items:center;width:32px;height:32px;cursor:pointer;color:var(--mute);border-radius:50%}
+.finfo summary::-webkit-details-marker{display:none}
+.finfo summary svg{width:18px;height:18px}
+.finfo p{margin-top:4px}
+.chip{font-size:0;min-height:0;width:10px;height:10px;padding:0;border-radius:50%;border:0;background:var(--mute)}
+.chip.k-slutsats{background:var(--warn)}.chip.k-avvikelse{background:var(--acc2)}.chip.k-egen{background:var(--acc)}
+.kp .kgt{font-size:0;width:36px;height:36px;border:1px solid var(--line);border-radius:var(--rs);display:inline-grid;place-items:center}
+.kp .kgt::before{content:"\2197";font-size:17px;line-height:1}
+.kattr{font-size:0}
+.kattr::before{content:"\24D8";font-size:15px;cursor:help}
+.kattr:hover,.kattr:focus-within{font-size:11px}
+.rek .pik.bild{padding:0;object-fit:cover;width:44px;height:44px;border-color:rgba(255,255,255,.15)}
+.rek .pik{width:44px;height:44px;padding:10px}
+
+/* Etapp 2: stående bakgrund på mobilen och fler kortbilder i Mer */
+@media(max-width:760px){body::before{background:linear-gradient(180deg,rgba(16,20,30,.78),rgba(16,20,30,.92) 55%,rgba(16,20,30,.97)),url(../img/konst/bakgrund-mobil.jpg) center top/cover no-repeat}}
+#m-eko .m-grid>.panel:nth-child(2),#m-eko .m-grid>.panel:nth-child(3){overflow:hidden}
+#m-eko .m-grid>.panel:nth-child(2)::before,#m-eko .m-grid>.panel:nth-child(3)::before{content:"";display:block;height:120px;margin:-16px -16px 14px;
+  background:linear-gradient(180deg,rgba(22,27,40,0) 35%,var(--glas) 100%),var(--bild) var(--pos,center)/cover no-repeat}
+#m-eko .m-grid>.panel:nth-child(2){--bild:url(../img/konst/vaska.jpg);--pos:55% 30%}
+#m-eko .m-grid>.panel:nth-child(3){--bild:url(../img/konst/kartbord.jpg);--pos:60% 25%}
+.rek a>span:not(.pp):not(.vf){flex:1 1 0;min-width:0}
+.rek .pp,.rek .vf{flex:none;margin-left:0}
+body.pa-karta .brand{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--acc)}
+
+/* Ikon per krav på 100 % och jordglob i stället för textknapp på fordonskortet */
+.krav .n{display:flex;align-items:center;gap:10px;min-width:0}
+.krav .n .pik{flex:none;width:30px;height:30px;padding:6px;border-radius:8px;color:var(--acc);background:rgba(86,223,208,.10);border:1px solid rgba(86,223,208,.25)}
+.krav .n .pik.bild{padding:0;object-fit:cover;border-color:rgba(255,255,255,.15)}
+button.ik-lank{background:none;cursor:pointer;font:inherit}
+button.ik-lank:hover,a.ik-lank:hover{border-color:var(--acc)}
+/* Färgade ikonbrickor: fylld bricka i kategorins färg med mörk symbol */
+.rek .pik:not(.bild),.krav .n .pik:not(.bild){background:var(--ik,var(--acc));border:2px solid #0c1018;color:#0c1018;stroke-width:2;box-shadow:0 0 0 1px rgba(255,255,255,.14)}
+.rad .n:has(.pik){display:flex;align-items:center;gap:10px;min-width:0}
+.rad .n .pik{flex:none;width:28px;height:28px;padding:5px;border-radius:8px;background:var(--ik,var(--acc));border:2px solid #0c1018;color:#0c1018;stroke-width:2;box-shadow:0 0 0 1px rgba(255,255,255,.14)}
+.rad .n .pik.bild{padding:0;object-fit:cover}
+.rad:has(.pik){align-items:center}
+/* Kartans källrad som en liten ikon: texten visas först när man trycker eller håller över */
+.leaflet-container .leaflet-control-attribution{font-size:0;padding:4px 7px;border-radius:8px 0 0 0;cursor:help;max-width:none}
+.leaflet-container .leaflet-control-attribution::before{content:"\24D8";font-size:15px;color:var(--mute)}
+.leaflet-container .leaflet-control-attribution:hover,.leaflet-container .leaflet-control-attribution:focus-within,.leaflet-container .leaflet-control-attribution:active{font-size:11px}
+.kp .ks small{display:none}
+/* Källraden ligger inte på kartan: källorna står under info-ikonen i sidfoten */
+.leaflet-container .leaflet-control-attribution{display:none}
+/* Färg efter antal platser på kartans fordon: rosa = 1 plats, guld = 2–3 */
+.ks.ks-3{color:var(--acc2);border-color:currentColor}
+.ks.ks-2{color:#ffd166;border-color:currentColor}
+.kj-lista .km-typ.ks-3{border-color:var(--acc2);color:var(--acc2);box-shadow:0 0 8px #ff8fb866}
+.kj-lista .km-typ.ks-2{border-color:#ffd166;color:#ffd166}
+.kpin-o.kpin-r3{border-color:var(--acc2);box-shadow:0 0 10px #ff8fb899,0 3px 8px #000b}
+.kpin-o.kpin-r2{border-color:#ffd166}
+.kpin-h.kpin-r3{box-shadow:0 0 0 2px var(--acc2),0 3px 8px #000b}
+.kpin-h.kpin-r2{box-shadow:0 0 0 2px #ffd166,0 3px 8px #000b}
+/* Statistikens brickor: helt runda och enhetliga, inga foton (Linus 2026-12-03) */
+.rek .pik,.krav .n .pik,.rad .n .pik{border-radius:50%}
