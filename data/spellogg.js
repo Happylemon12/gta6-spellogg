@@ -20,7 +20,7 @@ window.SPELLOGG = {
     utgava: "Ultimate Edition",
     kallfil: "GTA6-avlasning-komplett-2026-12-01.txt",
     senaste: "kvall",
-    sidversion: "2.0.0"
+    sidversion: "2.1.0"
   },
 
   /* Kravens vikt i spelets procent (procentenheter, summa 100). Spelet visar inte vikterna: de kommer från

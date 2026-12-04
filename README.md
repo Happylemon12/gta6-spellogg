@@ -1,6 +1,6 @@
 # GTA 6 Spellogg
 
-Linus personliga companion-sida för GTA 6 i Vice City-stil. Fyra flikar: Gör näst, Framsteg, Garage och Karta.
+Linus personliga companion-sida för GTA 6 i Vice City-stil. Fem flikar: Översikt, 100 %, Karta, Fordon och Mer. Läs docs/PROJECT_STATUS.md först.
 
 Live: https://happylemon12.github.io/gta6-spellogg/
 
