@@ -302,7 +302,8 @@
         if (!syns(l) || K.markorer[p.id]) return;
         var mk = L.marker([-p.y, p.x], { icon: ikon(l, f, p), pid: p.id, title: p.name + ": " + LAGE[l], keyboard: true,
           zIndexOffset: l === "h" ? -1000 : l === "e" ? 1000 : 0 });
-        mk.on("click contextmenu", function () { visaInfo(f, p, mk); });
+        mk.on("click", function () { visaInfo(f, p, mk); });
+        mk.on("contextmenu", function () { vibrera(); visaInfo(f, p, mk); }); // långtryck
         K.markorer[p.id] = mk;
         nya.push(mk);
       });
@@ -714,9 +715,11 @@
   /* ---------- Lätt vibration: bara när panelen öppnas och när ett stopp markeras klart. Kan stängas av. ---------- */
   var NYCKEL_VIB = "gta6-spellogg-vibration-v1";
   var vibPa = function () { return minne(NYCKEL_VIB) !== "0"; };
-  var VIB_MS = 40;
-  function vibrera() {
+  // Mönster: kort = en puls (bekräftar ett tryck), klar = dubbelpuls (rundan färdig), fel = två längre (kunde inte spara).
+  var VIB = { kort: 40, klar: [35, 70, 35], fel: [90, 60, 90] };
+  function vibrera(typ) {
     if (!vibPa()) return false;
+    var VIB_MS = VIB[typ] || VIB.kort;
     // 12 ms kändes inte på Linus Samsung (2026-12-04): många telefonmotorer behöver 30–50 ms för att märkas.
     try { if (navigator.vibrate) return navigator.vibrate(VIB_MS); } catch (e) { /* utan stöd: inget händer */ }
     return false;
@@ -890,11 +893,11 @@
       r.stopp[n].s = "klar";
       J.sattLage(r.stopp[n].id, "h");
       K.lagring = J.lagring();
-      vibrera();
+      vibrera(!K.lagring ? "fel" : nastaIndex() < 0 ? "klar" : "kort");
       K.map.closePopup();
       if (K.data) rita(); else ritaRunda();
       gaTill(nastaIndex());
-    } else if (v === "hoppa" && n >= 0) { r.stopp[n].s = "hoppad"; ritaRunda(); gaTill(nastaIndex()); }
+    } else if (v === "hoppa" && n >= 0) { r.stopp[n].s = "hoppad"; if (nastaIndex() < 0) vibrera("klar"); ritaRunda(); gaTill(nastaIndex()); }
     else if (v === "paus") { r.paus = true; ritaRunda(); }
     else if (v === "fortsatt") { r.paus = false; ritaRunda(); gaTill(nastaIndex()); }
     else if (v === "igen") { r.stopp.forEach(function (st) { if (st.s === "hoppad") st.s = "kvar"; }); ritaRunda(); gaTill(nastaIndex()); }
@@ -968,7 +971,7 @@
     }
     $("kKat").addEventListener("click", function (e) {
       var v = e.target.closest ? e.target.closest("button[data-vaxla]") : null;
-      if (v) { var lank = v.getAttribute("data-vaxla"); vaxlaLager(lank, !K.aktiva[lank]); return; }
+      if (v) { var lank = v.getAttribute("data-vaxla"); vaxlaLager(lank, !K.aktiva[lank]); vibrera(); return; }
       var b = e.target.closest ? e.target.closest("button[data-lank]") : null;
       if (b) valjFlik(b.getAttribute("data-lank"));
     });
@@ -1040,7 +1043,7 @@
       var b = e.target.closest ? e.target.closest("button[data-lage]") : null;
       if (!b) return;
       var id = b.getAttribute("data-pid"), r = K.index[id];
-      if (r) sattLage(r.f, r.p, K.markorer[id], b.getAttribute("data-lage"));
+      if (r) { sattLage(r.f, r.p, K.markorer[id], b.getAttribute("data-lage")); vibrera(K.lagring ? "kort" : "fel"); }
     });
     // Bilkortet från GTA Town laddas först när Linus trycker.
     $("kBord").addEventListener("click", function (e) {

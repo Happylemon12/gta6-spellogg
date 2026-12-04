@@ -39,8 +39,10 @@ https://happylemon12.github.io/gta6-spellogg/ (repo Happylemon12/gta6-spellogg, 
   eller kartans vy. Numrerade stopp, närmaste granne från kartans mitt (ingen vägnavigering). Sparas i gta6-spellogg-jaktrunda-v1
   ({ schema_version 1, mal, omrade, paus, stopp: [{ id, s: kvar|klar|hoppad }] }). Klart = punkten blir Hittad i journalen; hoppa över och paus
   rör inte journalen. Punkterna är spelarrapporter (Open GTA 6 Map) och märks med "?" tills de är markerade.
-- Vibration: navigator.vibrate(40) bara när panelen öppnas och när ett stopp markeras klart (12 ms kändes inte på Linus Samsung), plus en provpuls
-  när den slås på. Av/på i panelen, gta6-spellogg-vibration-v1 ("0" = av).
+- Vibration (navigator.vibrate, bara Android): kort puls 40 ms (12 ms kändes inte på Linus Samsung) när panelen öppnas, ett lager slås av/på,
+  ett läge väljs i inforutan, ett stopp blir klart, långtryck på en nål och som provpuls när vibrationen slås på. Dubbelpuls när rundan är färdig,
+  två längre pulser när något inte gick att spara (Linus 2026-12-04). Aldrig vid skroll, panorering, zoom eller vanliga tryck.
+  Av/på i panelen, gta6-spellogg-vibration-v1 ("0" = av).
 - Kategorisymboler: js/symboler.js, egna ritningar (GTA6MAP.IO bara som stilreferens). Används i lagerlistan, rundan och statistikens
   brickor (där de ersätter de tidigare fotona). Alla brickor i statistiken är runda. Kartans nålar använder fortfarande js/ikoner.js.
   Stil A (fylld bricka) gäller; Linus godkände testkartan som den är 2026-12-04. docs/ikonval.html visar A och B.
