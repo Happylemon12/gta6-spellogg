@@ -492,6 +492,7 @@ body.helskarm .kbord{top:0}
   .kbord.panel-oppen .kflarp,.kbord.panel-syns .kflarp{opacity:0;pointer-events:none}
   .kp-hode{display:flex}
   .kflarp,.kkant{display:block}
+  .kflarp{top:33%} /* Linus 2026-12-04: en tredjedel ner, inte mitten */
   .kfraga{bottom:12px;z-index:1100}
   .kvarning{position:static;margin:0 14px 6px}
   body.helskarm .kbord{bottom:0}

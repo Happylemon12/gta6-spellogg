@@ -34,7 +34,7 @@ https://happylemon12.github.io/gta6-spellogg/ (repo Happylemon12/gta6-spellogg, 
 - data/spellogg.js: all statistik i window.SPELLOGG. Enda stället siffror får stå.
 - Kartan på mobilen (Linus 2026-12-03): i viloläget bara kartan, nålarna och en frostad flärp på vänster kant. Ingen bottenlista,
   ingen sökruta, räknare eller flytande knappar över kartan. Panelen glider in från vänster (tryck på flärpen eller kort drag inåt),
-  stängs med tryck på kartan, stängknappen eller drag tillbaka. Där finns räknare, jaktrunda, hela Leonida, vibration, lager, sök och lista.
+  stängs med tryck på kartan, stängknappen eller drag tillbaka. Flärpen sitter en tredjedel ner från kartans överkant (Linus 2026-12-04). Där finns räknare, jaktrunda, hela Leonida, vibration, lager, sök och lista.
 - Jaktrunda (js/karta.js): mål Klockor eller Meditation Spots, område = distrikt ur districts.json (närmaste om punkten ligger utanför)
   eller kartans vy. Numrerade stopp, närmaste granne från kartans mitt (ingen vägnavigering). Sparas i gta6-spellogg-jaktrunda-v1
   ({ schema_version 1, mal, omrade, paus, stopp: [{ id, s: kvar|klar|hoppad }] }). Klart = punkten blir Hittad i journalen; hoppa över och paus
