@@ -48,6 +48,8 @@ Omkodade till WebP med Pillow (method 4): kvalitet 75 = 27,7 MB, 80 = 31,8 MB, 8
 
 ## 5. Öppet
 
+- 2026-12-04: LEONIDA som installerbar app (manifest.webmanifest, sw.js, img/app/) på grenen `claude/project-thread-mxgc36`, ovanpå PR 8. Installation på Samsung går först när det ligger på main (GitHub Pages).
+
 - Linus: titta på förhandslänken och skärmbilderna, slå ihop den nya PR:en om den är bra.
 - Beslut: WebP för GTADB day (och i så fall kvalitet).
 - Kartan kontrollerad i molnet med Leaflet från npm (cdnjs spärrat där); bör ses i Linus webbläsare också.
