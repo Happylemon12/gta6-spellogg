@@ -3,7 +3,7 @@
    Sidans filer: nätet först, sparad kopia när nätet saknas (nya avläsningar syns direkt).
    Kartbitar i repot och bibliotek från cdnjs/Google Fonts: sparad kopia först (de ändras inte).
    Open GTA 6 Maps data: nätet först, sparad kopia offline. Opaka svar (bilder utan CORS) sparas inte. */
-var VERSION = "leonida-app-1";
+var VERSION = "leonida-app-2";
 var SKAL = VERSION + "-skal", BITAR = VERSION + "-kartbitar", EXTERNT = VERSION + "-externt";
 var MAX_BITAR = 4000;
 
@@ -12,7 +12,8 @@ var SKAL_FILER = [
   "css/stil.css", "css/konst.css",
   "data/spellogg.js", "data/fordonstyp.js", "data/gtatown-fordon.js",
   "js/journal.js", "js/egna.js", "js/ikoner.js", "js/symboler.js", "js/karta.js", "js/app.js",
-  "img/app/ikon-192.png", "img/app/ikon-512.png", "img/app/ikon-maskable-512.png", "img/app/apple-touch-icon.png",
+  "img/app/ikon-192.png", "img/app/ikon-512.png", "img/app/apple-touch-icon.png",
+  "img/app/favicon.ico", "img/app/favicon-32.png", "img/app/favicon-16.png",
   "img/konst/bakgrund.jpg", "img/konst/bakgrund-mobil.jpg"
 ];
 

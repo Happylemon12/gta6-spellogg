@@ -58,7 +58,7 @@ https://happylemon12.github.io/gta6-spellogg/ (repo Happylemon12/gta6-spellogg, 
   Vrak-id (vrak:<nyckel>) är egna poster. Backup läses med förhandsvisning och val, aldrig tyst överskrivning.
   Ett tryck på en kartpunkt öppnar bara inforutan; läget ändras bara med knapparna i rutan.
 - Appen (Linus 2026-12-04): manifest.webmanifest (namn LEONIDA, standalone, start ./#oversikt, scope ./) och sw.js gör sidan installerbar
-  på Samsung/Chrome. Ikonerna i img/app/ är faviconens motiv (sol över hav), inga Rockstar-bilder. sw.js: sidans filer nätet först med sparad kopia
+  på Samsung/Chrome. Ikonerna i img/app/ är Linus egna (flamingo-klistermärket, valt 2026-12-06), inga Rockstar-bilder: favicon.ico och favicon-16/-32 är småvarianten med flamingons huvud, apple-touch-icon (180, blå botten i hörnen) och ikon-192/-512 är hela motivet. I manifestet bara purpose "any": motivet har rundade hörn och passar inte som maskable. sw.js: sidans filer nätet först med sparad kopia
   offline, kartbitar i repot och cdnjs/Google Fonts sparad kopia först (högst 4000 bitar), Open GTA 6 Maps data nätet först. Opaka svar och GTA Towns
   kort sparas inte. Service workern kommer inte åt localStorage och rör aldrig journal, bockar eller egna nålar. Registreras bara över http(s);
   som fil körs sidan som förut. Höj VERSION i sw.js när SKAL_FILER ändras.
