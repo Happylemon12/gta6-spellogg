@@ -50,3 +50,6 @@
 /* Fordon: Vapid Buggy i lera bakom rubriken (LEO-0108, Linus valde 2026-12-08) */
 #p-fordon .f-top{--bild:url(../img/bild/leo-0108.jpg);--pos:35% 55%}
 @media(min-width:761px){#p-fordon .f-top{--pos:30% 38%}}
+
+/* Översikt › Road to 100 %: hela bilden, båda huvudena syns (LEO-0003, Linus 2026-12-08) */
+.ov-ring::before{height:auto;aspect-ratio:16/9;background:linear-gradient(180deg,rgba(22,27,40,0) 70%,var(--glas) 100%),url(../img/bild/leo-0003.jpg) center/cover no-repeat}
