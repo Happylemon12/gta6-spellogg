@@ -95,6 +95,10 @@ https://happylemon12.github.io/gta6-spellogg/ (repo Happylemon12/gta6-spellogg, 
 - Kartans fordon visar "N platser": hur många fordonspunkter i Open GTA 6 Map som har samma modell, räknat när datan hämtas.
   Färgen på nål, listring och bricka följer antalet (Linus ville ha tillbaka färgerna 2026-12-03): 1 plats rosa, 2–3 guld, fler neutral.
   Bara färg och antal, aldrig orden Mycket ovanlig / Ovanlig / Vanlig: spelet har ingen sådan rankning. Omatchade och bara familj får inget antal.
+- Fordonsbilder (Linus 2026-12-08): ingen tom bildruta någonstans. Saknas bild visas en liten rund ikon, bara som tillfällig lösning. Jaktlistans poster kan ha kort, miljo och bild som garaget,
+  och ogm = id på en skärmbild i Open GTA 6 Map (hämtas live, kopieras inte in; ogmProfil = visas också i profilen). Bilden ska visa exakt rätt variant. En bild som inte går att hämta byts mot nästa
+  (kort → foto → live-bild → ikon). GTA Towns ram, i profilen och i kartans inforuta, är dold tills kortet har svarat med sin höjd (gtatown:size); på kartan högst 340 px.
+  Källor i profilen är ikoner som går att trycka på (GTA Town, Open GTA 6 Map, GTA Wiki), aldrig text.
 - Fordonskort: GTA Towns widget, iframe https://gtatown.com/embed/w/vehicle/<slug>. I garaget och på jaktlistan laddas det direkt när ett fordon öppnas (Linus 2026-12-03); på kartan först när han trycker. Krav: GTA Towns källänk ska synas.
   På kartans fordon: knappen "Visa bilkort med bild" i inforutan. Adressnamnen står i data/gtatown-fordon.js (ur GTA Towns öppna sitemap, läst 2026-12-02);
   bara exakta namnträffar får knappen. Bilden kommer från GTA Towns widget, aldrig kopierad.

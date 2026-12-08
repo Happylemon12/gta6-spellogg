@@ -223,8 +223,9 @@
       '<div class="kval" role="group" aria-label="Välj läge">' + ["h", "e", "o"].map(function (x) {
         return '<button type="button" data-lage="' + x + '" data-pid="' + esc(p.id) + '" aria-pressed="' + (x === l) + '">' + LAGE[x] + "</button>";
       }).join("") + "</div>" +
-      (p.gt ? '<div class="kgt-kort">' + (K.gtOppen === p.id ? '<iframe class="kgt-ram" src="https://gtatown.com/embed/w/vehicle/' + encodeURIComponent(p.gt) +
-          '" title="Bilkort från GTA Town" loading="lazy"></iframe>' : '<button type="button" data-gtkort="' + esc(p.id) + '">Visa bilkort med bild</button>') + "</div>" : "") +
+      // Ramen tar ingen plats förrän GTA Towns kort har laddat och sagt sin höjd (se lyssnaren på "gtatown:size"): ingen tom mörk ruta.
+      (p.gt ? '<div class="kgt-kort">' + (K.gtOppen === p.id ? '<iframe class="kgt-ram vantar" src="https://gtatown.com/embed/w/vehicle/' + encodeURIComponent(p.gt) +
+          '" title="Bilkort från GTA Town"></iframe>' : '<button type="button" data-gtkort="' + esc(p.id) + '">Visa bilkort med bild</button>') + "</div>" : "") +
       (p.status ? "<p>" + esc(p.status) + "</p>" : "") +
       (p.delar.length ? "<ul>" + p.delar.map(function (d) { return "<li>" + esc(d) + "</li>"; }).join("") + "</ul>" : "") +
       (p.desc ? '<p class="kd">' + esc(p.desc) + "</p>" : "") +
@@ -1302,6 +1303,26 @@
       var id = b.getAttribute("data-pid"), r = K.index[id];
       if (r) { sattLage(r.f, r.p, K.markorer[id], b.getAttribute("data-lage")); vibrera(K.lagring ? "kort" : "fel"); }
     });
+    // GTA Towns kort berättar sin höjd. Ramen visas då, som högst lika hög som förut (340 px), så att rutans layout är densamma.
+    window.addEventListener("message", function (e) {
+      var d = e.data;
+      if (e.origin !== "https://gtatown.com" || !d || d.type !== "gtatown:size" || !(d.h > 0)) return;
+      Array.prototype.forEach.call(document.querySelectorAll("iframe.kgt-ram"), function (f) {
+        if (f.contentWindow !== e.source) return;
+        f.style.height = Math.min(340, Math.ceil(d.h)) + "px";
+        f.classList.remove("vantar");
+        setTimeout(passaRuta, 50);
+      });
+    });
+    // Rutan blir högre med bilkortet: flytta kartan så att hela rutan syns.
+    function passaRuta() {
+      var el = !mobil() && K.popup.isOpen() && K.popup.getElement();
+      if (!el) return;
+      var ru = el.getBoundingClientRect(), ka = K.map.getContainer().getBoundingClientRect();
+      var dy = ru.bottom - (ka.bottom - 24);
+      if (ru.top - dy < ka.top + 70) dy = ru.top - (ka.top + 70);
+      if (dy > 0) K.map.panBy([0, dy]);
+    }
     // Bilkortet från GTA Town laddas först när Linus trycker.
     $("kBord").addEventListener("click", function (e) {
       var b = e.target.closest ? e.target.closest("button[data-gtkort]") : null;
@@ -1310,15 +1331,6 @@
       if (!r) return;
       K.gtOppen = r.p.id;
       visaInfo(r.f, r.p, K.markorer[r.p.id]);
-      // Rutan blir högre med bilkortet: flytta kartan så att hela rutan syns.
-      setTimeout(function () {
-        var el = !mobil() && K.popup.isOpen() && K.popup.getElement();
-        if (!el) return;
-        var ru = el.getBoundingClientRect(), ka = K.map.getContainer().getBoundingClientRect();
-        var dy = ru.bottom - (ka.bottom - 24);
-        if (ru.top - dy < ka.top + 70) dy = ru.top - (ka.top + 70);
-        if (dy > 0) K.map.panBy([0, dy]);
-      }, 300);
     });
     K.map.on("moveend", function () { clearTimeout(K.listVant); K.listVant = setTimeout(lista, 150); });
     K.namn = minne(NYCKEL_NAMN) === "1";
