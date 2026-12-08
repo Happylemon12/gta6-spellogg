@@ -136,8 +136,9 @@
       if (N.length > MAX) { N = fore; return false; }
       // En trasig sparning skrivs bara över efter ett val i förhandsvisningen, och dess råa innehåll sparas först undan.
       if (trasig !== null) { try { localStorage.setItem(NYCKEL + "-trasig", trasig); } catch (e) { N = fore; return false; } }
+      var foreTrasig = trasig;
       trasig = null;
-      if (!spara()) { N = fore; return false; }
+      if (!spara()) { N = fore; trasig = foreTrasig; return false; }
       return true;
     }
   };
