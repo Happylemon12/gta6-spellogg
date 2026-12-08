@@ -701,8 +701,14 @@
         if (!b) return;
         var val = b.getAttribute("data-val");
         if (val !== "avbryt") {
+          // Mina nålar först: går de inte att spara rörs inte journalen heller, och rutan säger det.
+          if (egna && !EGNA.importera(egna, val)) {
+            vibrera("fel");
+            fraga("<span>Mina nålar gick inte att spara (för många eller full lagring). Inget har ändrats.</span>" +
+              '<button type="button" class="knapp tyst" data-val="avbryt">OK</button>', el);
+            return;
+          }
           J.importera(ny, val); K.lagring = J.lagring();
-          if (egna && !EGNA.importera(egna, val)) vibrera("fel");
           if (K.map && K.data) rita();
           if (K.map) uppdateraEgna();
         }
