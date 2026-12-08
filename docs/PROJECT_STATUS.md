@@ -16,6 +16,12 @@ Ersätter `C:\Dev\gta6-spellogg\PROJECT_STATUS.md` (ospårad, från 2026-12-02) 
 - PR 4 och PR 5 är markerade som utkast. De stängs inte; Linus avgör när den nya PR:en är sammanslagen.
 - PR 2 (`journal`) är öppen men redundant (allt finns i main). Linus avgör.
 
+## 1b. Mina nålar (2026-12-04)
+
+- Gren `claude/project-thread-bh533u`, byggd ovanpå PR 7 (`08d875a`). Egna kartnålar som en rad överst i kartpanelen (Linus val).
+- Filer: js/egna.js (ny), js/karta.js, css/stil.css, index.html. 28 automatiska tester godkända, ingen sidledsscroll på 390/768/1280/1920.
+- Inte testat på riktig Samsung. Anteckningar på kartans vanliga punkter är inte byggda (skulle ändra inforutan; fråga först).
+
 ## 2. Hårda regler (kort)
 
 - INGEN ONÖDIG TEXT. Bara rubriker, siffror, ikoner, färg. Källor = en liten ikon.

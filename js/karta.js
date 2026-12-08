@@ -46,7 +46,9 @@
   var norm = function (s) { return String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim(); };
   var allt = S.kategorier.concat(S.ovrigt);
   var hitta = function (id) { return allt.filter(function (k) { return k.id === id; })[0]; };
-  var flikMed = function (lank) { return S.kartflikar.filter(function (x) { return x.lank === lank; })[0]; };
+  // Mina nålar är en egen rad överst i lagerlistan (Linus 2026-12-04). Den har ingen motsvarighet i spelets siffror.
+  var EGEN = { lank: "egna", namn: "Mina nålar", kind: "egen" };
+  var flikMed = function (lank) { return lank === "egna" ? EGEN : S.kartflikar.filter(function (x) { return x.lank === lank; })[0]; };
 
   var K = { map: null, startad: false, data: null, laddar: null, distrikt: [], punkter: {}, markorer: {}, flik: null,
             visa: "alla", karta: "gtadb", aktiva: {}, index: {}, husPa: false, valt: null, sok: "", tiles: null, lager: null, popup: null, lagring: true, flytt: null,
@@ -211,6 +213,7 @@
     return '<figure class="kp-bild"><img src="' + esc(BAS + "/" + p.bild) + '" alt="" loading="lazy" onerror="this.parentNode.remove()">' + "</figure>";
   }
   function infoRuta(f, p) {
+    if (f === EGEN) return egenRuta(p);
     var l = lage(p.id);
     return '<div class="kp">' + bild(p) + "<h4>" + esc(p.name) + "</h4>" +
       '<div class="kt">' + esc(p.type || f.namn) + (p.ftyp ? ' · <span class="kt-typ">' + esc(p.ftyp.namn) + '</span>' : "") + "</div>" +
@@ -321,13 +324,21 @@
     lagerRader();
     // Varningen syns även i lagerlistan, så att bockar aldrig försvinner tyst när webbläsaren inte kan spara.
     var varning = (K.lagring ? "" : "Webbläsaren kan inte spara. Bockar och runda försvinner när sidan stängs. ") +
-      (J.trasig() ? "Den sparade journalen gick inte att läsa och har inte ändrats. Läs in en backup för att fortsätta spara." : "");
+      (J.trasig() ? "Den sparade journalen gick inte att läsa och har inte ändrats. Läs in en backup för att fortsätta spara." : "") +
+      (window.EGNA && EGNA.trasig() ? " Mina nålar gick inte att läsa och har inte ändrats. Läs in en backup för att fortsätta spara." : "");
     $("kSpelet").hidden = !varning;
     $("kSpelet").textContent = varning;
     raknareTill(f);
     $("kRaknareP").innerHTML = $("kRaknare").innerHTML;
   }
   function raknareTill(f) {
+    if (f === EGEN) {
+      $("kRaknare").title = "";
+      $("kRaknare").innerHTML = "<b>" + EGNA.antal() + "</b><span>Mina nålar</span>";
+      $("kjRubrik").textContent = f.namn;
+      $("kBytNamn").textContent = f.namn;
+      return;
+    }
     if (!f) {
       // Lagerlistan: summan av de påslagna lagren, eller inget alls när inga lager är på.
       var valda = S.kartflikar.filter(function (x) { return K.aktiva[x.lank]; }), hs = 0, ts = 0, klar = true;
@@ -356,7 +367,10 @@
   };
   var PIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
   function flikknappar() {
-    $("kKat").innerHTML = S.kartflikar.map(function (f) {
+    $("kKat").innerHTML = '<div class="klag klag-egen" data-rad="egna">' +
+        '<button type="button" class="klag-ruta" data-vaxla="egna" aria-pressed="false" aria-label="Visa Mina nålar på kartan">' + BOCK + "</button>" +
+        '<button type="button" class="klag-namn" data-lank="egna">' + egenSymbol("stjarna") + "<span>" + esc(EGEN.namn) + "</span><small></small>" + PIL + "</button></div>" +
+      S.kartflikar.map(function (f) {
       return '<div class="klag" data-rad="' + esc(f.lank) + '">' +
         '<button type="button" class="klag-ruta" data-vaxla="' + esc(f.lank) + '" aria-pressed="false" aria-label="Visa ' + esc(f.namn) + ' på kartan">' + BOCK + "</button>" +
         '<button type="button" class="klag-namn" data-lank="' + esc(f.lank) + '">' + (window.katSymbol && window.katSymbol(f.lank) || "<i>" + svgIkon(f) + "</i>") + "<span>" + esc(f.namn) + "</span><small></small>" + PIL + "</button></div>";
@@ -364,7 +378,14 @@
   }
   function lagerRader() {
     Array.prototype.forEach.call($("kKat").querySelectorAll(".klag"), function (r) {
-      var lank = r.getAttribute("data-rad"), x = antal(lank), pa = !!K.aktiva[lank];
+      var lank = r.getAttribute("data-rad");
+      if (lank === "egna") {
+        r.querySelector("small").textContent = EGNA.antal();
+        r.classList.toggle("pa", K.egnaPa);
+        r.querySelector(".klag-ruta").setAttribute("aria-pressed", K.egnaPa ? "true" : "false");
+        return;
+      }
+      var x = antal(lank), pa = !!K.aktiva[lank];
       r.querySelector("small").textContent = x.total === null ? "" : (x.total ? x.h + " / " + tal(x.total) : "saknas");
       r.classList.toggle("tom", x.total === 0);
       r.classList.toggle("pa", pa);
@@ -375,6 +396,7 @@
     minne(NYCKEL_LAGER, JSON.stringify(S.kartflikar.filter(function (f) { return K.aktiva[f.lank]; }).map(function (f) { return f.lank; })));
   }
   function vaxlaLager(lank, pa) {
+    if (lank === "egna") { K.egnaPa = pa; minne(NYCKEL_EGNA_LAGER, pa ? "1" : "0"); ritaEgna(); raknare(); return; }
     if (pa) K.aktiva[lank] = true; else delete K.aktiva[lank];
     sparaAktiva();
     if (K.data) rita(); else raknare();
@@ -383,6 +405,7 @@
   /* ---------- Platsjournalen: punkterna i kategorin, närmast kartans mitt först ---------- */
   function lista() {
     var f = K.flik, ul = $("kLista");
+    if (f === EGEN) { egenLista(); return; }
     if (!f) { ul.innerHTML = ""; $("kjRubrik").textContent = "Kartlager"; $("kjAntal").textContent = ""; $("kjNot").textContent = "Tryck på Välj lager överst för att visa något på kartan."; return; }
     if (!K.map) return;
     var pts = K.punkter[f.lank];
@@ -415,7 +438,8 @@
     K.valt = null;
     visaVald(null, null, null);
     $("kBord").classList.toggle("i-lista", !!f);
-    if (f && !K.aktiva[f.lank]) { K.aktiva[f.lank] = true; sparaAktiva(); }
+    if (f === EGEN) { if (!K.egnaPa) { K.egnaPa = true; minne(NYCKEL_EGNA_LAGER, "1"); ritaEgna(); } }
+    else if (f && !K.aktiva[f.lank]) { K.aktiva[f.lank] = true; sparaAktiva(); }
     if (K.data) rita(); else { raknare(); lista(); }
     $("kBord").classList.remove("i-rundval");
     $("kPanel").scrollTop = 0;
@@ -636,7 +660,10 @@
   function sparaBackup() {
     var d = new Date(), tva = function (n) { return (n < 10 ? "0" : "") + n; };
     var namn = "gta6-journal-" + d.getFullYear() + "-" + tva(d.getMonth() + 1) + "-" + tva(d.getDate()) + ".json";
-    var blob = new Blob([J.exportera()], { type: "application/json" });
+    // Mina nålar följer med i samma fil (fältet egna_nalar). Är deras sparning trasig utelämnas fältet, så att en inläsning inte rör dem.
+    var o = JSON.parse(J.exportera());
+    if (window.EGNA && !EGNA.trasig()) o.egna_nalar = EGNA.exportera();
+    var blob = new Blob([JSON.stringify(o, null, 1)], { type: "application/json" });
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = namn;
@@ -653,21 +680,39 @@
     r.onerror = function () { fraga("<span>Filen gick inte att läsa.</span>", el); };
     r.onload = function () {
       var ny, fel = "";
-      try { ny = J.tolka(r.result); } catch (e) { ny = null; fel = e && e.message ? " (" + e.message + ")" : ""; }
+      var egna = null;
+      try {
+        ny = J.tolka(r.result);
+        var o = JSON.parse(r.result);
+        if (o && typeof o === "object" && !Array.isArray(o) && o.egna_nalar !== undefined) egna = EGNA.tolka(o.egna_nalar);
+      } catch (e) { ny = null; fel = e && e.message ? " (" + e.message + ")" : ""; }
       if (!ny) { fraga("<span>Det där är ingen giltig backup från den här sidan" + esc(fel) + ". Inget har ändrats.</span>", el); return; }
       // Förhandsvisning: inget skrivs förrän ett val är gjort.
-      var j = J.jamfor(ny);
+      var j = J.jamfor(ny), ej = egna ? EGNA.jamfor(egna) : null;
       fraga("<span>Backupen har " + j.total + " poster: " + j.nya + " nya, " + j.lika + " lika och " + j.andrade.length +
-        " som skiljer sig från dina. " + j.bara_har + " finns bara här. Spara gärna en backup av dina först.</span>" +
+        " som skiljer sig från dina. " + j.bara_har + " finns bara här." +
+        (ej ? " Mina nålar: " + ej.total + " (" + ej.nya + " nya, " + ej.andrade + " ändrade, " + ej.bara_har + " bara här)." : "") +
+        " Spara gärna en backup av dina först.</span>" +
         '<button type="button" class="knapp" data-val="ihop-mina">Slå ihop, behåll mina vid skillnad</button>' +
-        (j.andrade.length ? '<button type="button" class="knapp tyst" data-val="ihop-backup">Slå ihop, backupen vinner</button>' : "") +
+        (j.andrade.length || (ej && ej.andrade) ? '<button type="button" class="knapp tyst" data-val="ihop-backup">Slå ihop, backupen vinner</button>' : "") +
         '<button type="button" class="knapp tyst" data-val="ersatt">Ersätt mina</button>' +
         '<button type="button" class="knapp tyst" data-val="avbryt">Avbryt</button>', el);
       el.onclick = function (e) {
         var b = e.target.closest ? e.target.closest("button[data-val]") : null;
         if (!b) return;
         var val = b.getAttribute("data-val");
-        if (val !== "avbryt") { J.importera(ny, val); K.lagring = J.lagring(); if (K.map && K.data) rita(); }
+        if (val !== "avbryt") {
+          // Mina nålar först: går de inte att spara rörs inte journalen heller, och rutan säger det.
+          if (egna && !EGNA.importera(egna, val)) {
+            vibrera("fel");
+            fraga("<span>Mina nålar gick inte att spara (för många eller full lagring). Inget har ändrats.</span>" +
+              '<button type="button" class="knapp tyst" data-val="avbryt">OK</button>', el);
+            return;
+          }
+          J.importera(ny, val); K.lagring = J.lagring();
+          if (K.map && K.data) rita();
+          if (K.map) uppdateraEgna();
+        }
         fraga("", el);
       };
     };
@@ -958,6 +1003,215 @@
     else if (a === "avsluta") { K.runda = null; rundaSpara(); ritaRunda(); visaRundval(); }
   }
 
+  /* ---------- Mina nålar: Linus egna kartnålar (js/egna.js) ----------
+     Skapas med långtryck på kartan (högerklick på datorn). Ett tryck på nålen öppnar bara inforutan; ändra, flytta och radera
+     görs med knapparna i rutan. Radera går att ångra i några sekunder. Nålarna rör aldrig journalen eller spelets siffror. */
+  var NYCKEL_EGNA_LAGER = "gta6-spellogg-egna-lager-v1"; // "0" = lagret är av. På från början.
+  var EI = function (d, w) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 2.2) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>"; };
+  var I_PENNA = EI('<path d="M4 20h4L18.5 9.5a2.8 2.8 0 00-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'),
+    I_FLYTTA = EI('<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>'),
+    I_RADERA = EI('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>');
+  // Liten stjärna i hörnet på varje egen nål (Linus 2026-12-04), så att de skiljer sig från kartans nålar. Den valda symbolen ligger kvar.
+  var STJARNA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z"/></svg>';
+  var egenSym = function (ikon) { return EGNA.IKONER[ikon] || EGNA.IKONER.stjarna; };
+  function egenSymbol(ikon, cls) {
+    var s = egenSym(ikon);
+    return '<i class="ksym ' + (cls || "") + '" style="--k:' + s.f + '">' + EI(s.d, 2) + "</i>";
+  }
+  function egenIkon(n, flyttar) {
+    var s = egenSym(n.ikon);
+    return L.divIcon({ className: "", iconSize: [32, 40], iconAnchor: [16, 39],
+      html: '<span class="kpin kpin-egen' + (flyttar ? " flyttar" : "") + '" style="--k:' + s.f + '">' + EI(s.d, 2) + "<b>" + STJARNA + "</b></span>" });
+  }
+  function ritaEgna() {
+    if (!K.map || !window.EGNA) return;
+    if (!K.egnaLager) K.egnaLager = L.layerGroup().addTo(K.map);
+    K.egnaLager.clearLayers();
+    K.egnaMk = {};
+    if (!K.egnaPa) return;
+    EGNA.lista().forEach(function (n) {
+      var mk = L.marker([-n.y, n.x], { icon: egenIkon(n, K.flyttar === n.id), title: n.namn, keyboard: true, zIndexOffset: 1500, pid: n.id });
+      mk.on("click", function () { if (K.flyttar !== n.id) visaEgen(n.id); });
+      mk.on("contextmenu", function () { if (K.flyttar !== n.id) { vibrera(); visaEgen(n.id); } });
+      mk.on("dragend", function () { slutFlytt(n.id, mk.getLatLng()); });
+      K.egnaMk[n.id] = mk;
+      K.egnaLager.addLayer(mk);
+      if (K.flyttar === n.id) mk.dragging.enable();
+    });
+  }
+  function visaEgen(id) {
+    var n = EGNA.hamta(id), mk = K.egnaMk && K.egnaMk[id];
+    if (!n || !mk) return false;
+    visaInfo(EGEN, n, mk);
+    return true;
+  }
+  function egenRuta(n) {
+    return '<div class="kp kp-egen"><div class="kpe-topp">' + egenSymbol(n.ikon) + "<div><h4>" + esc(n.namn) + '</h4><div class="kt">' + esc(EGEN.namn) + "</div></div></div>" +
+      (n.note ? '<p class="kd">' + esc(n.note) + "</p>" : "") +
+      (K.distrikt.length ? "<p>" + esc(omradeNamn(n)) + "</p>" : "") +
+      '<div class="kpe-val">' +
+        '<button type="button" data-egen="andra" data-eid="' + esc(n.id) + '" aria-label="Ändra" title="Ändra">' + I_PENNA + "</button>" +
+        '<button type="button" data-egen="flytta" data-eid="' + esc(n.id) + '" aria-label="Flytta" title="Flytta">' + I_FLYTTA + "</button>" +
+        '<button type="button" class="rod" data-egen="radera" data-eid="' + esc(n.id) + '" aria-label="Radera" title="Radera">' + I_RADERA + "</button>" +
+      "</div></div>";
+  }
+  function egenLista() {
+    var ul = $("kLista"), alla = EGNA.lista(), q = norm(K.sok);
+    var urval = alla.filter(function (n) { return !q || norm(n.namn).indexOf(q) >= 0 || norm(n.note || "").indexOf(q) >= 0; });
+    if (K.map) {
+      var c = K.map.getCenter(), cx = c.lng, cy = -c.lat, d = function (n) { return (n.x - cx) * (n.x - cx) + (n.y - cy) * (n.y - cy); };
+      urval.sort(function (a, b) { return d(a) - d(b); });
+    }
+    $("kjAntal").textContent = q ? urval.length + " av " + alla.length : String(alla.length);
+    ul.innerHTML = urval.slice(0, MAX_RADER).map(function (n) {
+      return '<li><button type="button" data-oppna="' + esc(n.id) + '"' + (K.valt === n.id ? ' aria-current="true"' : "") + ">" + egenSymbol(n.ikon, "kj-sym") +
+        '<span class="kj-n">' + esc(n.namn) + '</span><span class="kj-u">' + esc(n.note || "") + "</span></button></li>";
+    }).join("");
+    $("kjNot").textContent = q && !urval.length ? "Inget matchar sökningen." : "";
+  }
+  function uppdateraEgna() { ritaEgna(); raknare(); if (K.flik === EGEN) lista(); }
+
+  // Rutan för ny eller ändrad nål. arket = { id } för en befintlig, { x, y } för en ny.
+  function ikonVal(vald) {
+    $("kEgenIk").innerHTML = EGNA.ORDNING.map(function (k) {
+      return '<button type="button" role="radio" data-ik="' + k + '" aria-checked="' + (k === vald) + '" aria-label="' + k + '">' + egenSymbol(k) + "</button>";
+    }).join("");
+  }
+  function oppnaArk(a) {
+    var n = a.id ? EGNA.hamta(a.id) : null;
+    K.ark = { id: n ? n.id : null, x: n ? n.x : a.x, y: n ? n.y : a.y, ikon: n ? n.ikon : (K.sistaIkon || "stjarna") };
+    panel(false);
+    K.map.closePopup();
+    $("kEgenNamn").value = n ? n.namn : "";
+    $("kEgenNot").value = n ? n.note || "" : "";
+    ikonVal(K.ark.ikon);
+    if (K.tmpMk) { K.tmpMk.remove(); K.tmpMk = null; }
+    if (!n) K.tmpMk = L.marker([-K.ark.y, K.ark.x], { icon: egenIkon(K.ark, false), interactive: false, keyboard: false, zIndexOffset: 3000 }).addTo(K.map);
+    $("kEgen").hidden = false;
+    $("kBord").classList.add("har-ark");
+    // Nålen ska synas ovanför rutan: flytta kartan om den hamnar bakom.
+    setTimeout(function () {
+      var pt = K.map.latLngToContainerPoint([-K.ark.y, K.ark.x]), h = K.map.getSize().y, ark = $("kEgen").offsetHeight || 0, luft = h - ark - 60;
+      if (pt.y > luft || pt.y < 60) K.map.panBy([0, pt.y - Math.max(80, luft / 2)], { animate: true });
+    }, 30);
+    try { $("kEgenNamn").focus({ preventScroll: true }); } catch (e) { $("kEgenNamn").focus(); }
+  }
+  function stangArk() {
+    if (K.tmpMk) { K.tmpMk.remove(); K.tmpMk = null; }
+    K.ark = null;
+    $("kEgen").hidden = true;
+    $("kBord").classList.remove("har-ark");
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  }
+  function sparaArk() {
+    var a = K.ark;
+    if (!a) return;
+    var namn = $("kEgenNamn").value.trim(), note = $("kEgenNot").value.trim();
+    if (!namn) { vibrera("fel"); $("kEgenNamn").focus(); $("kEgenNamn").classList.add("tomt"); return; }
+    var id = a.id, ok;
+    if (id) ok = EGNA.andra(id, { namn: namn, note: note, ikon: a.ikon });
+    else { var n = EGNA.lagg({ namn: namn, note: note, ikon: a.ikon, x: a.x, y: a.y }); ok = !!n; id = n && n.id; }
+    if (!ok) { vibrera("fel"); fraga('<span>Nålen gick inte att spara.</span><button type="button" class="knapp tyst" data-val="ok">OK</button>'); $("kFraga").onclick = function () { fraga(""); }; return; }
+    K.sistaIkon = a.ikon;
+    vibrera();
+    stangArk();
+    if (!K.egnaPa) { K.egnaPa = true; minne(NYCKEL_EGNA_LAGER, "1"); }
+    uppdateraEgna();
+    visaEgen(id);
+  }
+  function skapaVid(ll) {
+    if (!K.map || K.ark || K.flyttar || $("kBord").classList.contains("panel-oppen")) return;
+    var nu_ = Date.now();
+    if (K.lpSist && nu_ - K.lpSist < 900) return; // långtrycket kan komma både som eget tryck och som contextmenu
+    K.lpSist = nu_;
+    vibrera();
+    oppnaArk({ x: ll.lng, y: -ll.lat });
+  }
+  // Eget långtryck för pekskärmar som inte skickar contextmenu (Safari). Ett drag eller två fingrar avbryter.
+  function langtryck(el) {
+    var t = null, x0 = 0, y0 = 0;
+    var av = function () { clearTimeout(t); t = null; };
+    el.addEventListener("touchstart", function (e) {
+      av();
+      if (e.touches.length !== 1) return;
+      var m = e.target.closest ? e.target.closest(".leaflet-marker-icon,.leaflet-popup,.leaflet-control") : null;
+      if (m) return;
+      x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+      t = setTimeout(function () {
+        t = null;
+        var r = el.getBoundingClientRect();
+        skapaVid(K.map.containerPointToLatLng([x0 - r.left, y0 - r.top]));
+      }, 550);
+    }, { passive: true });
+    el.addEventListener("touchmove", function (e) { if (t && (e.touches.length !== 1 || Math.abs(e.touches[0].clientX - x0) > 10 || Math.abs(e.touches[0].clientY - y0) > 10)) av(); }, { passive: true });
+    el.addEventListener("touchend", av);
+    el.addEventListener("touchcancel", av);
+  }
+  function flytta(id) {
+    if (!K.egnaMk || !K.egnaMk[id]) return;
+    K.map.closePopup();
+    K.flyttar = id;
+    ritaEgna();
+  }
+  function slutFlytt(id, ll) {
+    if (K.flyttar !== id) return;
+    K.flyttar = null;
+    var ok = EGNA.andra(id, { x: ll.lng, y: -ll.lat });
+    vibrera(ok ? "kort" : "fel");
+    uppdateraEgna();
+    visaEgen(id);
+  }
+  function radera(id) {
+    var n = EGNA.radera(id);
+    if (!n) { vibrera("fel"); return; }
+    vibrera();
+    K.map.closePopup();
+    K.valt = null;
+    uppdateraEgna();
+    K.angra = n;
+    $("kAngra").hidden = false;
+    clearTimeout(K.angraT);
+    K.angraT = setTimeout(function () { $("kAngra").hidden = true; K.angra = null; }, 6000);
+  }
+  function angra() {
+    var n = K.angra;
+    clearTimeout(K.angraT);
+    $("kAngra").hidden = true;
+    K.angra = null;
+    if (!n || !EGNA.aterstall(n)) { vibrera("fel"); return; }
+    vibrera();
+    uppdateraEgna();
+    visaEgen(n.id);
+  }
+  function startaEgna() {
+    K.egnaPa = minne(NYCKEL_EGNA_LAGER) !== "0";
+    K.map.on("contextmenu", function (e) { if (e.originalEvent && e.originalEvent.preventDefault) e.originalEvent.preventDefault(); skapaVid(e.latlng); });
+    K.map.on("click", function () { if (K.flyttar) { K.flyttar = null; ritaEgna(); } });
+    langtryck($("kmap"));
+    $("kEgenIk").addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("button[data-ik]") : null;
+      if (!b || !K.ark) return;
+      K.ark.ikon = b.getAttribute("data-ik");
+      ikonVal(K.ark.ikon);
+      if (K.tmpMk) K.tmpMk.setIcon(egenIkon(K.ark, false));
+      vibrera();
+    });
+    $("kEgenNamn").addEventListener("input", function () { $("kEgenNamn").classList.remove("tomt"); });
+    $("kEgen").addEventListener("submit", function (e) { e.preventDefault(); sparaArk(); });
+    $("kEgenAv").addEventListener("click", stangArk);
+    $("kEgen").addEventListener("keydown", function (e) { if (e.key === "Escape") stangArk(); });
+    $("kAngraB").addEventListener("click", angra);
+    $("kBord").addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("button[data-egen]") : null;
+      if (!b) return;
+      var id = b.getAttribute("data-eid"), v = b.getAttribute("data-egen");
+      if (v === "andra") oppnaArk({ id: id });
+      else if (v === "flytta") { vibrera(); flytta(id); }
+      else if (v === "radera") radera(id);
+    });
+    ritaEgna();
+  }
+
   /* ---------- Start ---------- */
   function starta() {
     K.startad = true;
@@ -974,7 +1228,7 @@
     }
     $("kKat").addEventListener("click", function (e) {
       var v = e.target.closest ? e.target.closest("button[data-vaxla]") : null;
-      if (v) { var lank = v.getAttribute("data-vaxla"); vaxlaLager(lank, !K.aktiva[lank]); vibrera(); return; }
+      if (v) { var lank = v.getAttribute("data-vaxla"); vaxlaLager(lank, lank === "egna" ? !K.egnaPa : !K.aktiva[lank]); vibrera(); return; }
       var b = e.target.closest ? e.target.closest("button[data-lank]") : null;
       if (b) valjFlik(b.getAttribute("data-lank"));
     });
@@ -1074,6 +1328,8 @@
     $("kHus").checked = K.husPa;
     $("kHus").addEventListener("change", function (e) { K.husPa = e.target.checked; minne(NYCKEL_HUS, K.husPa ? "1" : "0"); visaHus(); });
     startaNamn();
+    startaEgna();
+    raknare();
     helaLeonida();
     $("kHela").addEventListener("click", helaLeonida);
     window.addEventListener("resize", function () { if (K.map && !$("p-karta").hidden) K.map.invalidateSize(); });
@@ -1134,6 +1390,12 @@
     klicka: function (id) { var mk = K.markorer[id]; if (mk) mk.fire("click"); return !!mk; },
     // Zoomar till en punkt och visar inforutan utan att ändra läge.
     oppna: function (id) {
+      if (/^egen:/.test(id)) {
+        var em = K.egnaMk && K.egnaMk[id];
+        if (!em) return false;
+        K.map.setView(em.getLatLng(), Math.max(K.map.getZoom(), 4), { animate: false });
+        return visaEgen(id);
+      }
       var mk = K.markorer[id], r = K.index[id];
       if (!mk || !r) return false;
       K.map.setView(mk.getLatLng(), Math.max(K.map.getZoom(), 4), { animate: false });

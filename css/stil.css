@@ -493,6 +493,7 @@ body.helskarm .kbord{top:0}
   .kbord.panel-oppen .kflarp,.kbord.panel-syns .kflarp{opacity:0;pointer-events:none}
   .kp-hode{display:flex}
   .kflarp,.kkant{display:block}
+  .kflarp{top:33%} /* Linus 2026-12-04: en tredjedel ner, inte mitten */
   .kfraga{bottom:12px;z-index:1100}
   .kvarning{position:static;margin:0 14px 6px}
   body.helskarm .kbord{bottom:0}
@@ -500,6 +501,53 @@ body.helskarm .kbord{top:0}
   .krunda{left:10px;right:10px;bottom:10px;transform:none;width:auto}
   .krunda.paus{left:auto;right:10px}
   .kkarta .leaflet-popup-content{margin:12px 12px}
+}
+
+/* Mina nålar: egen nål på kartan, rutan för ny/ändrad nål, knapparna i inforutan och Ångra. */
+.kpin.kpin-egen{background:var(--k);border:2.5px solid #fff;color:#0c1018}
+.kpin.kpin-egen>svg{width:17px;height:17px}
+.kpin-egen .h{fill:var(--k);stroke:none}
+.kpin.kpin-egen b{background:#0c1018;color:#ffd166;border-color:#fff}
+.kpin.kpin-egen b svg{width:10px;height:10px}
+.kpin-egen.flyttar{animation:kegen-puls 1s ease-in-out infinite;box-shadow:0 0 0 4px #56dfd088,0 6px 14px #000c}
+@keyframes kegen-puls{50%{box-shadow:0 0 0 9px #56dfd033,0 6px 14px #000c}}
+.klag-egen{border-bottom:1px solid var(--line);border-radius:0;padding-bottom:4px;margin-bottom:4px}
+.kj-lista .kj-sym{grid-row:span 2;width:30px;height:30px}
+.kj-lista .kj-sym svg{width:17px;height:17px}
+.kp-egen .kpe-topp{display:flex;align-items:center;gap:10px;margin-right:28px}
+.kp-egen .kpe-topp .ksym{width:34px;height:34px}
+.kp-egen .kpe-topp .ksym svg{width:20px;height:20px}
+.kp-egen h4{margin:0;overflow-wrap:anywhere}
+.kpe-val{display:flex;gap:8px;margin-top:12px}
+.kpe-val button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+.kpe-val button:hover{border-color:var(--acc)}
+.kpe-val button svg{width:20px;height:20px}
+.kpe-val .rod{color:var(--bad)}
+.kegen{position:absolute;z-index:1150;left:50%;bottom:16px;transform:translateX(-50%);width:min(420px,calc(100% - 32px));box-sizing:border-box;padding:14px;
+  background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 40px #000c;display:flex;flex-direction:column;gap:10px}
+.kegen[hidden]{display:none}
+.kegen input{width:100%;box-sizing:border-box;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:16px var(--text)}
+.kegen input:focus{outline:none;border-color:var(--acc)}
+.kegen input.tomt{border-color:var(--bad)}
+.kegen-ik{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;justify-items:center}
+.kegen-ik button{width:40px;height:40px;border:0;background:transparent;padding:0;border-radius:50%;display:grid;place-items:center;cursor:pointer}
+.kegen-ik .ksym{width:34px;height:34px}
+.kegen-ik .ksym svg{width:19px;height:19px}
+.kegen-ik button[aria-checked=true] .ksym{box-shadow:0 0 0 2px var(--panel),0 0 0 4.5px var(--ink)}
+.kegen-kn{display:flex;gap:10px}
+.kegen-kn button{height:46px;border-radius:23px;display:grid;place-items:center;cursor:pointer;padding:0}
+.kegen-kn svg{width:22px;height:22px}
+.kegen-av{flex:0 0 46px;border:1px solid var(--line);background:transparent;color:var(--ink)}
+.kegen-ok{flex:1;border:0;background:var(--acc);color:#0c1018}
+.kangra{position:absolute;z-index:1150;left:50%;bottom:24px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:6px 6px 6px 14px;
+  background:var(--panel2);border:1px solid var(--line);border-radius:24px;box-shadow:0 6px 24px #000a;color:var(--mute)}
+.kangra[hidden]{display:none}
+.kangra svg{width:18px;height:18px}
+.kangra button{min-height:36px;padding:0 14px;border:0;border-radius:18px;background:transparent;color:var(--acc);font:700 15px var(--text);cursor:pointer}
+.kbord.har-ark .krunda{display:none}
+@media(max-width:760px){
+  .kegen{left:0;right:0;bottom:0;transform:none;width:auto;border-radius:16px 16px 0 0;border-bottom:0;padding:14px 14px 12px}
+  .kangra{bottom:16px}
 }
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 
