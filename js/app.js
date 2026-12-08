@@ -117,8 +117,20 @@
   // Runda ikoner före texten i Mer › Pengar.
   var RI = {
     pengar: ['#8fe06a', '<path d="M15.500 8.500c-.700-1-2-1.500-3.500-1.500-2 0-3.500 1-3.500 2.500s1.500 2 3.500 2.500 3.500 1 3.500 2.500-1.500 2.500-3.500 2.500c-1.500 0-2.800-.500-3.500-1.500M12 5v14"/>'],
-    punkt: ['#b99cff', '<circle cx="12" cy="12" r="3"/>']
+    in: ['#8fe06a', '<path d="M12 19V5M6 11l6-6 6 6"/>'],
+    ut: ['#ff8fb0', '<path d="M12 5v14M6 13l6 6 6-6"/>'],
+    ranta: ['#f2e9a0', '<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.500"/><circle cx="17" cy="17" r="2.500"/>'],
+    kv_b: ['#b99cff', '<path d="M8 4v16h5.500a4 4 0 000-8H8"/>'],
+    kv_gron: ['#8fe06a', '<circle cx="12" cy="12" r="5"/>'],
+    kv_las: ['#6fd6ff', '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>'],
+    bil: ['#ffb36b', '<path d="M3 16v-4l2.500-5h13L21 12v4M3 16h18M7 16v2M17 16v2"/>'],
+    vapen: ['#ff7a7a', '<circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/>'],
+    tjanst: ['#6fd6ff', '<path d="M14.500 5.500a4 4 0 00-5 5L4 16l4 4 5.500-5.500a4 4 0 005-5l-2.500 2.500-3-3z"/>'],
+    stil: ['#ff9ad5', '<path d="M9 3l3 2 3-2 5 3-2 4-2-1v12H8V9l-2 1-2-4z"/>'],
+    handel: ['#e8c65a', '<path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 016 0v2"/>']
   };
+  var UTGIFT = { "Vehicles": "bil", "Weapons & Equipment": "vapen", "Services": "tjanst", "Cosmetics": "stil", "Retail": "handel" };
+
   function rundIkon(n) {
     return '<svg class="pik rund" style="--ik:' + RI[n][0] + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + RI[n][1] + "</svg>";
   }
@@ -363,17 +375,16 @@
   function renderMer() {
     var p = S.pengar, e = S.ekonomi, sp = S.speltid;
     $("mEko").innerHTML =
-      '<section class="panel"><h2>Pengar</h2><div class="pg-hero"><div><small>' + esc(p.totalEarned.namn) + "</small><b>$" + tal(p.totalEarned.belopp) + "</b></div>" +
-      '<img src="img/bild/leo-0123.webp" alt="" width="378" height="640"></div>' +
+      '<section class="panel"><h2>Pengar</h2><div class="stor">$' + tal(p.totalEarned.belopp) + "<small>" + esc(p.totalEarned.namn) + "</small></div>" +
       staplar([
-        { namn: p.totalEarned.namn, varde: p.totalEarned.belopp, text: "$" + tal(p.totalEarned.belopp), ik: "pengar" },
-        { namn: e.totalSpent.namn, varde: e.totalSpent.belopp, text: "$" + tal(e.totalSpent.belopp), chip: versionChip(e.version), ik: "pengar" },
-        { namn: "BuckMe-ränta", varde: p.buckmeRanta.belopp, text: "$" + tal(p.buckmeRanta.belopp), ik: "pengar" }
+        { namn: p.totalEarned.namn, varde: p.totalEarned.belopp, text: "$" + tal(p.totalEarned.belopp), ik: "in" },
+        { namn: e.totalSpent.namn, varde: e.totalSpent.belopp, text: "$" + tal(e.totalSpent.belopp), chip: versionChip(e.version), ik: "ut" },
+        { namn: "BuckMe-ränta", varde: p.buckmeRanta.belopp, text: "$" + tal(p.buckmeRanta.belopp), ik: "ranta" }
       ]) +
-      '<h2 style="margin-top:18px">Kartvyns tre belopp</h2>' + staplar(p.kartvyn.map(function (v) { return { namn: v.ikon, varde: v.belopp, text: "$" + tal(v.belopp), ik: "pengar" }; })) +
+      '<h2 style="margin-top:18px">Kartvyns tre belopp</h2>' + staplar(p.kartvyn.map(function (v, i) { return { namn: v.ikon, varde: v.belopp, text: "$" + tal(v.belopp), ik: ["kv_b", "kv_gron", "kv_las"][i] || "pengar" }; })) +
       '</section>' +
       '<section class="panel"><h2>Vad pengarna gick till</h2><div class="stor">$' + tal(e.totalSpent.belopp) + "<small>" + esc(e.totalSpent.namn) + "</small>" + versionChip(e.version) + "</div>" +
-      staplar(e.utgifter.map(function (u) { return { namn: u.namn, varde: u.belopp, text: "$" + tal(u.belopp), ik: "punkt" }; })) + "</section>" +
+      staplar(e.utgifter.map(function (u) { return { namn: u.namn, varde: u.belopp, text: "$" + tal(u.belopp), ik: UTGIFT[u.namn] || "pengar" }; })) + "</section>" +
       '<section class="panel"><h2>Speltid</h2><div class="stor">' + esc(sp.totalt) + "<small>totalt</small></div>" +
       staplar([{ namn: "Jason", varde: sek(sp.jason), text: sp.jason, bild: "img/bild/leo-0224.webp" }, { namn: "Lucia", varde: sek(sp.lucia), text: sp.lucia, bild: "img/bild/leo-0223.webp" }]) +
       '<p class="kalla" style="margin-top:8px">Tillsammans ' + esc(sp.tillsammans) + ".</p></section>";

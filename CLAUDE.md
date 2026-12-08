@@ -63,10 +63,11 @@ https://happylemon12.github.io/gta6-spellogg/ (repo Happylemon12/gta6-spellogg, 
   kort sparas inte. Service workern kommer inte åt localStorage och rör aldrig journal, bockar eller egna nålar. Registreras bara över http(s);
   som fil körs sidan som förut. Höj VERSION i sw.js när SKAL_FILER ändras.
 - img/v01–v16.jpg: Linus egna bilder på hans 16 fordon (från hans statistikrapport).
-- Bilddesignen (Linus godkände före/efter vid 390 px 2026-12-08): css/bilder.css och img/bild/leo-xxxx (nedskalade webbkopior ur Linus bildbank, bild-ID i filnamnet; originalen ändras inte).
-  Kartan och Översikt rörs inte (Linus 2026-12-08). 100 %: Cal på flamingon i turkos pool med ringen till vänster (LEO-0156),
-  valvscenen i öppnade Vaults Hit (LEO-0319). Mer › Pengar: Total Earned till vänster och Raúl till höger (LEO-0123). Speltid: runda porträtt Jason (LEO-0224) och Lucia (LEO-0223).
-  Fordon: garage.kort = frilagd bild med hela fordonet i kortet, garage.miljo = miljöbilden i profilen (SFB 1000 har bara sitt foto). Rubriken Fordon har Vapid Buggy i lera (LEO-0108), rubriken Mer ingen bild. Runda ikoner före texten i Mer › Pengar. Ingen text över bilderna utom Total Earned bredvid Raúl.
+- Bilddesignen (Linus godkände före/efter vid 390 px 2026-12-08, justerad samma dag): css/bilder.css och img/bild/leo-xxxx (nedskalade webbkopior ur Linus bildbank, bild-ID i filnamnet; originalen ändras inte).
+  Kartan rörs inte. Översikt: bara Mina planer har ny bild, Brian vid kartbordet (LEO-0013). 100 %: Cal på flamingon i turkos pool med ringen till vänster (LEO-0156), valvscenen i öppnade Vaults Hit (LEO-0319).
+  Mer: Raúl (LEO-0123) i sidans rubrik, Speltid med runda porträtt Jason (LEO-0224) och Lucia (LEO-0223). Fordon: Vapid Buggy i lera bakom rubriken (LEO-0108),
+  garage.kort = frilagd bild med hela fordonet i kortet, garage.miljo = miljöbilden i profilen (SFB 1000 har bara sitt foto).
+  Runda ikoner (34 px) före raderna i Mer › Pengar: pil upp/ner, procent, kartvyns tre ikoner och en symbol per utgiftskategori.
 - Inga byggsteg och ingen npm. Bibliotek (Leaflet) från cdnjs med exakt version.
 - Sidan ska fungera när index.html öppnas direkt som fil.
 

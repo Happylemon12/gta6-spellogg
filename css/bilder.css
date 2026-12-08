@@ -1,8 +1,8 @@
 /* Bilddesignen som Linus godkände 2026-12-08 (före/efter vid 390 px). Bilderna kommer ur bildbanken; bild-ID står i filnamnet (img/bild/leo-xxxx).
-   Bara bilder och runda ikoner: samma struktur, samma siffror och samma färger på korten som förut. Kartan och Översikt rörs inte (Linus 2026-12-08). */
+   Bara bilder och runda ikoner: samma struktur, samma siffror och samma färger på korten som förut. Kartan rörs inte. På Översikt byts bara bilden i Mina planer (Linus 2026-12-08). */
 
-/* Runda ikoner före texten i Mer › Pengar */
-.pik.rund{flex:none;width:26px;height:26px;padding:5px;border-radius:50%;background:var(--ik,var(--acc));border:2px solid #0c1018;color:#0c1018;stroke-width:2.200;box-shadow:0 0 0 1px rgba(255,255,255,.14)}
+/* Runda ikoner före texten i Mer › Pengar: större, tydlig symbol i kategorins färg (Linus 2026-12-08) */
+.pik.rund{flex:none;box-sizing:border-box;width:34px;height:34px;padding:6px;border-radius:50%;background:var(--ik,var(--acc));border:2px solid #0c1018;color:#0c1018;stroke-width:2.600;box-shadow:0 0 0 1px rgba(255,255,255,.18);overflow:visible}
 
 /* 100 %: Cal på den rosa flamingon i turkos pool, ringen till vänster */
 .h-sum::before{display:none}
@@ -18,16 +18,10 @@
 /* 100 % › Vaults Hit: valvscenen i den öppnade raden */
 .krav-bild{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:var(--rs);margin:2px 0 10px}
 
-/* Mer › Pengar: Total Earned till vänster, Raúl till höger */
 #m-eko .m-grid>.panel:first-child::before,#m-eko .m-grid>.panel:nth-child(2)::before,#m-eko .m-grid>.panel:nth-child(3)::before{display:none}
-.pg-hero{position:relative;display:flex;align-items:flex-end;min-height:170px;margin:6px 0 12px;padding:16px;overflow:hidden;border-radius:var(--rs);border:1px solid rgba(255,255,255,.08);
-  background:repeating-radial-gradient(circle at 78% 40%,rgba(255,255,255,.05) 0 2px,transparent 2px 26px),linear-gradient(135deg,#2a3350 0%,#3b2c4f 60%,#4a2f4f 100%)}
-.pg-hero>div{position:relative;z-index:1;display:flex;flex-direction:column;gap:2px;max-width:62%}
-.pg-hero small{font:700 12px var(--rubrik);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
-.pg-hero b{font:700 28px var(--rubrik);line-height:1.1;color:var(--ink);white-space:nowrap}
-.pg-hero img{position:absolute;right:6px;bottom:0;height:94%;width:auto;max-width:46%;object-fit:contain;object-position:right bottom;filter:drop-shadow(0 6px 12px #0008)}
-.rad .n .pik.rund{width:24px;height:24px;padding:4px}
-.rad .n .pik.bild{width:30px;height:30px;border-radius:50%;border:2px solid #0c1018;box-shadow:0 0 0 1px rgba(255,255,255,.2);background:#1a2130}
+.rad .n .pik.rund{width:34px;height:34px;padding:6px;border-radius:50%}
+.rad .n:has(.pik.rund){gap:12px}
+.rad .n .pik.bild{width:34px;height:34px;border-radius:50%;border:2px solid #0c1018;box-shadow:0 0 0 1px rgba(255,255,255,.2);background:#1a2130}
 
 /* Fordon: hela fordonet med hjul i kortet, miljöbilden i den öppnade profilen */
 .bil img.fri{object-fit:contain;padding:10px 10px 6px;
@@ -36,15 +30,20 @@
 
 @media(max-width:760px){
   .h-pool{min-height:170px}
-  .pg-hero b{font-size:26px}
   .bil img.fri{padding:8px 6px 4px}
 }
 .h-pool-ring .ring{background:rgba(12,16,24,.62);border-radius:50%}
 .h-pool-ring .ring .rb{stroke:rgba(255,255,255,.14)}
 
-/* Mer: rubriken utan den gröna bilden, som i efter-vyn (Linus 2026-12-08) */
-#p-mer .f-top{min-height:0;padding:0;border:0;border-radius:0;overflow:visible;background:none}
-#p-mer .f-top h1{text-shadow:none}
+/* Mer: Raúl i rubriken i stället för den gröna bilden (Linus 2026-12-08) */
+#p-mer .f-top{position:relative;min-height:150px;padding:18px 40% 18px 18px;border-radius:var(--r);overflow:hidden;align-items:flex-end;border:1px solid rgba(255,255,255,.08);
+  background:url(../img/bild/leo-0123.webp) right 8px bottom/auto 96% no-repeat,
+    repeating-radial-gradient(circle at 82% 45%,rgba(255,255,255,.05) 0 2px,transparent 2px 26px),linear-gradient(135deg,#2a3350 0%,#3b2c4f 60%,#4a2f4f 100%)}
+#p-mer .f-top h1{text-shadow:0 2px 12px #000a}
+@media(max-width:760px){#p-mer .f-top{min-height:150px;padding:14px 34% 14px 14px}}
+
+/* Översikt › Mina planer: Brian vid kartbordet (LEO-0013), som överenskommet (Linus 2026-12-08) */
+.ov>section:nth-child(3){--bild:url(../img/bild/leo-0013.jpg);--pos:62% 12%}
 
 /* Fordon: Vapid Buggy i lera bakom rubriken (LEO-0108, Linus valde 2026-12-08) */
 #p-fordon .f-top{--bild:url(../img/bild/leo-0108.jpg);--pos:35% 55%}
