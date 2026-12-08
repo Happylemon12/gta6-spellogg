@@ -99,6 +99,8 @@ https://happylemon12.github.io/gta6-spellogg/ (repo Happylemon12/gta6-spellogg, 
   och ogm = id på en skärmbild i Open GTA 6 Map (hämtas live, kopieras inte in; ogmProfil = visas också i profilen). Bilden ska visa exakt rätt variant. En bild som inte går att hämta byts mot nästa
   (kort → foto → live-bild → ikon). GTA Towns ram, i profilen och i kartans inforuta, är dold tills kortet har svarat med sin höjd (gtatown:size); på kartan högst 340 px.
   Källor i profilen är ikoner som går att trycka på (GTA Town, Open GTA 6 Map, GTA Wiki), aldrig text.
+  Så får ett fordon på jaktlistan bild senare, utan kodändring: lägg kort (frilagd, img/bild/leo-xxxx.webp) och miljo (img/bild/leo-xxxx.jpg) på posten i data/spellogg.js, precis som i garaget, och ta bort ogm om posten har det.
+  Bara kort ger bild i listan och ikon i profilen; bara bild (ett foto) visas på båda ställena. Kontrollerat med en testfil 2026-12-08.
 - Fordonskort: GTA Towns widget, iframe https://gtatown.com/embed/w/vehicle/<slug>. I garaget och på jaktlistan laddas det direkt när ett fordon öppnas (Linus 2026-12-03); på kartan först när han trycker. Krav: GTA Towns källänk ska synas.
   På kartans fordon: knappen "Visa bilkort med bild" i inforutan. Adressnamnen står i data/gtatown-fordon.js (ur GTA Towns öppna sitemap, läst 2026-12-02);
   bara exakta namnträffar får knappen. Bilden kommer från GTA Towns widget, aldrig kopierad.

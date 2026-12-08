@@ -28,6 +28,8 @@ Senast uppdaterad: 2026-12-08, på grenen `claude/fordonsbilder`. Grenarna är a
   - En bild som inte går att hämta byts mot nästa i turordningen (kort → foto → live-bild) och till sist mot ikonen. Gäller även felaktiga sökvägar till lokala bilder.
   - GTA Towns kort, i fordonsprofilen och i kartans inforuta: ramen är dold tills kortet har svarat med sin höjd (`gtatown:size`). I profilen får den kortets höjd, på kartan högst 340 px som förut.
   - Källor i profilen är ikoner som går att trycka på: GTA Towns sida, bildens källa hos Open GTA 6 Map och GTA Wiki. Textraden om gta.wiki och noten om att GTA Town saknar bild är borttagna.
+  - Slutgranskning 2026-12-08: av `data/spellogg.js` är bara jaktlistans bildfält och noter ändrade; garage, statistik och övriga 21 delar är identiska med `main`. Översikt, 100 %, Mer, garaget och journalen efter en bock på kartan ger samma resultat på `main` och på grenen (huvudlös Edge, tomma testprofiler). Ingen kod som läser eller skriver lagring är ändrad.
+  - Nya bilder läggs till enbart i data (`kort`, `miljo`, `bild`), utan kodändring. Kontrollerat med en testfil.
   - Kontrollerat i huvudlös Edge: jaktlistan och alla 21 profiler vid 390 px, ingen sidledsscroll på 390, 768, 1280 och 1920 px, inga konsolfel, påhittade trasiga bildlänkar, och kartans bilkort på 1280 och 390 px. Inte provat på Linus Samsung.
 
 - **Mina nålar (PR 8):** enligt statusfilen 2026-12-04 är 28 automatiska tester godkända och ingen sidledsscroll finns på 390, 768, 1280 och 1920 px. Inte provat på Linus Samsung.
