@@ -3,7 +3,7 @@
 Appens och kodens status: grenar, PR, funktioner och öppna kodbeslut. Regler: `CLAUDE.md`.
 Här står inget privat: inga lokala sökvägar, inga bilder och ingen research. Det privata arbetsmaterialet har en egen statusfil hos Linus, utanför repot.
 
-Senast uppdaterad: 2026-12-06, på grenen `claude/project-thread-mxgc36`. Grenarna är avlästa efter `git fetch` och PR-läget från GitHub samma dag.
+Senast uppdaterad: 2026-12-08, på grenen `claude/project-thread-jnjhf2`. Grenarna är avlästa efter `git fetch` och PR-läget från GitHubs öppna API samma dag.
 
 ## 1. Publicerat
 
@@ -20,10 +20,11 @@ Allt arbete efter `main` ligger i en kedja där varje gren innehåller de föreg
 | 6 | `claude/project-thread-0x6527` | `c9ecc1cf` | 31 | Öppen | LEONIDA 2.1: PR 4, PR 5 och designtråden samlat. Färgade ikonbrickor, liten text borttagen, källor under info-ikonen i sidfoten, GTA Towns kort direkt i fordonsprofilen |
 | 7 | `claude/project-thread-z2abel` | `08d875a1` | 36 | Öppen | LEONIDA 2.2: mobilkartan med vänsterpanel, jaktrunda, egna symboler, vibration |
 | 8 | `claude/project-thread-bh533u` | `6f3561e5` | 40 | Öppen | LEONIDA 2.3: Mina nålar (egna kartnålar, `js/egna.js`). Senaste commit: flärpen på mobilkartan sitter en tredjedel ner |
-| 9 | `claude/project-thread-mxgc36` | `3f6c5fb7` och commiten med den här filen | 44 | Öppen | LEONIDA 2.4: installerbar som app (`manifest.webmanifest`, `sw.js`, `img/app/`), och nya appikoner. **Längst fram, innehåller allt ovan** |
+| 9 | `claude/project-thread-mxgc36` | `3f6c5fb7` och commiten med den här filen | 44 | Öppen | LEONIDA 2.4: installerbar som app (`manifest.webmanifest`, `sw.js`, `img/app/`), och nya appikoner |
+| – | `claude/project-thread-jnjhf2` | commiten med den här filen | 45 | Ny PR (Linus bad om den 2026-12-08) | Bilddesignen som Linus godkände 2026-12-08: bilder ur bildbanken på 100 %, Fordon och Mer, Översikt och kartan orörda (`css/bilder.css`, `img/bild/`). **Längst fram, bygger på PR 9 och innehåller allt ovan** |
 
 - PR 4–9 går mot `main`. PR 1 och PR 3 är sammanslagna.
-- De två senaste commitsen på `mxgc36` (appikonerna och den här filen) gjordes lokalt 2026-12-06. PR 9 på GitHub står på `38f74f39` tills Linus har sagt ja till push.
+- De två senaste commitsen på `mxgc36` (appikonerna och den här filen) gjordes lokalt 2026-12-06. De är pushade: PR 9 står på `26e42021` (avläst 2026-12-08).
 - PR 2 (`journal`) är öppen och går mot `putsa-bilder-karta-grafer`, inte mot `main`. Allt i den finns redan i `main`.
 - `ombyggnad`, `leonida-2`, `journal` och `putsa-bilder-karta-grafer` ligger helt i `main` och innehåller inget opublicerat. `ombyggnad` ligger 14 commits efter `main` och har ingen PR.
 

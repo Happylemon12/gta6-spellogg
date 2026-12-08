@@ -114,6 +114,27 @@
     return '<svg class="pik" style="--ik:' + (PF[r] || (PS[r] && KS[r] && KS[r].f) || "#56dfd0") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>";
   }
 
+  // Runda ikoner före texten i Mer › Pengar.
+  var RI = {
+    pengar: ['#8fe06a', '<path d="M15.500 8.500c-.700-1-2-1.500-3.500-1.500-2 0-3.500 1-3.500 2.500s1.500 2 3.500 2.500 3.500 1 3.500 2.500-1.500 2.500-3.500 2.500c-1.500 0-2.800-.500-3.500-1.500M12 5v14"/>'],
+    in: ['#8fe06a', '<path d="M12 19V5M6 11l6-6 6 6"/>'],
+    ut: ['#ff8fb0', '<path d="M12 5v14M6 13l6 6 6-6"/>'],
+    ranta: ['#f2e9a0', '<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.500"/><circle cx="17" cy="17" r="2.500"/>'],
+    kv_b: ['#b99cff', '<path d="M8 4v16h5.500a4 4 0 000-8H8"/>'],
+    kv_gron: ['#8fe06a', '<circle cx="12" cy="12" r="5"/>'],
+    kv_las: ['#6fd6ff', '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>'],
+    bil: ['#ffb36b', '<path d="M3 16v-4l2.500-5h13L21 12v4M3 16h18M7 16v2M17 16v2"/>'],
+    vapen: ['#ff7a7a', '<circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/>'],
+    tjanst: ['#6fd6ff', '<path d="M14.500 5.500a4 4 0 00-5 5L4 16l4 4 5.500-5.500a4 4 0 005-5l-2.500 2.500-3-3z"/>'],
+    stil: ['#ff9ad5', '<path d="M9 3l3 2 3-2 5 3-2 4-2-1v12H8V9l-2 1-2-4z"/>'],
+    handel: ['#e8c65a', '<path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 016 0v2"/>']
+  };
+  var UTGIFT = { "Vehicles": "bil", "Weapons & Equipment": "vapen", "Services": "tjanst", "Cosmetics": "stil", "Retail": "handel" };
+
+  function rundIkon(n) {
+    return '<svg class="pik rund" style="--ik:' + RI[n][0] + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + RI[n][1] + "</svg>";
+  }
+
   /* ---------- Översikt ---------- */
   function renderOversikt() {
     $("ovRing").innerHTML = '<div class="rad1">' + ring(S.total.procent / 100, 112, procentTxt) +
@@ -138,8 +159,10 @@
   /* ---------- 100 % ---------- */
   var H = { filter: "kvar", sort: "vikt", oppen: null };
   function renderHundraSid() {
-    $("huSum").innerHTML = '<div class="rad1">' + ring(S.total.procent / 100, 96, procentTxt) + "<div><h2>" + S.kategorier.length + " krav</h2>" +
-      '<p class="kalla">' + klar.length + " klara · " + paborjad.length + " påbörjade · " + ejPaborjad.length + " ej påbörjade</p></div></div>";
+    $("huSum").innerHTML = '<div class="h-pool"><div class="h-pool-ring">' + ring(S.total.procent / 100, 96, procentTxt) + "</div>" +
+      '<img src="img/bild/leo-0156.webp" alt="" width="676" height="640"></div>' +
+      "<h2>" + S.kategorier.length + " krav</h2>" +
+      '<p class="kalla">' + klar.length + " klara · " + paborjad.length + " påbörjade · " + ejPaborjad.length + " ej påbörjade</p>";
     $("huPot").innerHTML = potential.slice(0, 7).map(function (k) {
       return '<li><a href="#hundra?krav=' + encodeURIComponent(k.id) + '">' + esc(k.namn) + "</a><b>" + pe(kvarPE(k)) + "</b></li>";
     }).join("");
@@ -151,8 +174,10 @@
       b.textContent = namn[f] + " " + antal[f];
     });
   }
+  var KRAVBILD = { vaults: "img/bild/leo-0319.jpg" };
   function kravDetalj(k) {
     var delar = [];
+    if (KRAVBILD[k.id]) delar.push('<img class="krav-bild" src="' + KRAVBILD[k.id] + '" alt="" loading="lazy" width="1000" height="563">');
     var rest = k.av - k.har;
     if (rest > 0) delar.push("<p>" + esc(varde(k, rest)) + " kvar. Vikt " + k.vikt + " p.e. i spelets procent, " + pe(kvarPE(k)) + " p.e. återstår.</p>");
     else delar.push("<p>Klart. Vikt " + k.vikt + " p.e.</p>");
@@ -229,7 +254,8 @@
   var nyckel = function (f, i, typ) { return typ + ":" + slugFor(f, i); };
   function bilKort(f, i, typ) {
     var id = nyckel(f, i, typ);
-    var bild = f.bild ? '<img src="' + esc(f.bild) + '" alt="' + esc(f.namn) + '" loading="lazy"' + (f.bildFokus ? ' style="object-position:' + esc(f.bildFokus) + '"' : "") + ">"
+    var bild = f.kort ? '<img class="fri" src="' + esc(f.kort) + '" alt="' + esc(f.namn) + '" loading="lazy">'
+      : f.bild ? '<img src="' + esc(f.bild) + '" alt="' + esc(f.namn) + '" loading="lazy"' + (f.bildFokus ? ' style="object-position:' + esc(f.bildFokus) + '"' : "") + ">"
       : '<span class="ingen">' + BIL + "<span>Ingen egen bild än</span></span>";
     var under = typ === "garage" ? esc(f.typ) + (f.marke ? " · " + esc(f.marke) : "")
       : esc(f.slag) + (f.wiki ? " · " + esc(f.wiki) : "");
@@ -286,7 +312,8 @@
       if (f.wiki) rader.push(["gta.wiki", "listar " + esc(f.wiki) + " i GTA VI"]);
     }
     p.innerHTML = '<button type="button" class="ik stang" data-stang aria-label="Stäng profilen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
-      (f.bild ? '<img src="' + esc(f.bild) + '" alt="' + esc(f.namn) + '"' + (f.bildFokus ? ' style="object-position:' + esc(f.bildFokus) + '"' : "") + ">" : '<div class="ingen">Ingen egen bild än. Rockstars bilder lägger vi inte in.</div>') +
+      (f.miljo ? '<img class="miljo" src="' + esc(f.miljo) + '" alt="' + esc(f.namn) + '">'
+        : f.bild ? '<img src="' + esc(f.bild) + '" alt="' + esc(f.namn) + '"' + (f.bildFokus ? ' style="object-position:' + esc(f.bildFokus) + '"' : "") + ">" : '<div class="ingen">Ingen egen bild än. Rockstars bilder lägger vi inte in.</div>') +
       "<h2>" + esc(f.namn) + "</h2>" +
       "<dl>" + rader.map(function (r) { return "<dt>" + r[0] + "</dt><dd>" + r[1] + "</dd>"; }).join("") + "</dl>" +
       (g ? '<div class="widget">' +
@@ -337,7 +364,8 @@
   function staplar(rader) {
     var max = Math.max.apply(null, rader.map(function (r) { return r.varde; })) || 1;
     return '<div class="rader">' + rader.map(function (r) {
-      return '<div class="rad"><span class="n">' + esc(r.namn) + (r.chip || "") + '</span><span class="x"></span><span class="p">' + esc(r.text) + "</span>" + bar(r.varde / max) + "</div>";
+      var ik = r.bild ? '<img class="pik bild" src="' + esc(r.bild) + '" alt="" width="28" height="28">' : r.ik ? rundIkon(r.ik) : "";
+      return '<div class="rad"><span class="n">' + ik + esc(r.namn) + (r.chip || "") + '</span><span class="x"></span><span class="p">' + esc(r.text) + "</span>" + bar(r.varde / max) + "</div>";
     }).join("") + "</div>";
   }
   function versionChip(version) {
@@ -349,16 +377,16 @@
     $("mEko").innerHTML =
       '<section class="panel"><h2>Pengar</h2><div class="stor">$' + tal(p.totalEarned.belopp) + "<small>" + esc(p.totalEarned.namn) + "</small></div>" +
       staplar([
-        { namn: p.totalEarned.namn, varde: p.totalEarned.belopp, text: "$" + tal(p.totalEarned.belopp) },
-        { namn: e.totalSpent.namn, varde: e.totalSpent.belopp, text: "$" + tal(e.totalSpent.belopp), chip: versionChip(e.version) },
-        { namn: "BuckMe-ränta", varde: p.buckmeRanta.belopp, text: "$" + tal(p.buckmeRanta.belopp) }
+        { namn: p.totalEarned.namn, varde: p.totalEarned.belopp, text: "$" + tal(p.totalEarned.belopp), ik: "in" },
+        { namn: e.totalSpent.namn, varde: e.totalSpent.belopp, text: "$" + tal(e.totalSpent.belopp), chip: versionChip(e.version), ik: "ut" },
+        { namn: "BuckMe-ränta", varde: p.buckmeRanta.belopp, text: "$" + tal(p.buckmeRanta.belopp), ik: "ranta" }
       ]) +
-      '<h2 style="margin-top:18px">Kartvyns tre belopp</h2>' + staplar(p.kartvyn.map(function (v) { return { namn: v.ikon, varde: v.belopp, text: "$" + tal(v.belopp) }; })) +
+      '<h2 style="margin-top:18px">Kartvyns tre belopp</h2>' + staplar(p.kartvyn.map(function (v, i) { return { namn: v.ikon, varde: v.belopp, text: "$" + tal(v.belopp), ik: ["kv_b", "kv_gron", "kv_las"][i] || "pengar" }; })) +
       '</section>' +
       '<section class="panel"><h2>Vad pengarna gick till</h2><div class="stor">$' + tal(e.totalSpent.belopp) + "<small>" + esc(e.totalSpent.namn) + "</small>" + versionChip(e.version) + "</div>" +
-      staplar(e.utgifter.map(function (u) { return { namn: u.namn, varde: u.belopp, text: "$" + tal(u.belopp) }; })) + "</section>" +
+      staplar(e.utgifter.map(function (u) { return { namn: u.namn, varde: u.belopp, text: "$" + tal(u.belopp), ik: UTGIFT[u.namn] || "pengar" }; })) + "</section>" +
       '<section class="panel"><h2>Speltid</h2><div class="stor">' + esc(sp.totalt) + "<small>totalt</small></div>" +
-      staplar([{ namn: "Jason", varde: sek(sp.jason), text: sp.jason }, { namn: "Lucia", varde: sek(sp.lucia), text: sp.lucia }]) +
+      staplar([{ namn: "Jason", varde: sek(sp.jason), text: sp.jason, bild: "img/bild/leo-0224.webp" }, { namn: "Lucia", varde: sek(sp.lucia), text: sp.lucia, bild: "img/bild/leo-0223.webp" }]) +
       '<p class="kalla" style="margin-top:8px">Tillsammans ' + esc(sp.tillsammans) + ".</p></section>";
     $("mKatalog").innerHTML = S.katalog.map(function (k) {
       var krav = hitta(k.krav);
@@ -450,7 +478,7 @@
   $("navMeta").innerHTML = "<b>" + esc(avlast) + "</b><br>Build " + esc(S.meta.build) + " · " + esc(S.meta.plattform) + "<br>Version " + esc(S.meta.sidversion);
   $("fot").innerHTML = '<details class="finfo"><summary aria-label="Källor" title="Källor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.500v.100"/></svg></summary><p></p></details>';
   $("fot").querySelector("p").textContent = "Statistik avläst i spelet " + S.meta.avlast + " (build " + S.meta.build + "). Fordonsbilderna är mina egna skärmbilder. " +
-    "Jaktlistan är saker jag letar efter, inte bekräftade fakta. Konst: © Rockstar Games (officiella tapeter, rockstargames.com/VI/media). " +
+    "Jaktlistan är saker jag letar efter, inte bekräftade fakta. Konst och karaktärsbilder: © Rockstar Games (rockstargames.com/VI/media). " +
     "Karta: Leaflet. Kartbilder: GTADB day, GTA VI Map Tiles (gtadb.org och bidragsgivare), CC BY 4.0. Punkter: Open GTA 6 Map (fbritoferreira), CC BY 4.0. Version " + S.meta.sidversion + ".";
   renderOversikt();
   renderHundraSid();
