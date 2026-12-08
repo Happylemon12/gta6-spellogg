@@ -248,24 +248,24 @@ window.SPELLOGG = {
       text: "Räknas in i Discovered Styles.", karta: "klockor" }
   ],
 
-  /* Garaget: Linus egna bilder och anteckningar. Garaget går inte att läsa i pausmenyn. */
+  /* Garaget: Linus egna bilder och anteckningar. kort = frilagd bild i kortet, miljo = miljöbild i profilen (bild-ID LEO-xxxx i filnamnet, ur bildbanken 2026-12-08). Garaget går inte att läsa i pausmenyn. */
   garage: [
-    { bild: "img/v01.jpg", namn: "Shafter S", typ: "Sportsedan", mods: "Matt orange, svart mönstrad huv, vinge", gtaTown: { namn: "Benefactor Schafter S", slug: "benefactor-schafter-s" } },
-    { bild: "img/v02.jpg", bildFokus: "center 68%", namn: "Furia", typ: "Supersportbil", mods: "Svart med guld- och röd drakdekor, guldfälgar", gtaTown: { namn: "Piccia Furia", slug: "piccia-furia", not: "grundmodell, GTA Town har även varianter" } },
-    { bild: "img/v03.jpg", namn: "'56 Slamvan", typ: "Klassisk pickup", mods: "Svart och lila med rosa flammor, kompressor", gtaTown: { namn: "'56 Vapid Slamvan", slug: "vapid-slamvan-56" } },
-    { bild: "img/v04.jpg", namn: "Zombie Bobber", typ: "Motorcykel", mods: "Svart bobber med orange sadel", gtaTown: { namn: "Western Zombie Bobber", slug: "western-zombie-bobber", not: "grundmodell" } },
-    { bild: "img/v05.jpg", namn: "'65 Buccaneer", typ: "Lowrider-cabriolet", mods: "Grön och guld med linjemönster, kompressor", gtaTown: { namn: "'65 Albany Buccaneer", slug: "albany-buccaneer-65" } },
-    { bild: "img/v06.jpg", namn: "Raiden", typ: "Elsedan", mods: "Matt orange", gtaTown: { namn: "Coil Raiden", slug: "coil-raiden" } },
-    { bild: "img/v07.jpg", namn: "Vitello", typ: "Supersportbil", mods: "Matt orange med stor vinge", gtaTown: { namn: "Pegassi Vitello", slug: "pegassi-vitello" } },
-    { bild: "img/v08.jpg", namn: "'77 Phoenix", typ: "Muskelbil", mods: "Gul med flammor på huven, kompressor", gtaTown: { namn: "'77 Imponte Phoenix", slug: "imponte-phoenix-77" } },
-    { bild: "img/v09.jpg", namn: "Sandking XT", typ: "Terrängpickup", mods: "Grönt och beige kamouflage, höjd, takräcke", gtaTown: { namn: "Vapid Sandking XT", slug: "vapid-sandking-xt" } },
-    { bild: "img/v10.jpg", namn: "Contender", typ: "Terrängpickup", mods: "Grönt och beige kamouflage, höjd, traktordäck", gtaTown: { namn: "Karin Contender", slug: "karin-contender" }, marke: "Mest använda fordonet" },
-    { bild: "img/v11.jpg", namn: "'67 Dominator Buggy", typ: "Terrängbyggd muskelbil", mods: "Grå med gul rand och nummer 6, gula fälgar", gtaTown: { namn: "'67 Vapid Dominator Buggy", slug: "vapid-dominator-buggy-67" } },
-    { bild: "img/v12.jpg", namn: "'90 Elegy", typ: "Driftbil", mods: "Lila och rosa animedekor, vinge", gtaTown: { namn: "'90 Annis Elegy", slug: "annis-elegy-90" } },
-    { bild: "img/v13.jpg", namn: "Tempesta", typ: "Supersportbil", mods: "Neongrön och svart racingdekor, vinge", gtaTown: { namn: "Pegassi Tempesta", slug: "pegassi-tempesta" } },
-    { bild: "img/v14.jpg", namn: "'82 Ruiner", typ: "Sportkupé", mods: "Turkos med rosa fälgar och rosa rutor", gtaTown: { namn: "'82 Imponte Ruiner", slug: "imponte-ruiner-82" } },
+    { bild: "img/v01.jpg", kort: "img/bild/leo-0351.webp", miljo: "img/bild/leo-0352.jpg", namn: "Shafter S", typ: "Sportsedan", mods: "Matt orange, svart mönstrad huv, vinge", gtaTown: { namn: "Benefactor Schafter S", slug: "benefactor-schafter-s" } },
+    { bild: "img/v02.jpg", kort: "img/bild/leo-0356.webp", miljo: "img/bild/leo-0355.jpg", bildFokus: "center 68%", namn: "Furia", typ: "Supersportbil", mods: "Svart med guld- och röd drakdekor, guldfälgar", gtaTown: { namn: "Piccia Furia", slug: "piccia-furia", not: "grundmodell, GTA Town har även varianter" } },
+    { bild: "img/v03.jpg", kort: "img/bild/leo-0361.webp", miljo: "img/bild/leo-0341.jpg", namn: "'56 Slamvan", typ: "Klassisk pickup", mods: "Svart och lila med rosa flammor, kompressor", gtaTown: { namn: "'56 Vapid Slamvan", slug: "vapid-slamvan-56" } },
+    { bild: "img/v04.jpg", kort: "img/bild/leo-0357.webp", miljo: "img/bild/leo-0358.jpg", namn: "Zombie Bobber", typ: "Motorcykel", mods: "Svart bobber med orange sadel", gtaTown: { namn: "Western Zombie Bobber", slug: "western-zombie-bobber", not: "grundmodell" } },
+    { bild: "img/v05.jpg", kort: "img/bild/leo-0362.webp", miljo: "img/bild/leo-0342.jpg", namn: "'65 Buccaneer", typ: "Lowrider-cabriolet", mods: "Grön och guld med linjemönster, kompressor", gtaTown: { namn: "'65 Albany Buccaneer", slug: "albany-buccaneer-65" } },
+    { bild: "img/v06.jpg", kort: "img/bild/leo-0354.webp", miljo: "img/bild/leo-0353.jpg", namn: "Raiden", typ: "Elsedan", mods: "Matt orange", gtaTown: { namn: "Coil Raiden", slug: "coil-raiden" } },
+    { bild: "img/v07.jpg", kort: "img/bild/leo-0349.webp", miljo: "img/bild/leo-0350.jpg", namn: "Vitello", typ: "Supersportbil", mods: "Matt orange med stor vinge", gtaTown: { namn: "Pegassi Vitello", slug: "pegassi-vitello" } },
+    { bild: "img/v08.jpg", kort: "img/bild/leo-0335.webp", miljo: "img/bild/leo-0336.jpg", namn: "'77 Phoenix", typ: "Muskelbil", mods: "Gul med flammor på huven, kompressor", gtaTown: { namn: "'77 Imponte Phoenix", slug: "imponte-phoenix-77" } },
+    { bild: "img/v09.jpg", kort: "img/bild/leo-0337.webp", miljo: "img/bild/leo-0338.jpg", namn: "Sandking XT", typ: "Terrängpickup", mods: "Grönt och beige kamouflage, höjd, takräcke", gtaTown: { namn: "Vapid Sandking XT", slug: "vapid-sandking-xt" } },
+    { bild: "img/v10.jpg", kort: "img/bild/leo-0340.webp", miljo: "img/bild/leo-0339.jpg", namn: "Contender", typ: "Terrängpickup", mods: "Grönt och beige kamouflage, höjd, traktordäck", gtaTown: { namn: "Karin Contender", slug: "karin-contender" }, marke: "Mest använda fordonet" },
+    { bild: "img/v11.jpg", kort: "img/bild/leo-0359.webp", miljo: "img/bild/leo-0360.jpg", namn: "'67 Dominator Buggy", typ: "Terrängbyggd muskelbil", mods: "Grå med gul rand och nummer 6, gula fälgar", gtaTown: { namn: "'67 Vapid Dominator Buggy", slug: "vapid-dominator-buggy-67" } },
+    { bild: "img/v12.jpg", kort: "img/bild/leo-0363.webp", miljo: "img/bild/leo-0334.jpg", namn: "'90 Elegy", typ: "Driftbil", mods: "Lila och rosa animedekor, vinge", gtaTown: { namn: "'90 Annis Elegy", slug: "annis-elegy-90" } },
+    { bild: "img/v13.jpg", kort: "img/bild/leo-0345.webp", miljo: "img/bild/leo-0346.jpg", namn: "Tempesta", typ: "Supersportbil", mods: "Neongrön och svart racingdekor, vinge", gtaTown: { namn: "Pegassi Tempesta", slug: "pegassi-tempesta" } },
+    { bild: "img/v14.jpg", kort: "img/bild/leo-0343.webp", miljo: "img/bild/leo-0344.jpg", namn: "'82 Ruiner", typ: "Sportkupé", mods: "Turkos med rosa fälgar och rosa rutor", gtaTown: { namn: "'82 Imponte Ruiner", slug: "imponte-ruiner-82" } },
     { bild: "img/v15.jpg", namn: "SFB 1000", typ: "Sportmotorcykel", mods: "Lila metallic", gtaTown: { namn: "Nagasaki SFB 1000", slug: "nagasaki-sfb-1000" } },
-    { bild: "img/v16.jpg", namn: "Speedo", typ: "Skåpbil", mods: "Olivgrön", gtaTown: { namn: "Vapid Speedo", slug: "vapid-speedo" } }
+    { bild: "img/v16.jpg", kort: "img/bild/leo-0348.webp", miljo: "img/bild/leo-0347.jpg", namn: "Speedo", typ: "Skåpbil", mods: "Olivgrön", gtaTown: { namn: "Vapid Speedo", slug: "vapid-speedo" } }
   ],
   garageNot: "Märket \"Mest använda fordonet\" kommer från den äldre statistikrapporten, inte från avläsningsfilen.",
 

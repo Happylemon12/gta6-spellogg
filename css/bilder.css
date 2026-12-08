@@ -1,0 +1,43 @@
+/* Bilddesignen som Linus godkände 2026-12-08 (före/efter vid 390 px). Bilderna kommer ur bildbanken; bild-ID står i filnamnet (img/bild/leo-xxxx).
+   Bara bilder och runda ikoner: samma struktur, samma siffror och samma färger på korten som förut. Kartan och Översikt rörs inte (Linus 2026-12-08). */
+
+/* Runda ikoner före texten i Mer › Pengar */
+.pik.rund{flex:none;width:26px;height:26px;padding:5px;border-radius:50%;background:var(--ik,var(--acc));border:2px solid #0c1018;color:#0c1018;stroke-width:2.200;box-shadow:0 0 0 1px rgba(255,255,255,.14)}
+
+/* 100 %: Cal på den rosa flamingon i turkos pool, ringen till vänster */
+.h-sum::before{display:none}
+.h-pool{position:relative;display:flex;align-items:center;min-height:178px;margin:-16px -16px 14px;padding:16px;overflow:hidden;border-radius:var(--r) var(--r) 0 0;
+  background:radial-gradient(120% 90% at 75% 30%,rgba(255,255,255,.22),transparent 55%),
+    repeating-linear-gradient(160deg,rgba(255,255,255,.06) 0 2px,transparent 2px 22px),
+    linear-gradient(160deg,#5fe0dc 0%,#23b3be 45%,#127f93 100%)}
+.h-pool-ring{position:relative;z-index:1;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.h-pool-ring .ring,.h-pool-ring svg{filter:drop-shadow(0 2px 8px #0006)}
+.h-pool img{position:absolute;right:-6px;bottom:-14px;height:118%;width:auto;max-width:72%;object-fit:contain;object-position:right bottom;filter:drop-shadow(0 8px 14px rgba(0,40,60,.45))}
+.h-sum h2{font-size:22px}
+
+/* 100 % › Vaults Hit: valvscenen i den öppnade raden */
+.krav-bild{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:var(--rs);margin:2px 0 10px}
+
+/* Mer › Pengar: Total Earned till vänster, Raúl till höger */
+#m-eko .m-grid>.panel:first-child::before,#m-eko .m-grid>.panel:nth-child(2)::before,#m-eko .m-grid>.panel:nth-child(3)::before{display:none}
+.pg-hero{position:relative;display:flex;align-items:flex-end;min-height:170px;margin:6px 0 12px;padding:16px;overflow:hidden;border-radius:var(--rs);border:1px solid rgba(255,255,255,.08);
+  background:repeating-radial-gradient(circle at 78% 40%,rgba(255,255,255,.05) 0 2px,transparent 2px 26px),linear-gradient(135deg,#2a3350 0%,#3b2c4f 60%,#4a2f4f 100%)}
+.pg-hero>div{position:relative;z-index:1;display:flex;flex-direction:column;gap:2px;max-width:62%}
+.pg-hero small{font:700 12px var(--rubrik);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.pg-hero b{font:700 28px var(--rubrik);line-height:1.1;color:var(--ink);white-space:nowrap}
+.pg-hero img{position:absolute;right:6px;bottom:0;height:94%;width:auto;max-width:46%;object-fit:contain;object-position:right bottom;filter:drop-shadow(0 6px 12px #0008)}
+.rad .n .pik.rund{width:24px;height:24px;padding:4px}
+.rad .n .pik.bild{width:30px;height:30px;border-radius:50%;border:2px solid #0c1018;box-shadow:0 0 0 1px rgba(255,255,255,.2);background:#1a2130}
+
+/* Fordon: hela fordonet med hjul i kortet, miljöbilden i den öppnade profilen */
+.bil img.fri{object-fit:contain;padding:10px 10px 6px;
+  background:radial-gradient(80% 70% at 50% 62%,#3a4660 0%,#222a3b 60%,#161c29 100%)}
+.fprofil img.miljo{object-fit:contain;background:#0c1018}
+
+@media(max-width:760px){
+  .h-pool{min-height:170px}
+  .pg-hero b{font-size:26px}
+  .bil img.fri{padding:8px 6px 4px}
+}
+.h-pool-ring .ring{background:rgba(12,16,24,.62);border-radius:50%}
+.h-pool-ring .ring .rb{stroke:rgba(255,255,255,.14)}
