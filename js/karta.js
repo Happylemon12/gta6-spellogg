@@ -266,7 +266,8 @@
     if (!syns(l)) { K.map.closePopup(); if (mk) { K.lager.removeLayer(mk); delete K.markorer[p.id]; } visaVald(f, p, null); return; }
     // Punkten var bortfiltrerad och syns nu igen (till exempel Okänd → Hittad → Okänd under filtret Okända):
     // rita om lagret så att markören finns, annars går punkten inte att öppna från listan.
-    if (!mk) { rita(); mk = K.markorer[p.id] || null; visaInfo(f, p, mk); return; }
+    // Ett stopp i en runda utan sitt lager påslaget har bara rundans markör: använd den, så att inforutan ligger kvar.
+    if (!mk) { rita(); mk = K.markorer[p.id] || (K.rundMk && K.rundMk[p.id]) || null; visaInfo(f, p, mk); return; }
     mk.setIcon(ikon(l, f, p));
     mk.setZIndexOffset(l === "h" ? -1000 : l === "e" ? 1000 : 0);
     mk.options.title = p.name + ": " + LAGE[l];
@@ -832,6 +833,7 @@
     if (!K.map) return;
     if (!K.rundLager) { K.map.createPane("runda").style.zIndex = 640; K.rundLager = L.layerGroup().addTo(K.map); }
     K.rundLager.clearLayers();
+    K.rundMk = {};
     var r = K.runda, el = $("kRunda");
     if (!r) { el.hidden = true; el.innerHTML = ""; $("kBord").classList.remove("har-runda"); return; }
     var n = nastaIndex(), klara = 0, hoppade = 0, linje = [];
@@ -846,6 +848,7 @@
           html: '<span class="kstopp kstopp-' + st.s + (i === n ? " nasta" : "") + '">' + (st.s === "klar" ? BOCK : nr(i)) + "</span>" }) });
       m.on("click", function () { visaInfo(x.f, x.p, K.markorer[st.id] || m); });
       K.rundLager.addLayer(m);
+      K.rundMk[st.id] = m;
     });
     if (linje.length > 1 && !r.paus) K.rundLager.addLayer(L.polyline(linje, { pane: "runda", interactive: false, color: "#ffffff", weight: 2, opacity: 0.55, dashArray: "2 7" }));
     rundaRuta(n, klara, hoppade);
