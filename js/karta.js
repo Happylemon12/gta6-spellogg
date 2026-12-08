@@ -50,7 +50,7 @@
   var EGEN = { lank: "egna", namn: "Mina nålar", kind: "egen" };
   var flikMed = function (lank) { return lank === "egna" ? EGEN : S.kartflikar.filter(function (x) { return x.lank === lank; })[0]; };
 
-  var K = { map: null, startad: false, data: null, laddar: null, distrikt: [], punkter: {}, markorer: {}, flik: null,
+  var K = { map: null, startad: false, data: null, laddar: null, distrikt: [], punkter: {}, markorer: {}, gtHojd: {}, flik: null,
             visa: "alla", karta: "gtadb", aktiva: {}, index: {}, husPa: false, valt: null, sok: "", tiles: null, lager: null, popup: null, lagring: true, flytt: null,
             namn: true, namnData: null, namnLager: null, granser: null, hus: null, husData: null };
 
@@ -223,8 +223,8 @@
       '<div class="kval" role="group" aria-label="Välj läge">' + ["h", "e", "o"].map(function (x) {
         return '<button type="button" data-lage="' + x + '" data-pid="' + esc(p.id) + '" aria-pressed="' + (x === l) + '">' + LAGE[x] + "</button>";
       }).join("") + "</div>" +
-      // Ramen tar ingen plats förrän GTA Towns kort har laddat och sagt sin höjd (se lyssnaren på "gtatown:size"): ingen tom mörk ruta.
-      (p.gt ? '<div class="kgt-kort">' + (K.gtOppen === p.id ? '<iframe class="kgt-ram vantar" src="https://gtatown.com/embed/w/vehicle/' + encodeURIComponent(p.gt) +
+      // Ramen tar ingen plats förrän GTA Towns kort har laddat och sagt sin höjd (se visaRam): ingen tom mörk ruta. Är höjden redan känd för punkten ritas ramen direkt i den höjden.
+      (p.gt ? '<div class="kgt-kort">' + (K.gtOppen === p.id ? '<iframe class="kgt-ram' + (K.gtHojd[p.id] ? '" style="height:' + K.gtHojd[p.id] + 'px' : " vantar") + '" data-pid="' + esc(p.id) + '" src="https://gtatown.com/embed/w/vehicle/' + encodeURIComponent(p.gt) +
           '" title="Bilkort från GTA Town"></iframe>' : '<button type="button" data-gtkort="' + esc(p.id) + '">Visa bilkort med bild</button>') + "</div>" : "") +
       (p.status ? "<p>" + esc(p.status) + "</p>" : "") +
       (p.delar.length ? "<ul>" + p.delar.map(function (d) { return "<li>" + esc(d) + "</li>"; }).join("") + "</ul>" : "") +
@@ -1303,17 +1303,33 @@
       var id = b.getAttribute("data-pid"), r = K.index[id];
       if (r) { sattLage(r.f, r.p, K.markorer[id], b.getAttribute("data-lage")); vibrera(K.lagring ? "kort" : "fel"); }
     });
-    // GTA Towns kort berättar sin höjd. Ramen visas då, som högst lika hög som förut (340 px), så att rutans layout är densamma.
+    // Ramen får sin höjd och visas. Höjden sparas per punkt, så att rutan inte faller ihop när den ritas om (till exempel när läget ändras).
+    // Rutan har nu vuxit efter att Leaflet lade ut den: Leaflet får räkna om höjdgräns, läge och panorering, annars hamnar rutans topp utanför kartan.
+    // (_updateLayout, _updatePosition och _adjustPan är Leaflets egna interna steg i 1.9.4; update() går inte att använda, den skulle rita om ramen.)
+    function visaRam(f, h) {
+      K.gtHojd[f.getAttribute("data-pid")] = h;
+      f.style.height = h + "px";
+      f.classList.remove("vantar");
+      var p = K.popup;
+      if (!p.isOpen() || !p.getElement() || !p.getElement().contains(f)) return;
+      try { p._updateLayout(); p._updatePosition(); p._adjustPan(); } catch (fel) { /* rutan står kvar som den är */ }
+      setTimeout(passaRuta, 300);
+    }
+    // GTA Towns kort berättar sin höjd. Ramen blir som högst lika hög som förut (340 px).
     window.addEventListener("message", function (e) {
       var d = e.data;
       if (e.origin !== "https://gtatown.com" || !d || d.type !== "gtatown:size" || !(d.h > 0)) return;
       Array.prototype.forEach.call(document.querySelectorAll("iframe.kgt-ram"), function (f) {
         if (f.contentWindow !== e.source) return;
-        f.style.height = Math.min(340, Math.ceil(d.h)) + "px";
-        f.classList.remove("vantar");
-        setTimeout(passaRuta, 50);
+        visaRam(f, Math.min(340, Math.ceil(d.h)));
       });
     });
+    // Har ramen laddat men kortet inte sagt sin höjd (om GTA Town ändrar sitt meddelande) visas den i sin fasta höjd, som förut. Laddhändelser bubblar inte, därför capture.
+    $("kBord").addEventListener("load", function (e) {
+      var f = e.target;
+      if (!f || f.tagName !== "IFRAME" || !f.classList.contains("kgt-ram")) return;
+      setTimeout(function () { if (f.isConnected && f.classList.contains("vantar")) visaRam(f, 340); }, 2500);
+    }, true);
     // Rutan blir högre med bilkortet: flytta kartan så att hela rutan syns.
     function passaRuta() {
       var el = !mobil() && K.popup.isOpen() && K.popup.getElement();
@@ -1331,6 +1347,7 @@
       if (!r) return;
       K.gtOppen = r.p.id;
       visaInfo(r.f, r.p, K.markorer[r.p.id]);
+      setTimeout(passaRuta, 300);
     });
     K.map.on("moveend", function () { clearTimeout(K.listVant); K.listVant = setTimeout(lista, 150); });
     K.namn = minne(NYCKEL_NAMN) === "1";

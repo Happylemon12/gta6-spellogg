@@ -375,8 +375,6 @@ body.helskarm .kbord{top:0}
 .ingen svg{width:21px;height:21px}
 .bil.utan{flex-direction:row;align-items:center;gap:10px;padding:10px 11px}
 .bil.utan .tx{padding:0;min-width:0}
-/* Kort med bild först i varje grupp, så att raderna blir jämna. Ordningen i data ändras inte. */
-.bil.utan{order:1}
 .bil .tx{display:block;padding:9px 11px 11px}
 .bil h3{font-size:16px;letter-spacing:.02em}
 .bil .tx small{display:block;font-size:12px;color:var(--mute);margin-top:2px}

@@ -309,8 +309,14 @@
     if (F.lista === "garage") {
       yta.innerHTML = '<div class="fk">' + S.garage.map(function (f, i) { return bilKort(f, i, "garage"); }).join("") + "</div>";
     } else if (F.lista === "jakt") {
-      yta.innerHTML = '<div class="fgrupp">Fordon</div><div class="fk">' + S.jakt.fordon.map(function (f, i) { f.slag = "Fordon"; return bilKort(f, i, "jakt"); }).join("") + "</div>" +
-        '<div class="fgrupp">Flyg</div><div class="fk">' + S.jakt.flygplan.map(function (f, i) { f.slag = "Flyg"; return bilKort(f, 100 + i, "jakt"); }).join("") + "</div>";
+      // Kort med bild först i varje grupp, så att raderna blir jämna. Ordningen i data och fordonens nycklar ändras inte.
+      var grupp = function (lista, slag, bas) {
+        var med = [], utan = [];
+        lista.forEach(function (f, i) { f.slag = slag; (bildval(f, "kort").length ? med : utan).push(bilKort(f, bas + i, "jakt")); });
+        return med.concat(utan).join("");
+      };
+      yta.innerHTML = '<div class="fgrupp">Fordon</div><div class="fk">' + grupp(S.jakt.fordon, "Fordon", 0) + "</div>" +
+        '<div class="fgrupp">Flyg</div><div class="fk">' + grupp(S.jakt.flygplan, "Flyg", 100) + "</div>";
     } else {
       var kat = S.fordonskatalogen;
       var rad = function (k, ik) {
@@ -328,8 +334,8 @@
   function hittaFordon(id) {
     var alla = [];
     S.garage.forEach(function (f, i) { alla.push({ f: f, typ: "garage", id: nyckel(f, i, "garage"), slug: slugFor(f, i) }); });
-    S.jakt.fordon.forEach(function (f, i) { alla.push({ f: f, typ: "jakt", id: nyckel(f, i, "jakt"), slug: slugFor(f, i) }); });
-    S.jakt.flygplan.forEach(function (f, i) { alla.push({ f: f, typ: "jakt", id: nyckel(f, 100 + i, "jakt"), slug: slugFor(f, 100 + i) }); });
+    S.jakt.fordon.forEach(function (f, i) { f.slag = "Fordon"; alla.push({ f: f, typ: "jakt", id: nyckel(f, i, "jakt"), slug: slugFor(f, i) }); });
+    S.jakt.flygplan.forEach(function (f, i) { f.slag = "Flyg"; alla.push({ f: f, typ: "jakt", id: nyckel(f, 100 + i, "jakt"), slug: slugFor(f, 100 + i) }); });
     return alla.filter(function (x) { return x.id === id; })[0] || alla.filter(function (x) { return x.slug === id; })[0] || null;
   }
   var SOM_FIL = location.protocol === "file:";
@@ -338,7 +344,6 @@
     $("fYta").parentNode.classList.toggle("utan", !v);
     if (!v) { p.hidden = true; p.innerHTML = ""; return; }
     var f = v.f, g = f.gtaTown;
-    if (!f.slag && v.typ === "jakt") jakt();
     var harBild = bildval(f, "profil").length > 0;
     // Källor bara som ikoner som går att trycka på: GTA Towns kort och sida, bildens källa och GTA Wiki.
     var IK = function (d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>"; };
@@ -397,10 +402,14 @@
     var ruta = $("fProfil").querySelector("[data-ruta]");
     // Kortet tar ingen plats förrän det har laddat och själv sagt hur högt det är (meddelandet "gtatown:size").
     // Laddar det aldrig syns ingenting: ingen tom svart ruta. Länken till GTA Town ligger kvar bredvid.
+    // Har ramen laddat men kortet inte sagt sin höjd (om GTA Town ändrar sitt meddelande) visas den i den gamla fasta höjden.
     var f = document.createElement("iframe");
     f.className = "vantar";
     f.src = S.gtaTown.kort + encodeURIComponent(w.getAttribute("data-widget"));
     f.title = "GTA Towns fordonskort";
+    f.addEventListener("load", function () {
+      setTimeout(function () { if (f.classList.contains("vantar") && f.isConnected) { f.style.height = "560px"; f.classList.remove("vantar"); } }, 2500);
+    });
     ruta.innerHTML = "";
     ruta.appendChild(f);
     w.remove();
