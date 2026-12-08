@@ -27,7 +27,7 @@ https://happylemon12.github.io/gta6-spellogg/ (repo Happylemon12/gta6-spellogg, 
 
 ## Struktur
 
-- Fem flikar (version 2.1.0, LEONIDA): Översikt (#oversikt), 100 % (#hundra?krav=id), Karta (#karta?lager=id), Fordon (#fordon?modell=slug),
+- Fem flikar (version 2.6.0, LEONIDA): Översikt (#oversikt), 100 % (#hundra?krav=id), Karta (#karta?lager=id), Fordon (#fordon?modell=slug),
   Mer (#mer?del=eko|stat|inst). Gamla adresser fungerar: #gor/#logg → Översikt, #framsteg → 100 %, #garage → Fordon.
 - 100 %: de 35 kraven i kategorier med vikt. Vikterna (summa 100) kommer från guider och ger 71,4992 % mot spelets 71,5 %; märks som slutsats.
 - Mer › Inställningar: backup (spara, läs in med förhandsvisning) och nollställning av en kartkategori. Logiken ligger i karta.js (KARTA.sparaBackup, lasBackup, nollstall).

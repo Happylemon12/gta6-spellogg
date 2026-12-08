@@ -64,6 +64,6 @@ Senast uppdaterad: 2026-12-08, på grenen `claude/fordonsbilder`. Grenarna är a
 ## 7. Kända avvikelser
 
 - **Klockor:** Open GTA 6 Map har 41 klockpunkter (id 001–043, 026 och 037 saknas), kontrollerat 2026-12-03. Spelet säger 4 / 34 (avläst). Det är två olika mått och visas var för sig.
-- **Versionsnummer:** sidan och `CLAUDE.md` anger version 2.1.0, medan PR-titlarna säger 2.1 till 2.4. Fordonsbilderna har inte räknat upp numret. Numret är inte uppräknat; Linus avgör vilket som gäller.
+- **Versionsnummer:** `main` visar 2.1.0, fast PR 6–10 hette LEONIDA 2.1 till 2.5 (numret på sidan räknades aldrig upp). Fordonsbilderna är nästa godkända implementation och sätter sidan till 2.6.0 (Linus 2026-12-08). `VERSION` i `sw.js` är oförändrad (`leonida-app-3`): listan `SKAL_FILER` är inte ändrad, och ett nytt namn skulle tömma de sparade kartbitarna.
 - **`CLAUDE.md` under Källor** nämner en lokal sökväg till Linus statistikfil. Den hör inte hemma i repot och bör bytas mot "Linus avläsningar i spelet".
 - `main` och `ombyggnad` saknar `.gitignore`.
