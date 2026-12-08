@@ -24,7 +24,7 @@ Senast uppdaterad: 2026-12-08, på grenen `claude/fordonsbilder`. Grenarna är a
 
 - **Fordonsbilder (`claude/fordonsbilder`, 2026-12-08, inte pushad):**
   - Saknas bild visas en liten rund ikon (bil, motorcykel, flyg) i stället för en tom bildruta, i listkort och profil. Det är en tillfällig lösning tills fordonet har en bild.
-  - Jaktlistans poster kan ha `kort`, `miljo` och `bild` som garaget, och dessutom `ogm` (id på en skärmbild i Open GTA 6 Map, hämtas live) och `ogmProfil`. Fem poster har `ogm` (Linus ja 2026-12-08); 16 av 21 saknar bild.
+  - Jaktlistans poster kan ha `kort`, `miljo` och `bild` som garaget, och dessutom `ogm` (id på en skärmbild i Open GTA 6 Map, hämtas live) och `ogmProfil`. Fyra poster har `ogm` (Linus 2026-12-08); 17 av 21 saknar bild. Carbonizzare S visar ikon, eftersom källans bild visar grundmodellen.
   - En bild som inte går att hämta byts mot nästa i turordningen (kort → foto → live-bild) och till sist mot ikonen. Gäller även felaktiga sökvägar till lokala bilder.
   - GTA Towns kort, i fordonsprofilen och i kartans inforuta: ramen är dold tills kortet har svarat med sin höjd (`gtatown:size`). I profilen får den kortets höjd, på kartan högst 340 px som förut.
   - Källor i profilen är ikoner som går att trycka på: GTA Towns sida, bildens källa hos Open GTA 6 Map och GTA Wiki. Textraden om gta.wiki och noten om att GTA Town saknar bild är borttagna.
@@ -47,7 +47,7 @@ Senast uppdaterad: 2026-12-08, på grenen `claude/fordonsbilder`. Grenarna är a
 
 ## 5. Öppna kodbeslut för Linus
 
-1. **Fordonsbilderna:** push och sammanslagning av `claude/fordonsbilder`, och vilka bilder jaktlistans övriga 16 fordon ska få.
+1. **Fordonsbilderna:** push och sammanslagning av `claude/fordonsbilder`, och vilka bilder jaktlistans övriga 17 fordon ska få. Publiceringen avvaktar Linus granskning.
 2. **WebP för GTADB day,** och i så fall vilken kvalitet. Se avsnitt 6.
 3. **Se kartan i Linus egen webbläsare.** Den är bara kontrollerad i molnet med Leaflet från npm, eftersom cdnjs var spärrat där.
 4. **GTA Towns datafiler vid körning.** Beslutet säger att källan visas som ikon. Om en ikon uppfyller datalicensens krav på källänk är inte besvarat, så datafilerna hämtas inte förrän det är klart. Widgeten med GTA Towns egen källänk används under tiden.

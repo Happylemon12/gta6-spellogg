@@ -288,7 +288,7 @@ window.SPELLOGG = {
       { namn: "Western Searing Zombie Bobber", status: "unv", hittad: false, gtaTown: { namn: "Searing Zombie Bobber", slug: "searing-zombie-bobber" } },
       { namn: "Vanessa's Pfister Growler", status: "unv", hittad: false, gtaTown: { namn: "Vanessa's Growler", slug: "vanessas-growler" } },
       { namn: "Canis Kamacho", status: "unv", hittad: false, ogm: "gta6-vehicle-spawn-262", gtaTown: { namn: "Canis Kamacho", slug: "canis-kamacho" } },
-      { namn: "Grotti Carbonizzare S", status: "unv", hittad: false, ogm: "gta6-vehicle-spawn-128", gtaTown: { namn: "Grotti Carbonizzare", slug: "grotti-carbonizzare", not: "grundmodellen, S-versionen finns inte som eget kort" } }
+      { namn: "Grotti Carbonizzare S", status: "unv", hittad: false, gtaTown: { namn: "Grotti Carbonizzare", slug: "grotti-carbonizzare", not: "grundmodellen, S-versionen finns inte som eget kort" } }
     ],
     flygplan: [
       { namn: "Mammoth Dodo", status: "unv", hittad: false, wiki: "Dodo", ogm: "gta6-vehicle-spawn-242", gtaTown: { namn: "Mammoth Dodo", slug: "mammoth-dodo" } },
