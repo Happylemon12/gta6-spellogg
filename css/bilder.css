@@ -43,7 +43,9 @@
 @media(max-width:760px){#p-mer .f-top{min-height:150px;padding:14px 34% 14px 14px}}
 
 /* Översikt › Mina planer: Brian vid kartbordet (LEO-0013), som överenskommet (Linus 2026-12-08) */
-.ov>section:nth-child(3){--bild:url(../img/bild/leo-0013.jpg);--pos:62% 12%}
+.ov>section:nth-child(3){--bild:url(../img/bild/leo-0013.jpg);--pos:center}
+/* Hela bilden syns: Brian, kartbordet, paketen och flaskorna */
+.ov>section:nth-child(3)::before{height:auto;aspect-ratio:16/9;background:var(--bild) center/cover no-repeat}
 
 /* Fordon: Vapid Buggy i lera bakom rubriken (LEO-0108, Linus valde 2026-12-08) */
 #p-fordon .f-top{--bild:url(../img/bild/leo-0108.jpg);--pos:35% 55%}
