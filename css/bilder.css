@@ -45,3 +45,7 @@
 /* Mer: rubriken utan den gröna bilden, som i efter-vyn (Linus 2026-12-08) */
 #p-mer .f-top{min-height:0;padding:0;border:0;border-radius:0;overflow:visible;background:none}
 #p-mer .f-top h1{text-shadow:none}
+
+/* Fordon: Vapid Buggy i lera bakom rubriken (LEO-0108, Linus valde 2026-12-08) */
+#p-fordon .f-top{--bild:url(../img/bild/leo-0108.jpg);--pos:35% 55%}
+@media(min-width:761px){#p-fordon .f-top{--pos:30% 38%}}
