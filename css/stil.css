@@ -231,6 +231,7 @@ i.ksym.b{color:var(--k)!important}
 .krundval{display:none;flex-direction:column;gap:10px;padding:0 14px 14px}
 .kbord.i-rundval .krundval{display:flex}
 .kbord.i-rundval .kverk,.kbord.i-rundval .kjournal,.kbord.i-rundval .kpanel>.kp-topp{display:none!important}
+.kpanel .krundval{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
 .rv-topp{padding:10px 0 0!important}
 .rv-mal{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .rv-mal button{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:8px;align-items:center;text-align:left;min-height:56px;padding:8px 10px;
