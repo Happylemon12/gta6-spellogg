@@ -64,7 +64,7 @@ https://happylemon12.github.io/gta6-spellogg/ (repo Happylemon12/gta6-spellogg, 
   som fil körs sidan som förut. Höj VERSION i sw.js när SKAL_FILER ändras.
 - img/v01–v16.jpg: Linus egna bilder på hans 16 fordon (från hans statistikrapport).
 - Bilddesignen (Linus godkände före/efter vid 390 px 2026-12-08, justerad samma dag): css/bilder.css och img/bild/leo-xxxx (nedskalade webbkopior ur Linus bildbank, bild-ID i filnamnet; originalen ändras inte).
-  Kartan rörs inte. Översikt: Mina planer har ny bild (LEO-0013) och Road to 100 % visar hela bilden (LEO-0003), Brian vid kartbordet (LEO-0013). 100 %: Cal på flamingon i turkos pool med ringen till vänster (LEO-0156), valvscenen i öppnade Vaults Hit (LEO-0319).
+  Kartan rörs inte. Översikt: Mina planer visar Brian vid kartbordet (LEO-0013) och Road to 100 % hela bilden med Jason och Lucia (LEO-0003). 100 %: Cal på flamingon i turkos pool med ringen till vänster (LEO-0156), valvscenen i öppnade Vaults Hit (LEO-0319).
   Mer: Raúl (LEO-0123) i sidans rubrik, Speltid med runda porträtt Jason (LEO-0224) och Lucia (LEO-0223). Fordon: Vapid Buggy i lera bakom rubriken (LEO-0108),
   garage.kort = frilagd bild med hela fordonet i kortet, garage.miljo = miljöbilden i profilen (SFB 1000 har bara sitt foto).
   Runda ikoner (34 px) före raderna i Mer › Pengar: pil upp/ner, procent, kartvyns tre ikoner och en symbol per utgiftskategori.
