@@ -304,7 +304,8 @@ body.helskarm .kbord{top:0}
 .kj-typ svg{width:12px;height:12px;flex:none}
 /* Listans markering för fordon: typikon i ring, läget som liten bricka */
 .kj-lista .km-typ{position:relative;width:30px;height:30px;background:#10141eb3;border:2px solid #d5dae6;color:#d5dae6}
-.kj-lista .km-typ>svg{width:16px;height:16px}
+.kj-lista .km-typ>i{display:grid;place-items:center}
+.kj-lista .km-typ>.ksym{width:24px;height:24px;box-shadow:none}
 .kj-lista .km-th{background:#2fd67b33}
 .km-typ b{position:absolute;right:-5px;bottom:-5px;display:grid;place-items:center;width:15px;height:15px;border-radius:50%;border:2px solid #0c1018}
 .km-typ b svg{width:9px;height:9px}
@@ -330,6 +331,9 @@ body.helskarm .kbord{top:0}
 .kpin{position:relative;display:grid;place-items:center;width:32px;height:32px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);margin:1px 0 0;
   background:#141a27;border:2.5px solid var(--acc);color:var(--ink);box-shadow:0 3px 8px #000b;box-sizing:border-box;font-style:normal;cursor:pointer}
 .kpin>svg{width:16px;height:16px;transform:rotate(45deg)}
+.kpin>i{display:grid;place-items:center;transform:rotate(45deg)}
+.kpin>.ksym{width:26px;height:26px;box-shadow:none}
+.kpin>i svg{width:18px;height:18px}
 .kpin b{position:absolute;right:-7px;top:-7px;transform:rotate(45deg);display:grid;place-items:center;width:17px;height:17px;border-radius:50%;border:2px solid #0c1018}
 .kpin b svg{width:11px;height:11px}
 .kpin-h{background:#2fd67b;border-color:#0c1018;color:#04210f}
@@ -369,9 +373,12 @@ body.helskarm .kbord{top:0}
 .bil{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;text-align:left;padding:0;color:var(--ink);font:inherit;cursor:pointer}
 .bil:hover{border-color:#56dfd088}
 .bil[aria-pressed=true]{outline:2px solid var(--acc);outline-offset:-1px}
-.bil img,.bil .ingen{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:#0c1018}
-.bil .ingen{display:grid;place-items:center;align-content:center;gap:4px;color:var(--mute);font-size:12px;padding:8px;text-align:center}
-.bil .ingen svg{width:30px;height:30px;opacity:.45;justify-self:center}
+.bil img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:#0c1018}
+/* Saknas bild: liten rund fordonsikon bredvid namnet, ingen tom bildruta */
+.ingen{flex:none;display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#0c1018;border:1px solid var(--line);color:var(--mute)}
+.ingen svg{width:21px;height:21px}
+.bil.utan{flex-direction:row;align-items:center;gap:10px;padding:10px 11px}
+.bil.utan .tx{padding:0;min-width:0}
 .bil .tx{display:block;padding:9px 11px 11px}
 .bil h3{font-size:16px;letter-spacing:.02em}
 .bil .tx small{display:block;font-size:12px;color:var(--mute);margin-top:2px}
@@ -381,13 +388,15 @@ body.helskarm .kbord{top:0}
 .fgrupp:first-child{margin-top:0}
 .fprofil{position:sticky;top:22px}
 .fprofil img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:var(--rs)}
-.fprofil .ingen{display:grid;place-items:center;aspect-ratio:16/10;border-radius:var(--rs);background:#0c1018;color:var(--mute);font-size:13px;text-align:center;padding:12px}
+.fprofil img.live{width:auto;max-width:100%;height:auto;aspect-ratio:16/9;margin:0 auto}
 .fprofil h2{font-size:22px;margin-top:12px;text-transform:none;letter-spacing:.03em}
+.fprofil h2.med-ikon{display:flex;align-items:center;gap:10px;margin-top:0}
 .fprofil dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;font-size:14px;margin:12px 0}
 .fprofil dt{color:var(--mute)}.fprofil dd{margin:0}
 .fprofil .stang{float:right;margin:0 0 8px 8px}
 .widget{border:1px dashed var(--line);border-radius:var(--rs);padding:12px;margin-top:12px;font-size:13px;color:var(--mute)}
-.widget iframe{display:block;width:100%;height:560px;border:0;border-radius:var(--rs);background:#0c1018;margin-top:10px}
+.widget iframe{display:block;width:100%;height:0;border:0;border-radius:var(--rs);margin-top:10px}
+.widget iframe.vantar{visibility:hidden;margin-top:0}
 
 /* ---------- Rader (Mer och katalog) ---------- */
 .m-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;align-items:start}
@@ -555,4 +564,5 @@ body.helskarm .kbord{top:0}
 .kgt-kort{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 2px}
 .kgt-kort button{min-height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--acc);background:#56dfd01a;color:var(--acc);font:600 12px/1 Inter,system-ui,sans-serif;cursor:pointer}
 .kgt-kort a{font-size:11px;color:var(--mute)}
-.kgt-ram{display:block;width:100%;height:340px;border:0;border-radius:10px;background:#0c1018}
+.kgt-ram{display:block;width:100%;height:0;border:0;border-radius:10px}
+.kgt-ram.vantar{visibility:hidden}

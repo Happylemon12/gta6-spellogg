@@ -3,35 +3,37 @@
 Appens och kodens status: grenar, PR, funktioner och öppna kodbeslut. Regler: `CLAUDE.md`.
 Här står inget privat: inga lokala sökvägar, inga bilder och ingen research. Det privata arbetsmaterialet har en egen statusfil hos Linus, utanför repot.
 
-Senast uppdaterad: 2026-12-08, på grenen `claude/project-thread-jnjhf2`. Grenarna är avlästa efter `git fetch` och PR-läget från GitHubs öppna API samma dag.
+Senast uppdaterad: 2026-12-08, på grenen `claude/fordonsbilder`. Grenarna är avlästa efter `git fetch` och PR-läget med `gh` samma dag.
 
 ## 1. Publicerat
 
-- `main` (GitHub Pages): LEONIDA 2.0.0, merge `5094e684` (PR 3), 2026-12-02. Fem flikar: Översikt, 100 %, Karta, Fordon, Mer.
+- `main` (GitHub Pages): merge `977a3843` (PR 10), 2026-12-08. Innehåller PR 4–10: kartan med GTADB day, GTA-stilen, mobilkartan med jaktrunda, Mina nålar, appen med flamingoikonerna och bilddesignen ur bildbanken. Sidan anger version 2.1.0.
 
 ## 2. Grenar och PR
 
-Allt arbete efter `main` ligger i en kedja där varje gren innehåller de föregående. Ingen gren ligger efter `main`.
+| PR | Gren | Läge | Innehåll |
+|---|---|---|---|
+| 1, 3 | `putsa-bilder-karta-grafer`, `leonida-2` | Sammanslagna 2026-12-02 | LEONIDA 2.0.0 |
+| 4–10 | `claude/project-thread-...` | Sammanslagna 2026-12-08 | Se avsnitt 1 |
+| 2 | `journal` | Öppen, går mot `putsa-bilder-karta-grafer` | Allt i den finns redan i `main` |
+| – | `claude/fordonsbilder` | **Lokal, inte pushad.** Bygger på `main` (`977a3843`) | Fordonsbilder, se avsnitt 3 |
 
-| PR | Gren | Topp | Commits efter `main` | PR-läge | Innehåll |
-|---|---|---|---|---|---|
-| 4 | `claude/project-thread-b3yqm5` | `6ae8b7d2` | 10 | Öppen, utkast | Kartan: GTADB day som standardunderlag, lagerlista, nålar med ikoner, fordonstyp, GTA Towns kort i inforutan |
-| 5 | `claude/project-thread-18lwlp` | `9e9c23a2` | 15 | Öppen, utkast | GTA-stilen (`css/konst.css`, `img/konst/`), ikoner på Mina planer, antal platser i stället för påhittad sällsynthet |
-| 6 | `claude/project-thread-0x6527` | `c9ecc1cf` | 31 | Öppen | LEONIDA 2.1: PR 4, PR 5 och designtråden samlat. Färgade ikonbrickor, liten text borttagen, källor under info-ikonen i sidfoten, GTA Towns kort direkt i fordonsprofilen |
-| 7 | `claude/project-thread-z2abel` | `08d875a1` | 36 | Öppen | LEONIDA 2.2: mobilkartan med vänsterpanel, jaktrunda, egna symboler, vibration |
-| 8 | `claude/project-thread-bh533u` | `6f3561e5` | 40 | Öppen | LEONIDA 2.3: Mina nålar (egna kartnålar, `js/egna.js`). Senaste commit: flärpen på mobilkartan sitter en tredjedel ner |
-| 9 | `claude/project-thread-mxgc36` | `3f6c5fb7` och commiten med den här filen | 44 | Öppen | LEONIDA 2.4: installerbar som app (`manifest.webmanifest`, `sw.js`, `img/app/`), och nya appikoner |
-| – | `claude/project-thread-jnjhf2` | commiten med den här filen | 45 | Ny PR (Linus bad om den 2026-12-08) | Bilddesignen som Linus godkände 2026-12-08: bilder ur bildbanken på 100 %, Fordon och Mer, Översikt och kartan orörda (`css/bilder.css`, `img/bild/`). **Längst fram, bygger på PR 9 och innehåller allt ovan** |
-
-- PR 4–9 går mot `main`. PR 1 och PR 3 är sammanslagna.
-- De två senaste commitsen på `mxgc36` (appikonerna och den här filen) gjordes lokalt 2026-12-06. De är pushade: PR 9 står på `26e42021` (avläst 2026-12-08).
-- PR 2 (`journal`) är öppen och går mot `putsa-bilder-karta-grafer`, inte mot `main`. Allt i den finns redan i `main`.
-- `ombyggnad`, `leonida-2`, `journal` och `putsa-bilder-karta-grafer` ligger helt i `main` och innehåller inget opublicerat. `ombyggnad` ligger 14 commits efter `main` och har ingen PR.
+- `ombyggnad`, `leonida-2`, `journal` och `putsa-bilder-karta-grafer` innehåller inget opublicerat.
 
 ## 3. Funktioner efter main
 
+- **Fordonsbilder (`claude/fordonsbilder`, 2026-12-08, inte pushad):**
+  - Saknas bild visas en liten rund ikon (bil, motorcykel, flyg) i stället för en tom bildruta, i listkort och profil. Det är en tillfällig lösning tills fordonet har en bild.
+  - Jaktlistans poster kan ha `kort`, `miljo` och `bild` som garaget, och dessutom `ogm` (id på en skärmbild i Open GTA 6 Map, hämtas live) och `ogmProfil`. Fyra poster har `ogm` (Linus 2026-12-08); 17 av 21 saknar bild. Carbonizzare S visar ikon, eftersom källans bild visar grundmodellen.
+  - En bild som inte går att hämta byts mot nästa i turordningen (kort → foto → live-bild) och till sist mot ikonen. Gäller även felaktiga sökvägar till lokala bilder.
+  - GTA Towns kort, i fordonsprofilen och i kartans inforuta: ramen är dold tills kortet har svarat med sin höjd (`gtatown:size`). I profilen får den kortets höjd, på kartan högst 340 px som förut.
+  - Källor i profilen är ikoner som går att trycka på: GTA Towns sida, bildens källa hos Open GTA 6 Map och GTA Wiki. Textraden om gta.wiki och noten om att GTA Town saknar bild är borttagna.
+  - Slutgranskning 2026-12-08: av `data/spellogg.js` är bara jaktlistans bildfält och noter ändrade; garage, statistik och övriga 21 delar är identiska med `main`. Översikt, 100 %, Mer, garaget och journalen efter en bock på kartan ger samma resultat på `main` och på grenen (huvudlös Edge, tomma testprofiler). Ingen kod som läser eller skriver lagring är ändrad.
+  - Nya bilder läggs till enbart i data (`kort`, `miljo`, `bild`), utan kodändring. Kontrollerat med en testfil.
+  - Kontrollerat i huvudlös Edge: jaktlistan och alla 21 profiler vid 390 px, ingen sidledsscroll på 390, 768, 1280 och 1920 px, inga konsolfel, påhittade trasiga bildlänkar, och kartans bilkort på 1280 och 390 px. Inte provat på Linus Samsung.
+
 - **Mina nålar (PR 8):** enligt statusfilen 2026-12-04 är 28 automatiska tester godkända och ingen sidledsscroll finns på 390, 768, 1280 och 1920 px. Inte provat på Linus Samsung.
-- **Appen (PR 9):** går att installera på Samsung först när den ligger på `main`.
+- **Appen (PR 9):** ligger på `main` sedan 2026-12-08. Installationen från den riktiga sajten är inte provad på Linus Samsung.
 - **Appikoner (2026-12-06, `3f6c5fb7`):** Linus egna ikoner med flamingo-klistermärket i `img/app/`. `favicon.ico` (16, 32, 48) och `favicon-16.png`/`favicon-32.png` visar flamingons huvud. `apple-touch-icon.png` (180), `ikon-192.png` och `ikon-512.png` visar hela motivet. Manifestet har bara `purpose` "any", och `ikon-maskable-512.png` är borttagen. `sw.js` har `VERSION` `leonida-app-2`. Kontrollerat lokalt i 390 och 1280 px: manifestet laddas utan fel, inga 404 och inga konsolfel på de fem flikarna. Inte provat på Linus Samsung.
 - **Inte byggt:** anteckningar på kartans vanliga punkter (ändrar inforutan, fråga först).
 - **Inte påbörjat:** GTA Towns datafiler vid körning (fordonscentral), Road to 100 %, 3D-karta.
@@ -47,7 +49,7 @@ Allt arbete efter `main` ligger i en kedja där varje gren innehåller de föreg
 
 ## 5. Öppna kodbeslut för Linus
 
-1. **Slå ihop arbetet efter main.** PR 9 innehåller PR 4–8. Titta på förhandslänken och skärmbilderna först. Därefter stängs de PR som blir över (PR 2, PR 4 och PR 5 är redan överspelade).
+1. **Fordonsbilderna:** push och sammanslagning av `claude/fordonsbilder`, och vilka bilder jaktlistans övriga 17 fordon ska få. Publiceringen avvaktar Linus granskning.
 2. **WebP för GTADB day,** och i så fall vilken kvalitet. Se avsnitt 6.
 3. **Se kartan i Linus egen webbläsare.** Den är bara kontrollerad i molnet med Leaflet från npm, eftersom cdnjs var spärrat där.
 4. **GTA Towns datafiler vid körning.** Beslutet säger att källan visas som ikon. Om en ikon uppfyller datalicensens krav på källänk är inte besvarat, så datafilerna hämtas inte förrän det är klart. Widgeten med GTA Towns egen källänk används under tiden.
@@ -62,6 +64,6 @@ Allt arbete efter `main` ligger i en kedja där varje gren innehåller de föreg
 ## 7. Kända avvikelser
 
 - **Klockor:** Open GTA 6 Map har 41 klockpunkter (id 001–043, 026 och 037 saknas), kontrollerat 2026-12-03. Spelet säger 4 / 34 (avläst). Det är två olika mått och visas var för sig.
-- **Versionsnummer:** sidan och `CLAUDE.md` anger version 2.1.0, medan PR-titlarna säger 2.1 till 2.4. Numret är inte uppräknat; Linus avgör vilket som gäller.
+- **Versionsnummer:** `main` visar 2.1.0, fast PR 6–10 hette LEONIDA 2.1 till 2.5 (numret på sidan räknades aldrig upp). Fordonsbilderna är nästa godkända implementation och sätter sidan till 2.6.0 (Linus 2026-12-08). `VERSION` i `sw.js` är oförändrad (`leonida-app-3`): listan `SKAL_FILER` är inte ändrad, och ett nytt namn skulle tömma de sparade kartbitarna.
 - **`CLAUDE.md` under Källor** nämner en lokal sökväg till Linus statistikfil. Den hör inte hemma i repot och bör bytas mot "Linus avläsningar i spelet".
 - `main` och `ombyggnad` saknar `.gitignore`.

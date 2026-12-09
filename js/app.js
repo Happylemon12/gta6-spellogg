@@ -252,15 +252,52 @@
   // Samma modell kan stå både i garaget och på jaktlistan (Karin Contender), så nyckeln bär listans namn: "garage:slug" eller "jakt:slug".
   var slugFor = function (f, i) { return (f.gtaTown && f.gtaTown.slug) || f.slug || ("nr" + i); };
   var nyckel = function (f, i, typ) { return typ + ":" + slugFor(f, i); };
+  // Saknas bild visas en liten ikon efter fordonsslag, aldrig en tom bildruta (Linus 2026-12-08).
+  var IKON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  function fordonsIkon(f) {
+    return '<span class="ingen">' + (f.slag === "Flyg" ? IKON_SVG + PI._flyg + "</svg>" : /bobber|sfb/i.test(f.namn) ? IKON_SVG + PI._mc + "</svg>" : BIL) + "</span>";
+  }
+  // ogm = id på en skärmbild i Open GTA 6 Map (CC BY 4.0). Hämtas live som på kartan, kopieras aldrig in. Går den inte att ladda visas ikonen.
+  var OGM_BILD = "https://fbritoferreira.github.io/gta6/screenshots/";
+  var OGM_SIDA = "https://fbritoferreira.github.io/gta6/l/";
+  var WIKI_SIDA = "https://gta.wiki/w/";
+  // Bilderna i turordning. plats "kort": frilagd kortbild → foto → live-bild. plats "profil": miljöbild → foto → live-bild (om ogmProfil).
+  function bildval(f, plats) {
+    var v = [];
+    if (plats === "kort") { if (f.kort) v.push(["fri", f.kort]); }
+    else if (f.miljo) v.push(["miljo", f.miljo]);
+    if (f.bild) v.push(["", f.bild]);
+    if (f.ogm && (plats === "kort" || f.ogmProfil)) v.push(["live", OGM_BILD + encodeURIComponent(f.ogm) + ".webp"]);
+    return v;
+  }
+  function bildHtml(f, plats, n) {
+    var b = bildval(f, plats)[n];
+    if (!b) return "";
+    return "<img" + (b[0] ? ' class="' + b[0] + '"' : "") + ' src="' + esc(b[1]) + '" alt="' + esc(f.namn) + '" data-plats="' + plats + '" data-n="' + n + '"' +
+      (plats === "kort" ? ' loading="lazy"' : "") + (!b[0] && f.bildFokus ? ' style="object-position:' + esc(f.bildFokus) + '"' : "") + ">";
+  }
+  // En bild som inte går att hämta (fel sökväg till en lokal bild, eller en live-bild som saknas) byts mot nästa i turordningen.
+  // Finns ingen kvar visas ikonen. Aldrig en trasig bild eller en tom ruta.
+  function bildFel(e) {
+    var img = e.target;
+    if (!img || img.tagName !== "IMG" || !img.hasAttribute("data-n")) return;
+    var kort = img.closest(".bil"), v = hittaFordon(kort ? kort.getAttribute("data-bil") : F.vald);
+    if (!v) { img.remove(); return; }
+    var nasta = bildHtml(v.f, img.getAttribute("data-plats"), Number(img.getAttribute("data-n")) + 1);
+    if (nasta) { img.outerHTML = nasta; return; }
+    if (kort) { kort.classList.add("utan"); img.outerHTML = fordonsIkon(v.f); return; }
+    var h = $("fProfil").querySelector("h2");
+    img.remove();
+    if (h && !h.classList.contains("med-ikon")) { h.classList.add("med-ikon"); h.insertAdjacentHTML("afterbegin", fordonsIkon(v.f)); }
+  }
   function bilKort(f, i, typ) {
     var id = nyckel(f, i, typ);
-    var bild = f.kort ? '<img class="fri" src="' + esc(f.kort) + '" alt="' + esc(f.namn) + '" loading="lazy">'
-      : f.bild ? '<img src="' + esc(f.bild) + '" alt="' + esc(f.namn) + '" loading="lazy"' + (f.bildFokus ? ' style="object-position:' + esc(f.bildFokus) + '"' : "") + ">"
-      : '<span class="ingen">' + BIL + "<span>Ingen egen bild än</span></span>";
+    var utan = !bildval(f, "kort").length;
+    var bild = utan ? fordonsIkon(f) : bildHtml(f, "kort", 0);
     var under = typ === "garage" ? esc(f.typ) + (f.marke ? " · " + esc(f.marke) : "")
       : esc(f.slag) + (f.wiki ? " · " + esc(f.wiki) : "");
     var st = typ === "jakt" ? '<span class="st' + (f.hittad ? " hittad" : "") + '">' + esc(f.hittad ? "Hittad" : STATUS[f.status] || "") + "</span>" : "";
-    return '<button type="button" class="bil" data-bil="' + esc(id) + '" aria-pressed="' + (F.vald === id) + '">' + bild +
+    return '<button type="button" class="bil' + (utan ? " utan" : "") + '" data-bil="' + esc(id) + '" aria-pressed="' + (F.vald === id) + '">' + bild +
       '<span class="tx"><h3>' + esc(f.namn) + "</h3><small>" + under + "</small>" + st + "</span></button>";
   }
   function renderFordon() {
@@ -272,8 +309,14 @@
     if (F.lista === "garage") {
       yta.innerHTML = '<div class="fk">' + S.garage.map(function (f, i) { return bilKort(f, i, "garage"); }).join("") + "</div>";
     } else if (F.lista === "jakt") {
-      yta.innerHTML = '<div class="fgrupp">Fordon</div><div class="fk">' + S.jakt.fordon.map(function (f, i) { f.slag = "Fordon"; return bilKort(f, i, "jakt"); }).join("") + "</div>" +
-        '<div class="fgrupp">Flyg</div><div class="fk">' + S.jakt.flygplan.map(function (f, i) { f.slag = "Flyg"; return bilKort(f, 100 + i, "jakt"); }).join("") + "</div>";
+      // Kort med bild först i varje grupp, så att raderna blir jämna. Ordningen i data och fordonens nycklar ändras inte.
+      var grupp = function (lista, slag, bas) {
+        var med = [], utan = [];
+        lista.forEach(function (f, i) { f.slag = slag; (bildval(f, "kort").length ? med : utan).push(bilKort(f, bas + i, "jakt")); });
+        return med.concat(utan).join("");
+      };
+      yta.innerHTML = '<div class="fgrupp">Fordon</div><div class="fk">' + grupp(S.jakt.fordon, "Fordon", 0) + "</div>" +
+        '<div class="fgrupp">Flyg</div><div class="fk">' + grupp(S.jakt.flygplan, "Flyg", 100) + "</div>";
     } else {
       var kat = S.fordonskatalogen;
       var rad = function (k, ik) {
@@ -291,8 +334,8 @@
   function hittaFordon(id) {
     var alla = [];
     S.garage.forEach(function (f, i) { alla.push({ f: f, typ: "garage", id: nyckel(f, i, "garage"), slug: slugFor(f, i) }); });
-    S.jakt.fordon.forEach(function (f, i) { alla.push({ f: f, typ: "jakt", id: nyckel(f, i, "jakt"), slug: slugFor(f, i) }); });
-    S.jakt.flygplan.forEach(function (f, i) { alla.push({ f: f, typ: "jakt", id: nyckel(f, 100 + i, "jakt"), slug: slugFor(f, 100 + i) }); });
+    S.jakt.fordon.forEach(function (f, i) { f.slag = "Fordon"; alla.push({ f: f, typ: "jakt", id: nyckel(f, i, "jakt"), slug: slugFor(f, i) }); });
+    S.jakt.flygplan.forEach(function (f, i) { f.slag = "Flyg"; alla.push({ f: f, typ: "jakt", id: nyckel(f, 100 + i, "jakt"), slug: slugFor(f, 100 + i) }); });
     return alla.filter(function (x) { return x.id === id; })[0] || alla.filter(function (x) { return x.slug === id; })[0] || null;
   }
   var SOM_FIL = location.protocol === "file:";
@@ -301,6 +344,18 @@
     $("fYta").parentNode.classList.toggle("utan", !v);
     if (!v) { p.hidden = true; p.innerHTML = ""; return; }
     var f = v.f, g = f.gtaTown;
+    var harBild = bildval(f, "profil").length > 0;
+    // Källor bara som ikoner som går att trycka på: GTA Towns kort och sida, bildens källa och GTA Wiki.
+    var IK = function (d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>"; };
+    var lank = function (url, namn, d) { return '<a href="' + esc(url) + '" target="_blank" rel="noopener" class="ik-lank" aria-label="' + esc(namn) + '" title="' + esc(namn) + '">' + IK(d) + "</a>"; };
+    var kallor = [];
+    if (g) kallor.push('<button type="button" class="ik-lank" data-widget="' + esc(g.slug) + '" aria-label="Visa GTA Towns kort" title="Visa GTA Towns kort"' + (SOM_FIL ? " hidden" : "") + ">" +
+      IK('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18M4.500 7.500h15M4.500 16.500h15"/>') + "</button>",
+      lank(S.gtaTown.sida + encodeURIComponent(g.slug), "Öppna på gtatown.com", '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/>'));
+    if (f.ogm) kallor.push(lank(OGM_SIDA + encodeURIComponent(String(f.ogm).replace(/^gta6-/, "")) + "/", "Bildens källa: Open GTA 6 Map",
+      '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.500" cy="10" r="1.500"/><path d="M21 16l-5-5-8 8"/>'));
+    if (f.wiki) kallor.push(lank(WIKI_SIDA + encodeURIComponent(String(f.wiki).replace(/ /g, "_")), "GTA Wiki: " + f.wiki,
+      '<path d="M4 5.500A2.500 2.500 0 016.500 3H20v15H6.500A2.500 2.500 0 004 20.500zM4 20.500A2.500 2.500 0 006.500 23H20M8 7.500h8M8 11.500h6"/>'));
     var rader = [];
     if (g) rader.push(["Modell", esc(g.namn) + (g.not ? " (" + esc(g.not) + ")" : "")]);
     if (v.typ === "garage") {
@@ -309,17 +364,12 @@
       rader.push(["Garage", '<span class="ph">Inte avläst än</span>']);
     } else {
       rader.push(["Slag", esc(f.slag)], ["Status", esc(f.hittad ? "Hittad" : STATUS[f.status] || "")]);
-      if (f.wiki) rader.push(["gta.wiki", "listar " + esc(f.wiki) + " i GTA VI"]);
     }
     p.innerHTML = '<button type="button" class="ik stang" data-stang aria-label="Stäng profilen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
-      (f.miljo ? '<img class="miljo" src="' + esc(f.miljo) + '" alt="' + esc(f.namn) + '">'
-        : f.bild ? '<img src="' + esc(f.bild) + '" alt="' + esc(f.namn) + '"' + (f.bildFokus ? ' style="object-position:' + esc(f.bildFokus) + '"' : "") + ">" : '<div class="ingen">Ingen egen bild än. Rockstars bilder lägger vi inte in.</div>') +
-      "<h2>" + esc(f.namn) + "</h2>" +
+      bildHtml(f, "profil", 0) +
+      '<h2' + (harBild ? "" : ' class="med-ikon"') + ">" + (harBild ? "" : fordonsIkon(f)) + "<span>" + esc(f.namn) + "</span></h2>" +
       "<dl>" + rader.map(function (r) { return "<dt>" + r[0] + "</dt><dd>" + r[1] + "</dd>"; }).join("") + "</dl>" +
-      (g ? '<div class="widget">' +
-        '<div class="kv-rad"><button type="button" class="ik-lank" data-widget="' + esc(g.slug) + '" aria-label="Visa GTA Towns kort" title="Visa GTA Towns kort"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18M4.500 7.500h15M4.500 16.500h15"/></svg></button>' +
-        '<a href="' + esc(S.gtaTown.sida + encodeURIComponent(g.slug)) + '" target="_blank" rel="noopener" class="ik-lank" aria-label="Öppna på gtatown.com" title="Öppna på gtatown.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg></a></div><div data-ruta></div></div>'
-        : "");
+      (kallor.length ? '<div class="widget"><div class="kv-rad">' + kallor.join("") + "</div><div data-ruta></div></div>" : "");
     p.hidden = false;
     // Linus 2026-12-03: stats ska synas direkt. GTA Towns kort laddas när profilen öppnas (inte från fil, där inbäddning inte tillåts).
     var wb = p.querySelector("button[data-widget]");
@@ -350,15 +400,33 @@
     var w = e.target.closest("button[data-widget]");
     if (!w) return;
     var ruta = $("fProfil").querySelector("[data-ruta]");
-    if (SOM_FIL) { ruta.innerHTML = '<p class="kalla">Kortet visas när sidan öppnas på webben. GTA Town tillåter inte inbäddning från en fil.</p>'; return; }
+    // Kortet tar ingen plats förrän det har laddat och själv sagt hur högt det är (meddelandet "gtatown:size").
+    // Laddar det aldrig syns ingenting: ingen tom svart ruta. Länken till GTA Town ligger kvar bredvid.
+    // Har ramen laddat men kortet inte sagt sin höjd (om GTA Town ändrar sitt meddelande) visas den i den gamla fasta höjden.
     var f = document.createElement("iframe");
+    f.className = "vantar";
     f.src = S.gtaTown.kort + encodeURIComponent(w.getAttribute("data-widget"));
     f.title = "GTA Towns fordonskort";
-    f.loading = "lazy";
+    f.addEventListener("load", function () {
+      setTimeout(function () { if (f.classList.contains("vantar") && f.isConnected) { f.style.height = "560px"; f.classList.remove("vantar"); } }, 2500);
+    });
     ruta.innerHTML = "";
     ruta.appendChild(f);
     w.remove();
+    GT.ram = f;
   });
+  var GT = { ram: null };
+  var GT_URSPRUNG = S.gtaTown.kort.replace(/^(https?:\/\/[^\/]+).*$/, "$1");
+  window.addEventListener("message", function (e) {
+    var f = GT.ram, d = e.data;
+    if (!f || e.source !== f.contentWindow || e.origin !== GT_URSPRUNG) return;
+    if (!d || d.type !== "gtatown:size" || !(d.h > 0)) return;
+    f.style.height = Math.ceil(d.h) + "px";
+    f.classList.remove("vantar");
+  });
+  // Felhändelser från bilder bubblar inte, därför capture.
+  $("fYta").addEventListener("error", bildFel, true);
+  $("fProfil").addEventListener("error", bildFel, true);
 
   /* ---------- Mer ---------- */
   function staplar(rader) {
@@ -479,7 +547,7 @@
   $("fot").innerHTML = '<details class="finfo"><summary aria-label="Källor" title="Källor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.500v.100"/></svg></summary><p></p></details>';
   $("fot").querySelector("p").textContent = "Statistik avläst i spelet " + S.meta.avlast + " (build " + S.meta.build + "). Fordonsbilderna är mina egna skärmbilder. " +
     "Jaktlistan är saker jag letar efter, inte bekräftade fakta. Konst och karaktärsbilder: © Rockstar Games (rockstargames.com/VI/media). " +
-    "Karta: Leaflet. Kartbilder: GTADB day, GTA VI Map Tiles (gtadb.org och bidragsgivare), CC BY 4.0. Punkter: Open GTA 6 Map (fbritoferreira), CC BY 4.0. Version " + S.meta.sidversion + ".";
+    "Karta: Leaflet. Kartbilder: GTADB day, GTA VI Map Tiles (gtadb.org och bidragsgivare), CC BY 4.0. Punkter och jaktlistans skärmbilder: Open GTA 6 Map (fbritoferreira), CC BY 4.0. Version " + S.meta.sidversion + ".";
   renderOversikt();
   renderHundraSid();
   renderHundraLista();

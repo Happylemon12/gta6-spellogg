@@ -1,6 +1,6 @@
-/* Egna kategorisymboler för kartans lagerlista, jaktrundan och statistikens brickor.
+/* Egna kategorisymboler för kartans lagerlista, nålar, jaktrundan och statistikens brickor.
    Ritade för den här sidan (inga kopierade ikoner). GTA6MAP.IO användes bara som stilreferens: färgad rund bricka,
-   tydlig siluett som känns igen utan att läsa. Kartans nålar använder fortfarande js/ikoner.js och ändras inte.
+   tydlig siluett som känns igen utan att läsa.
    Varje post: f = brickans färg, d = SVG-innehåll i en 24×24-ruta. Linjer ritas med currentColor (mörk på brickan),
    fyllda delar har fill="currentColor". */
 (function () {

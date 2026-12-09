@@ -27,7 +27,7 @@ https://happylemon12.github.io/gta6-spellogg/ (repo Happylemon12/gta6-spellogg, 
 
 ## Struktur
 
-- Fem flikar (version 2.1.0, LEONIDA): Översikt (#oversikt), 100 % (#hundra?krav=id), Karta (#karta?lager=id), Fordon (#fordon?modell=slug),
+- Fem flikar (version 2.6.0, LEONIDA): Översikt (#oversikt), 100 % (#hundra?krav=id), Karta (#karta?lager=id), Fordon (#fordon?modell=slug),
   Mer (#mer?del=eko|stat|inst). Gamla adresser fungerar: #gor/#logg → Översikt, #framsteg → 100 %, #garage → Fordon.
 - 100 %: de 35 kraven i kategorier med vikt. Vikterna (summa 100) kommer från guider och ger 71,4992 % mot spelets 71,5 %; märks som slutsats.
 - Mer › Inställningar: backup (spara, läs in med förhandsvisning) och nollställning av en kartkategori. Logiken ligger i karta.js (KARTA.sparaBackup, lasBackup, nollstall).
@@ -95,6 +95,12 @@ https://happylemon12.github.io/gta6-spellogg/ (repo Happylemon12/gta6-spellogg, 
 - Kartans fordon visar "N platser": hur många fordonspunkter i Open GTA 6 Map som har samma modell, räknat när datan hämtas.
   Färgen på nål, listring och bricka följer antalet (Linus ville ha tillbaka färgerna 2026-12-03): 1 plats rosa, 2–3 guld, fler neutral.
   Bara färg och antal, aldrig orden Mycket ovanlig / Ovanlig / Vanlig: spelet har ingen sådan rankning. Omatchade och bara familj får inget antal.
+- Fordonsbilder (Linus 2026-12-08): ingen tom bildruta någonstans. Saknas bild visas en liten rund ikon, bara som tillfällig lösning. Jaktlistans poster kan ha kort, miljo och bild som garaget,
+  och ogm = id på en skärmbild i Open GTA 6 Map (hämtas live, kopieras inte in; ogmProfil = visas också i profilen). Bilden ska visa exakt rätt variant. En bild som inte går att hämta byts mot nästa
+  (kort → foto → live-bild → ikon). GTA Towns ram, i profilen och i kartans inforuta, är dold tills kortet har svarat med sin höjd (gtatown:size); på kartan högst 340 px.
+  Källor i profilen är ikoner som går att trycka på (GTA Town, Open GTA 6 Map, GTA Wiki), aldrig text.
+  Så får ett fordon på jaktlistan bild senare, utan kodändring: lägg kort (frilagd, img/bild/leo-xxxx.webp) och miljo (img/bild/leo-xxxx.jpg) på posten i data/spellogg.js, precis som i garaget, och ta bort ogm om posten har det.
+  Bara kort ger bild i listan och ikon i profilen; bara bild (ett foto) visas på båda ställena. Kontrollerat med en testfil 2026-12-08.
 - Fordonskort: GTA Towns widget, iframe https://gtatown.com/embed/w/vehicle/<slug>. I garaget och på jaktlistan laddas det direkt när ett fordon öppnas (Linus 2026-12-03); på kartan först när han trycker. Krav: GTA Towns källänk ska synas.
   På kartans fordon: knappen "Visa bilkort med bild" i inforutan. Adressnamnen står i data/gtatown-fordon.js (ur GTA Towns öppna sitemap, läst 2026-12-02);
   bara exakta namnträffar får knappen. Bilden kommer från GTA Towns widget, aldrig kopierad.

@@ -50,7 +50,7 @@
   var EGEN = { lank: "egna", namn: "Mina nålar", kind: "egen" };
   var flikMed = function (lank) { return lank === "egna" ? EGEN : S.kartflikar.filter(function (x) { return x.lank === lank; })[0]; };
 
-  var K = { map: null, startad: false, data: null, laddar: null, distrikt: [], punkter: {}, markorer: {}, flik: null,
+  var K = { map: null, startad: false, data: null, laddar: null, distrikt: [], punkter: {}, markorer: {}, gtHojd: {}, flik: null,
             visa: "alla", karta: "gtadb", aktiva: {}, index: {}, husPa: false, valt: null, sok: "", tiles: null, lager: null, popup: null, lagring: true, flytt: null,
             namn: true, namnData: null, namnLager: null, granser: null, hus: null, husData: null };
 
@@ -196,16 +196,23 @@
     return K.laddar;
   }
 
-  /* ---------- Markörer: en nål med kategorins ikon. Okänd = mörk med turkos kant, hittad = grön med bock,
-     ej hittad = röd med kryss. Nålens spets pekar på platsen. ---------- */
+  /* ---------- Markörer: kategorins symbol, med bock för hittad och kryss för ej hittad.
+     Nålens spets pekar på platsen. ---------- */
   var KRYSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>';
-  var ikonNamn = function (f) { return f.lank === "klockor" ? "watch" : f.lank === "wyman" ? "vehicle" : f.kind; };
+  function kartSymbol(f) {
+    var symbol = window.katSymbol && window.katSymbol(f.lank);
+    if (symbol) return symbol;
+    var ikoner = window.KARTIKONER || {};
+    return '<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      (ikoner[f.kind] || ikoner.other || "") + "</svg></i>";
+  }
+  function lageSymbol(l) {
+    return l === "h" ? "<b>" + BOCK + "</b>" : l === "e" ? "<b>" + KRYSS + "</b>" : "";
+  }
   function ikon(l, f, p) {
-    var IK = window.KARTIKONER || {};
-    var rit = (p && p.ftyp && IK[p.ftyp.ikon]) || IK[ikonNamn(f || K.flik || {})] || IK.other || "";
     return L.divIcon({ className: "", iconSize: [32, 40], iconAnchor: [16, 39],
-      html: '<span class="kpin kpin-' + l + (p && p.sallsynt > 1 ? " kpin-r" + p.sallsynt : "") + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-        rit + "</svg>" + (l === "h" ? "<b>" + BOCK + "</b>" : l === "e" ? "<b>" + KRYSS + "</b>" : "") + "</span>" });
+      html: '<span class="kpin kpin-' + l + (p.sallsynt > 1 ? " kpin-r" + p.sallsynt : "") + '">' +
+        kartSymbol(f) + lageSymbol(l) + "</span>" });
   }
   // Skärmbild från Open GTA 6 Map (hämtas därifrån när kortet öppnas). Saknas den, eller går den inte att hämta, visas ingen bild.
   function bild(p) {
@@ -223,8 +230,9 @@
       '<div class="kval" role="group" aria-label="Välj läge">' + ["h", "e", "o"].map(function (x) {
         return '<button type="button" data-lage="' + x + '" data-pid="' + esc(p.id) + '" aria-pressed="' + (x === l) + '">' + LAGE[x] + "</button>";
       }).join("") + "</div>" +
-      (p.gt ? '<div class="kgt-kort">' + (K.gtOppen === p.id ? '<iframe class="kgt-ram" src="https://gtatown.com/embed/w/vehicle/' + encodeURIComponent(p.gt) +
-          '" title="Bilkort från GTA Town" loading="lazy"></iframe>' : '<button type="button" data-gtkort="' + esc(p.id) + '">Visa bilkort med bild</button>') + "</div>" : "") +
+      // Ramen tar ingen plats förrän GTA Towns kort har laddat och sagt sin höjd (se visaRam): ingen tom mörk ruta. Är höjden redan känd för punkten ritas ramen direkt i den höjden.
+      (p.gt ? '<div class="kgt-kort">' + (K.gtOppen === p.id ? '<iframe class="kgt-ram' + (K.gtHojd[p.id] ? '" style="height:' + K.gtHojd[p.id] + 'px' : " vantar") + '" data-pid="' + esc(p.id) + '" src="https://gtatown.com/embed/w/vehicle/' + encodeURIComponent(p.gt) +
+          '" title="Bilkort från GTA Town"></iframe>' : '<button type="button" data-gtkort="' + esc(p.id) + '">Visa bilkort med bild</button>') + "</div>" : "") +
       (p.status ? "<p>" + esc(p.status) + "</p>" : "") +
       (p.delar.length ? "<ul>" + p.delar.map(function (d) { return "<li>" + esc(d) + "</li>"; }).join("") + "</ul>" : "") +
       (p.desc ? '<p class="kd">' + esc(p.desc) + "</p>" : "") +
@@ -361,10 +369,6 @@
     $("kBytNamn").textContent = f.namn;
   }
   /* ---------- Lagerlistan: en rad per kategori med kryssruta, ikon, antal och pil in till platserna ---------- */
-  var svgIkon = function (f) {
-    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-      ((window.KARTIKONER || {})[ikonNamn(f)] || "") + "</svg>";
-  };
   var PIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
   function flikknappar() {
     $("kKat").innerHTML = '<div class="klag klag-egen" data-rad="egna">' +
@@ -373,7 +377,7 @@
       S.kartflikar.map(function (f) {
       return '<div class="klag" data-rad="' + esc(f.lank) + '">' +
         '<button type="button" class="klag-ruta" data-vaxla="' + esc(f.lank) + '" aria-pressed="false" aria-label="Visa ' + esc(f.namn) + ' på kartan">' + BOCK + "</button>" +
-        '<button type="button" class="klag-namn" data-lank="' + esc(f.lank) + '">' + (window.katSymbol && window.katSymbol(f.lank) || "<i>" + svgIkon(f) + "</i>") + "<span>" + esc(f.namn) + "</span><small></small>" + PIL + "</button></div>";
+        '<button type="button" class="klag-namn" data-lank="' + esc(f.lank) + '">' + kartSymbol(f) + "<span>" + esc(f.namn) + "</span><small></small>" + PIL + "</button></div>";
     }).join("");
   }
   function lagerRader() {
@@ -419,10 +423,8 @@
     ul.innerHTML = urval.slice(0, MAX_RADER).map(function (p) {
       var l = lage(p.id);
       return '<li><button type="button" data-oppna="' + esc(p.id) + '"' + (K.valt === p.id ? ' aria-current="true"' : "") + ">" +
-        (p.ftyp ? '<i class="km km-typ km-t' + l + (p.sallsynt > 1 ? " ks-" + p.sallsynt : "") + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-            ((window.KARTIKONER || {})[p.ftyp.ikon] || "") + "</svg>" + (l === "h" ? "<b>" + BOCK + "</b>" : l === "e" ? "<b>" + KRYSS + "</b>" : "") + "</i>"
-          : '<i class="km km-typ km-t' + l + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-            ((window.KARTIKONER || {})[ikonNamn(f)] || (window.KARTIKONER || {}).other || "") + "</svg>" + (l === "h" ? "<b>" + BOCK + "</b>" : l === "e" ? "<b>" + KRYSS + "</b>" : "") + "</i>") +
+        '<span class="km km-typ km-t' + l + (p.sallsynt > 1 ? " ks-" + p.sallsynt : "") + '">' +
+        kartSymbol(f) + lageSymbol(l) + "</span>" +
         '<span class="kj-n">' + esc(p.name) + "</span>" +
         '<span class="kj-u">' + [l !== "o" ? esc(LAGE[l]) : "", p.ftyp ? esc(p.ftyp.namn) : "",
           p.sammaModell ? p.sammaModell + (p.sammaModell === 1 ? " plats" : " platser") : "", p.area ? esc(p.area) : ""].filter(Boolean).join(" · ") + "</span></button></li>";
@@ -1302,6 +1304,42 @@
       var id = b.getAttribute("data-pid"), r = K.index[id];
       if (r) { sattLage(r.f, r.p, K.markorer[id], b.getAttribute("data-lage")); vibrera(K.lagring ? "kort" : "fel"); }
     });
+    // Ramen får sin höjd och visas. Höjden sparas per punkt, så att rutan inte faller ihop när den ritas om (till exempel när läget ändras).
+    // Rutan har nu vuxit efter att Leaflet lade ut den: Leaflet får räkna om höjdgräns, läge och panorering, annars hamnar rutans topp utanför kartan.
+    // (_updateLayout, _updatePosition och _adjustPan är Leaflets egna interna steg i 1.9.4; update() går inte att använda, den skulle rita om ramen.)
+    function visaRam(f, h) {
+      K.gtHojd[f.getAttribute("data-pid")] = h;
+      f.style.height = h + "px";
+      f.classList.remove("vantar");
+      var p = K.popup;
+      if (!p.isOpen() || !p.getElement() || !p.getElement().contains(f)) return;
+      try { p._updateLayout(); p._updatePosition(); p._adjustPan(); } catch (fel) { /* rutan står kvar som den är */ }
+      setTimeout(passaRuta, 300);
+    }
+    // GTA Towns kort berättar sin höjd. Ramen blir som högst lika hög som förut (340 px).
+    window.addEventListener("message", function (e) {
+      var d = e.data;
+      if (e.origin !== "https://gtatown.com" || !d || d.type !== "gtatown:size" || !(d.h > 0)) return;
+      Array.prototype.forEach.call(document.querySelectorAll("iframe.kgt-ram"), function (f) {
+        if (f.contentWindow !== e.source) return;
+        visaRam(f, Math.min(340, Math.ceil(d.h)));
+      });
+    });
+    // Har ramen laddat men kortet inte sagt sin höjd (om GTA Town ändrar sitt meddelande) visas den i sin fasta höjd, som förut. Laddhändelser bubblar inte, därför capture.
+    $("kBord").addEventListener("load", function (e) {
+      var f = e.target;
+      if (!f || f.tagName !== "IFRAME" || !f.classList.contains("kgt-ram")) return;
+      setTimeout(function () { if (f.isConnected && f.classList.contains("vantar")) visaRam(f, 340); }, 2500);
+    }, true);
+    // Rutan blir högre med bilkortet: flytta kartan så att hela rutan syns.
+    function passaRuta() {
+      var el = !mobil() && K.popup.isOpen() && K.popup.getElement();
+      if (!el) return;
+      var ru = el.getBoundingClientRect(), ka = K.map.getContainer().getBoundingClientRect();
+      var dy = ru.bottom - (ka.bottom - 24);
+      if (ru.top - dy < ka.top + 70) dy = ru.top - (ka.top + 70);
+      if (dy > 0) K.map.panBy([0, dy]);
+    }
     // Bilkortet från GTA Town laddas först när Linus trycker.
     $("kBord").addEventListener("click", function (e) {
       var b = e.target.closest ? e.target.closest("button[data-gtkort]") : null;
@@ -1310,15 +1348,7 @@
       if (!r) return;
       K.gtOppen = r.p.id;
       visaInfo(r.f, r.p, K.markorer[r.p.id]);
-      // Rutan blir högre med bilkortet: flytta kartan så att hela rutan syns.
-      setTimeout(function () {
-        var el = !mobil() && K.popup.isOpen() && K.popup.getElement();
-        if (!el) return;
-        var ru = el.getBoundingClientRect(), ka = K.map.getContainer().getBoundingClientRect();
-        var dy = ru.bottom - (ka.bottom - 24);
-        if (ru.top - dy < ka.top + 70) dy = ru.top - (ka.top + 70);
-        if (dy > 0) K.map.panBy([0, dy]);
-      }, 300);
+      setTimeout(passaRuta, 300);
     });
     K.map.on("moveend", function () { clearTimeout(K.listVant); K.listVant = setTimeout(lista, 150); });
     K.namn = minne(NYCKEL_NAMN) === "1";
