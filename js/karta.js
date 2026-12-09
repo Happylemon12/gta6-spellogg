@@ -196,16 +196,23 @@
     return K.laddar;
   }
 
-  /* ---------- Markörer: en nål med kategorins ikon. Okänd = mörk med turkos kant, hittad = grön med bock,
-     ej hittad = röd med kryss. Nålens spets pekar på platsen. ---------- */
+  /* ---------- Markörer: kategorins symbol, med bock för hittad och kryss för ej hittad.
+     Nålens spets pekar på platsen. ---------- */
   var KRYSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>';
-  var ikonNamn = function (f) { return f.lank === "klockor" ? "watch" : f.lank === "wyman" ? "vehicle" : f.kind; };
+  function kartSymbol(f) {
+    var symbol = window.katSymbol && window.katSymbol(f.lank);
+    if (symbol) return symbol;
+    var ikoner = window.KARTIKONER || {};
+    return '<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      (ikoner[f.kind] || ikoner.other || "") + "</svg></i>";
+  }
+  function lageSymbol(l) {
+    return l === "h" ? "<b>" + BOCK + "</b>" : l === "e" ? "<b>" + KRYSS + "</b>" : "";
+  }
   function ikon(l, f, p) {
-    var IK = window.KARTIKONER || {};
-    var rit = (p && p.ftyp && IK[p.ftyp.ikon]) || IK[ikonNamn(f || K.flik || {})] || IK.other || "";
     return L.divIcon({ className: "", iconSize: [32, 40], iconAnchor: [16, 39],
-      html: '<span class="kpin kpin-' + l + (p && p.sallsynt > 1 ? " kpin-r" + p.sallsynt : "") + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-        rit + "</svg>" + (l === "h" ? "<b>" + BOCK + "</b>" : l === "e" ? "<b>" + KRYSS + "</b>" : "") + "</span>" });
+      html: '<span class="kpin kpin-' + l + (p.sallsynt > 1 ? " kpin-r" + p.sallsynt : "") + '">' +
+        kartSymbol(f) + lageSymbol(l) + "</span>" });
   }
   // Skärmbild från Open GTA 6 Map (hämtas därifrån när kortet öppnas). Saknas den, eller går den inte att hämta, visas ingen bild.
   function bild(p) {
@@ -362,10 +369,6 @@
     $("kBytNamn").textContent = f.namn;
   }
   /* ---------- Lagerlistan: en rad per kategori med kryssruta, ikon, antal och pil in till platserna ---------- */
-  var svgIkon = function (f) {
-    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-      ((window.KARTIKONER || {})[ikonNamn(f)] || "") + "</svg>";
-  };
   var PIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
   function flikknappar() {
     $("kKat").innerHTML = '<div class="klag klag-egen" data-rad="egna">' +
@@ -374,7 +377,7 @@
       S.kartflikar.map(function (f) {
       return '<div class="klag" data-rad="' + esc(f.lank) + '">' +
         '<button type="button" class="klag-ruta" data-vaxla="' + esc(f.lank) + '" aria-pressed="false" aria-label="Visa ' + esc(f.namn) + ' på kartan">' + BOCK + "</button>" +
-        '<button type="button" class="klag-namn" data-lank="' + esc(f.lank) + '">' + (window.katSymbol && window.katSymbol(f.lank) || "<i>" + svgIkon(f) + "</i>") + "<span>" + esc(f.namn) + "</span><small></small>" + PIL + "</button></div>";
+        '<button type="button" class="klag-namn" data-lank="' + esc(f.lank) + '">' + kartSymbol(f) + "<span>" + esc(f.namn) + "</span><small></small>" + PIL + "</button></div>";
     }).join("");
   }
   function lagerRader() {
@@ -420,10 +423,8 @@
     ul.innerHTML = urval.slice(0, MAX_RADER).map(function (p) {
       var l = lage(p.id);
       return '<li><button type="button" data-oppna="' + esc(p.id) + '"' + (K.valt === p.id ? ' aria-current="true"' : "") + ">" +
-        (p.ftyp ? '<i class="km km-typ km-t' + l + (p.sallsynt > 1 ? " ks-" + p.sallsynt : "") + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-            ((window.KARTIKONER || {})[p.ftyp.ikon] || "") + "</svg>" + (l === "h" ? "<b>" + BOCK + "</b>" : l === "e" ? "<b>" + KRYSS + "</b>" : "") + "</i>"
-          : '<i class="km km-typ km-t' + l + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-            ((window.KARTIKONER || {})[ikonNamn(f)] || (window.KARTIKONER || {}).other || "") + "</svg>" + (l === "h" ? "<b>" + BOCK + "</b>" : l === "e" ? "<b>" + KRYSS + "</b>" : "") + "</i>") +
+        '<span class="km km-typ km-t' + l + (p.sallsynt > 1 ? " ks-" + p.sallsynt : "") + '">' +
+        kartSymbol(f) + lageSymbol(l) + "</span>" +
         '<span class="kj-n">' + esc(p.name) + "</span>" +
         '<span class="kj-u">' + [l !== "o" ? esc(LAGE[l]) : "", p.ftyp ? esc(p.ftyp.namn) : "",
           p.sammaModell ? p.sammaModell + (p.sammaModell === 1 ? " plats" : " platser") : "", p.area ? esc(p.area) : ""].filter(Boolean).join(" · ") + "</span></button></li>";
