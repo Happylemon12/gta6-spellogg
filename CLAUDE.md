@@ -85,7 +85,7 @@ https://happylemon12.github.io/gta6-spellogg/ (repo Happylemon12/gta6-spellogg, 
   Bara rubrik, siffror, ikoner och färg. Kartans källrad visas inte på kartan; källorna står under info-ikonen i sidfoten.
 - Infokortets bild: Open GTA 6 Maps skärmbild för punkten (fältet screenshot), hämtas live från deras sida, utan bildtext (källan står under info-ikonen).
   Saknas bilden visas ingen. Troligen spelbilder, som kartunderlaget.
-- Klockor på kartan: Open GTA 6 Map har 41 punkter (luxury-watch-001–043, 026 och 037 saknas; kontrollerat 2026-12-03). Spelet: 4 / 34 (avläst).
+- Klockor på kartan: Open GTA 6 Map har 43 punkter (luxury-watch-001–046, 005, 026 och 037 saknas; kontrollerat 2026-12-12). Källan bytte kind från other till watch 2026-12; kartan matchar därför på typ (Luxury Watch), inte kind. Spelet: 4 / 34 (avläst).
   Siffran 36 i äldre statusfiler var ett äldre utdrag av källan. Kartans antal och spelets antal är två olika mått och visas var för sig.
 - Statusfil för alla AI-assistenter: docs/PROJECT_STATUS.md (läs först).
 - Markörernas kategoriikoner: Lucide (ISC, img/ikoner/LICENSE), via Open GTA 6 Maps urval, som text i js/ikoner.js.
