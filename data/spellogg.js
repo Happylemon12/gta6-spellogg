@@ -312,7 +312,7 @@ window.SPELLOGG = {
   kartflikar: [
     { lank: "vehicle", gtatown: "standout-cars", namn: "Custom-bilar", kind: "vehicle", typ: "Standout vehicle", ref: "standout",
       skillnad: "Källan har fler punkter än spelet räknar. Varför framgår inte av källan." },
-    { lank: "klockor", gtatown: "watches", namn: "Klockor", kind: "other", typ: "Luxury Watch", ref: "watches",
+    { lank: "klockor", gtatown: "watches", namn: "Klockor", kind: "watch", typ: "Luxury Watch", ref: "watches",
       skillnad: "Källan har fler punkter än spelet räknar. Varför framgår inte av källan." },
     { lank: "cards", gtatown: "cards", namn: "Cards", kind: "card", typ: null, ref: "cards",
       skillnad: "Spelet räknar set, kartan visar enskilda kort." },

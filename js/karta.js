@@ -145,7 +145,8 @@
     return p;
   }
   function byggPunkter(f) {
-    var rader = K.data.filter(function (l) { return l.kind === f.kind && (!f.typ || l.type === f.typ); });
+    // Med typ räcker typen: källan har bytt kind för klockorna (other → watch) utan att byta typ eller id.
+    var rader = K.data.filter(function (l) { return f.typ ? l.type === f.typ : l.kind === f.kind; });
     if (!f.grupperaPerVrak) return rader.map(punkt);
     // Skattvrak: en punkt per vrak i stället för en per skatt.
     var grupper = {}, ut = [];
