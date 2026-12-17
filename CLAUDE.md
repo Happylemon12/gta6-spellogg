@@ -86,7 +86,10 @@ https://happylemon12.github.io/gta6-spellogg/ (repo Happylemon12/gta6-spellogg, 
 - Infokortets bild: Open GTA 6 Maps skärmbild för punkten (fältet screenshot), hämtas live från deras sida, utan bildtext (källan står under info-ikonen).
   Saknas bilden visas ingen. Troligen spelbilder, som kartunderlaget.
 - Klockor på kartan: Open GTA 6 Map har 43 punkter (luxury-watch-001–046, 005, 026 och 037 saknas; kontrollerat 2026-12-12). Källan bytte kind från other till watch 2026-12; kartan matchar därför på typ (Luxury Watch), inte kind. Spelet: 4 / 34 (avläst).
-  Siffran 36 i äldre statusfiler var ett äldre utdrag av källan. Kartans antal och spelets antal är två olika mått och visas var för sig.
+  Siffran 36 i äldre statusfiler var ett äldre utdrag av källan.
+  En nål per klocka (Linus 2026-12-17): `grupper` på Klockor i data/spellogg.js kopplar spelets 34 klockor till källans 43 nålar (rätt namn, dubbletter och
+  felplacerade nålar som `alt`, t.ex. 038 → 011 Alcázar). Nålen visar Hittad/Ej hittad från vilket av klockans id som helst; Okänd rensar hela klockan.
+  Journalen behåller alla id. Underlag: docs/klockor.md. Kartans antal och spelets antal är två olika mått och visas var för sig.
 - Statusfil för alla AI-assistenter: docs/PROJECT_STATUS.md (läs först).
 - Markörernas kategoriikoner: Lucide (ISC, img/ikoner/LICENSE), via Open GTA 6 Maps urval, som text i js/ikoner.js.
 - Fordonstyp (Sportbil, Muskelbil, SUV ...) på kartans fordon: data/fordonstyp.js, GTA Wikis gruppering i "Vehicles in GTA VI/table"

@@ -52,7 +52,8 @@
 
   var K = { map: null, startad: false, data: null, laddar: null, distrikt: [], punkter: {}, markorer: {}, gtHojd: {}, flik: null,
             visa: "alla", karta: "gtadb", aktiva: {}, index: {}, husPa: false, valt: null, sok: "", tiles: null, lager: null, popup: null, lagring: true, flytt: null,
-            namn: true, namnData: null, namnLager: null, granser: null, hus: null, husData: null };
+            namn: true, namnData: null, namnLager: null, granser: null, hus: null, husData: null,
+            alias: {}, grupp: {} };
 
   /* ---------- Lägen: journalen ---------- */
   function lasLagen() {
@@ -63,7 +64,17 @@
     try { if (v === undefined) return localStorage.getItem(nyckel); localStorage.setItem(nyckel, v); } catch (e) { /* utan lagring */ }
     return null;
   }
-  var lage = function (id) { return J.lage(id); };
+  // En grupperad nål (en klocka med flera nålar i källan) visar sitt eget läge. Saknar den läge visas det bästa läget
+  // bland källans andra nålar för samma klocka (Hittad före Ej hittad). Bara visning: journalens poster ändras inte.
+  var RANG = { h: 2, e: 1, o: 0 };
+  var lage = function (id) {
+    var l = J.lage(id), alt = K.grupp[id];
+    if (l !== "o" || !alt) return l;
+    alt.forEach(function (a) { var x = J.lage(a); if (RANG[x] > RANG[l]) l = x; });
+    return l;
+  };
+  // Alla journal-id som hör till en nål: nålens eget och källans andra nålar för samma klocka.
+  var allaId = function (id) { return [id].concat(K.grupp[id] || []); };
 
   /* ---------- Område: källans fält "area", annars beräknat ur districts.json ---------- */
   function iRing(x, y, ring) {
@@ -147,6 +158,7 @@
   function byggPunkter(f) {
     // Med typ räcker typen: källan har bytt kind för klockorna (other → watch) utan att byta typ eller id.
     var rader = K.data.filter(function (l) { return f.typ ? l.type === f.typ : l.kind === f.kind; });
+    if (f.grupper) return grupperade(f, rader);
     if (!f.grupperaPerVrak) return rader.map(punkt);
     // Skattvrak: en punkt per vrak i stället för en per skatt.
     var grupper = {}, ut = [];
@@ -170,6 +182,26 @@
     ut.forEach(function (g) { if (g.xs) { g.x = snitt(g.xs); g.y = snitt(g.ys); } });
     return ut;
   }
+  // En nål per post i f.grupper (klockorna, Linus 2026-12-17). Nålen behåller sitt id från källan, så journalen gäller som förut.
+  // Finns inte nålens id i källan längre används den första andra nålen som finns. Källans nålar som inte står i någon grupp
+  // visas som förut, så att inget försvinner om källan lägger till punkter.
+  function grupperade(f, rader) {
+    var perId = {}, anvand = {}, ut = [];
+    rader.forEach(function (l) { perId[l.id] = l; });
+    f.grupper.forEach(function (g) {
+      var alla = [g.id].concat(g.alt || []), finns = alla.filter(function (id) { return perId[id]; });
+      if (!finns.length) return;
+      var p = punkt(perId[finns[0]]);
+      if (g.namn) p.name = g.namn;
+      ut.push(p);
+      alla.forEach(function (id) { anvand[id] = 1; });
+      var alt = alla.filter(function (id) { return id !== p.id; });
+      if (alt.length) K.grupp[p.id] = alt;
+      alt.forEach(function (id) { K.alias[id] = p.id; });
+    });
+    rader.forEach(function (l) { if (!anvand[l.id]) ut.push(punkt(l)); });
+    return ut;
+  }
   // Antal per läge för en flik. total är null tills källans data är hämtad.
   function antal(lank) {
     var pts = K.punkter[lank], r = { h: 0, e: 0, o: 0, total: pts ? pts.length : null };
@@ -191,6 +223,7 @@
           if (f.lank === "vehicle") raknaModeller(K.punkter[f.lank]);
           K.punkter[f.lank].forEach(function (p) { if (!K.index[p.id]) K.index[p.id] = { f: f, p: p }; });
         });
+        Object.keys(K.alias).forEach(function (a) { if (!K.index[a] && K.index[K.alias[a]]) K.index[a] = K.index[K.alias[a]]; });
         return true;
       });
     K.laddar.catch(function () { K.laddar = null; });
@@ -270,7 +303,9 @@
   }
   // Sätter läget för en punkt. Anropas bara från knapparna i inforutan.
   function sattLage(f, p, mk, l) {
-    J.sattLage(p.id, l);
+    // Okänd på en grupperad nål gäller hela klockan, annars skulle en annan nåls läge synas igen. Hittad och Ej hittad skrivs på nålens id.
+    if (l === "o") allaId(p.id).forEach(function (id) { if (J.harLage(id)) J.sattLage(id, "o"); });
+    else J.sattLage(p.id, l);
     K.lagring = J.lagring();
     raknare();
     lista();
@@ -646,7 +681,8 @@
   function nollstall(lank, el) {
     var f = flikMed(lank) || K.flik;
     if (!f) return;
-    var ids = (K.punkter[f.lank] || []).map(function (p) { return p.id; }).filter(function (id) { return J.harLage(id); });
+    var ids = [];
+    (K.punkter[f.lank] || []).forEach(function (p) { allaId(p.id).forEach(function (id) { if (J.harLage(id)) ids.push(id); }); });
     if (!ids.length) { fraga("<span>Inget är markerat i " + esc(f.namn) + ".</span>" + '<button type="button" class="knapp tyst" data-val="avbryt">OK</button>', el); }
     else fraga("<span>Gör alla " + ids.length + " markerade punkter i " + esc(f.namn) + " okända igen? Spara gärna en backup först.</span>" +
       '<button type="button" class="knapp" data-val="noll">Nollställ ' + esc(f.namn) + "</button>" +
@@ -827,7 +863,14 @@
     var d = null;
     try { d = JSON.parse(minne(NYCKEL_RUNDA) || "null"); } catch (e) { d = null; }
     if (!d || d.schema_version !== 1 || !Array.isArray(d.stopp) || !d.stopp.length || !flikMed(d.mal)) { K.runda = null; return; }
-    var stopp = d.stopp.filter(function (x) { return x && K.index[x.id]; }).map(function (x) { return { id: String(x.id), s: x.s === "klar" || x.s === "hoppad" ? x.s : "kvar" }; });
+    var sett = {}, RS = { klar: 2, hoppad: 1, kvar: 0 };
+    var stopp = d.stopp.filter(function (x) { return x && K.index[x.id]; }).map(function (x) {
+      return { id: K.alias[x.id] || String(x.id), s: x.s === "klar" || x.s === "hoppad" ? x.s : "kvar" };
+    }).filter(function (x) {
+      // Två stopp som nu är samma klocka blir ett, med det längst komna läget.
+      if (sett[x.id]) { if (RS[x.s] > RS[sett[x.id].s]) sett[x.id].s = x.s; return false; }
+      sett[x.id] = x; return true;
+    });
     K.runda = stopp.length ? { mal: d.mal, omrade: String(d.omrade || ""), skapad: d.skapad || "", paus: !!d.paus, stopp: stopp } : null;
   }
   // Ett stopp som blivit Hittad i journalen (till exempel med knappen i inforutan) räknas som klart.
