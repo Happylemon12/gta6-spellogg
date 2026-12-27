@@ -12,7 +12,7 @@
 (function () {
   "use strict";
   var S = window.SPELLOGG;
-  var BAS = "https://fbritoferreira.github.io/gta6";
+  var BAS = "https://gta6.fbritoferreira.com";
   var J = window.JOURNAL;
   var NYCKEL_FLIK = "gta6-spellogg-kartflik"; // används inte längre (kartan startar på lagerlistan); ligger kvar orörd
   var NYCKEL_LAGER = "gta6-spellogg-kartlager-v1"; // vilka lager som är påslagna, som en lista med länknamn. Tom från början.

@@ -74,7 +74,8 @@ https://happylemon12.github.io/gta6-spellogg/ (repo Happylemon12/gta6-spellogg, 
 ## Källor och licenser
 
 - Statistik: C:\Users\linus\Desktop\GTA6-avlasning-komplett-2026-12-01.txt (avläst i spelet 2026-12-01). Nyare avläsningar ersätter den.
-- Kartpunkter, natt/dag-underlag och husformer: Open GTA 6 Map, https://github.com/fbritoferreira/gta6, CC BY 4.0. Hämtas från https://fbritoferreira.github.io/gta6/ vid körning, kopieras inte in.
+- Kartpunkter, natt/dag-underlag och husformer: Open GTA 6 Map, https://github.com/fbritoferreira/gta6, CC BY 4.0. Hämtas från https://gta6.fbritoferreira.com/ vid körning, kopieras inte in.
+  Källan flyttade dit i december 2026. Den gamla adressen (fbritoferreira.github.io/gta6) omdirigerar utan CORS och går inte att hämta från. Adressen står i js/karta.js, js/app.js och sw.js.
 - Standardunderlag (vald av Linus 2026-12-02): GTADB day (GTA VI Map Tiles, gtadb.org, CC BY 4.0), kopierat med git till tiles/gtadb-day
   (maps/tiles/6/day, commit 494b1e2, JPEG, nivå 0–6, hämtas aldrig live). Bygger troligen på Rockstars spelkarta (GTADB skapar den med --official);
   Linus har valt att använda den ändå. Kartan går till zoom 7. GTADB:s 3D-kartor används inte.
@@ -85,9 +86,9 @@ https://happylemon12.github.io/gta6-spellogg/ (repo Happylemon12/gta6-spellogg, 
   Bara rubrik, siffror, ikoner och färg. Kartans källrad visas inte på kartan; källorna står under info-ikonen i sidfoten.
 - Infokortets bild: Open GTA 6 Maps skärmbild för punkten (fältet screenshot), hämtas live från deras sida, utan bildtext (källan står under info-ikonen).
   Saknas bilden visas ingen. Troligen spelbilder, som kartunderlaget.
-- Klockor på kartan: Open GTA 6 Map har 43 punkter (luxury-watch-001–046, 005, 026 och 037 saknas; kontrollerat 2026-12-12). Källan bytte kind från other till watch 2026-12; kartan matchar därför på typ (Luxury Watch), inte kind. Spelet: 4 / 34 (avläst).
+- Klockor på kartan: Open GTA 6 Map har 45 punkter (luxury-watch-001–050, 005, 015, 018, 026 och 037 saknas; kontrollerat 2026-12-27). Källan bytte kind från other till watch 2026-12; kartan matchar därför på typ (Luxury Watch), inte kind. Spelet: 4 / 34 (avläst).
   Siffran 36 i äldre statusfiler var ett äldre utdrag av källan.
-  En nål per klocka (Linus 2026-12-17): `grupper` på Klockor i data/spellogg.js kopplar spelets 34 klockor till källans 43 nålar (rätt namn, dubbletter och
+  En nål per klocka (Linus 2026-12-17): `grupper` på Klockor i data/spellogg.js kopplar spelets 34 klockor till källans 45 nålar (rätt namn, dubbletter och
   felplacerade nålar som `alt`, t.ex. 038 → 011 Alcázar). Nålen visar Hittad/Ej hittad från vilket av klockans id som helst; Okänd rensar hela klockan.
   Journalen behåller alla id. Underlag: docs/klockor.md. Kartans antal och spelets antal är två olika mått och visas var för sig.
 - Statusfil för alla AI-assistenter: docs/PROJECT_STATUS.md (läs först).
