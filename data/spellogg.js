@@ -319,7 +319,7 @@ window.SPELLOGG = {
       // se docs/klockor.md. Journalens poster för alla id behålls.
       grupper: [
         { id: "luxury-watch-011", namn: "Novak Laurent Alcázar", alt: ["luxury-watch-038"] },
-        { id: "luxury-watch-007", namn: "B&G Ark Royal Quantum", alt: ["luxury-watch-035", "luxury-watch-028", "luxury-watch-047", "luxury-watch-014"] },
+        { id: "luxury-watch-007", namn: "B&G Ark Royal Quantum", alt: ["luxury-watch-035", "luxury-watch-028", "luxury-watch-047", "luxury-watch-014", "luxury-watch-050"] },
         { id: "luxury-watch-023", namn: "B&G Ark Royal Quantum" },
         { id: "luxury-watch-021", namn: "Crowex Octane \"Elite\"" },
         { id: "luxury-watch-016", namn: "B&G Ark Royal Ashore Chrono" },
@@ -336,7 +336,7 @@ window.SPELLOGG = {
         { id: "luxury-watch-012", namn: "B&G Ark Royal Ashore Chrono" },
         { id: "luxury-watch-013", namn: "Crowex Ambassador" },
         { id: "luxury-watch-001", namn: "Novak Laurent Argonaut" },
-        { id: "luxury-watch-043", namn: "B&G Ark Royal Ashore Chrono", alt: ["luxury-watch-030", "luxury-watch-045"] },
+        { id: "luxury-watch-043", namn: "B&G Ark Royal Ashore Chrono", alt: ["luxury-watch-030", "luxury-watch-045", "luxury-watch-048", "luxury-watch-049"] },
         { id: "luxury-watch-017", namn: "Crowex Submerge \"Ratface\"" },
         { id: "luxury-watch-034", namn: "Novak Laurent Haute Grandeur" },
         { id: "luxury-watch-046", namn: "Novak Laurent Haute Grandeur" },

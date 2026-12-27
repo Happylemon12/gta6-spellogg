@@ -258,8 +258,8 @@
     return '<span class="ingen">' + (f.slag === "Flyg" ? IKON_SVG + PI._flyg + "</svg>" : /bobber|sfb/i.test(f.namn) ? IKON_SVG + PI._mc + "</svg>" : BIL) + "</span>";
   }
   // ogm = id på en skärmbild i Open GTA 6 Map (CC BY 4.0). Hämtas live som på kartan, kopieras aldrig in. Går den inte att ladda visas ikonen.
-  var OGM_BILD = "https://fbritoferreira.github.io/gta6/screenshots/";
-  var OGM_SIDA = "https://fbritoferreira.github.io/gta6/l/";
+  var OGM_BILD = "https://gta6.fbritoferreira.com/screenshots/";
+  var OGM_SIDA = "https://gta6.fbritoferreira.com/l/";
   var WIKI_SIDA = "https://gta.wiki/w/";
   // Bilderna i turordning. plats "kort": frilagd kortbild → foto → live-bild. plats "profil": miljöbild → foto → live-bild (om ogmProfil).
   function bildval(f, plats) {

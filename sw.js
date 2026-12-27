@@ -86,7 +86,7 @@ self.addEventListener("fetch", function (e) {
   if (url.hostname === "cdnjs.cloudflare.com" || url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com") {
     e.respondWith(sparadForst(req, EXTERNT)); return;
   }
-  if (url.hostname === "fbritoferreira.github.io" && url.pathname.indexOf("/gta6/data/") !== -1) {
+  if (url.hostname === "gta6.fbritoferreira.com" && url.pathname.indexOf("/data/") === 0) {
     e.respondWith(natetForst(req, EXTERNT)); return;
   }
   // allt annat (GTA Towns kort, bilder från andra sidor) går orört till nätet

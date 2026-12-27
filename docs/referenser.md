@@ -19,7 +19,7 @@ Vad vi gör annorlunda:
 - Våra siffror är mina egna avlästa värden, inte en tom checklista på 0 %.
 - Turkos som huvudfärg i stället för gulvit och rosa. Eget typsnitt (Righteous).
 
-## 2. Open GTA 6 Map (fbritoferreira.github.io/gta6)
+## 2. Open GTA 6 Map (gta6.fbritoferreira.com)
 
 Vad vi lånar (tillåtet, CC BY 4.0, med källhänvisning under kartan):
 - Kartbitarna (natt och dag) och platsdatan, hämtade direkt från deras sida.

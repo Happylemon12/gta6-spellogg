@@ -1,5 +1,7 @@
 # Klockor: spelets 34 mot kartans 43 nålar
-2026-12-17. Kartans nålar = Open GTA 6 Map (OGM), ID utan prefixet `luxury-watch-`. Kartan visar en nål per klocka (fältet `grupper` på Klockor i `data/spellogg.js`); journalens poster för alla 43 id behålls.
+2026-12-17. Kartans nålar = Open GTA 6 Map (OGM), ID utan prefixet `luxury-watch-`. Kartan visar en nål per klocka (fältet `grupper` på Klockor i `data/spellogg.js`); journalens poster för alla id behålls.
+
+2026-12-27: källan har nu 45 klockpunkter. 015 är borttagen (dubblett av 036). Nya: 050 (samma plats som 014, hör till #2, S) samt 048 och 049 (andra hundplatser, lagda under #19 som 030 och 045, O). Kartan visar fortfarande 34.
 
 Märkning: **V** = verifierat av Linus i spelet. **S** = spelarrapport, två oberoende källor stämmer (KeenGamer + GTA Town eller OGM:s egna grannobjekt). **O** = obekräftat, en källa eller motstridigt.
 
