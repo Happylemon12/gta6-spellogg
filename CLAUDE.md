@@ -20,6 +20,10 @@ https://happylemon12.github.io/gta6-spellogg/ (repo Happylemon12/gta6-spellogg, 
 
 - Fyra flikar: Gör näst (#gor), Framsteg (#framsteg), Garage (#garage), Karta (#karta).
 - data/spellogg.js: all statistik i window.SPELLOGG. Enda stället siffror får stå.
+- js/journal.js: kartans journal (localStorage-nyckel gta6-spellogg-journal-v1, schema_version 1). Flyttar gamla
+  gta6-spellogg-bockar-v1/-v2 en gång, raderar eller skriver aldrig över dem, och sparar deras råa innehåll i journal.legacy.
+  Vrak-id (vrak:<nyckel>) är egna poster. Backup läses med förhandsvisning och val, aldrig tyst överskrivning.
+  Ett tryck på en kartpunkt öppnar bara inforutan; läget ändras bara med knapparna i rutan.
 - img/v01–v16.jpg: Linus egna bilder på hans 16 fordon (från hans statistikrapport).
 - Inga byggsteg och ingen npm. Bibliotek (Leaflet) från cdnjs med exakt version.
 - Sidan ska fungera när index.html öppnas direkt som fil.
